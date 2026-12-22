@@ -32,7 +32,7 @@ visto bueno de la persona → Entrega por `gvsd`
 
 1. Ninguna frase ni cifra en pantalla sin su fila y su fuente en la Hoja.
 2. La marca es la del repo del que trata el vídeo; manda sobre el gusto del agente.
-3. Nunca en pantalla: clientes, Orienteed, correos, precios ni personas reales.
+3. Nunca en pantalla: clientes y empresas ajenas, correos, precios ni personas reales.
 4. No se entrega nada que la persona no haya visto y aprobado.
 5. Este repo no publica en ninguna red.
 6. Un contenido que falta se pide o se dice; no se sustituye por algo parecido.

@@ -11,8 +11,13 @@
 | **Rama** | `claude/gvvg-init` |
 | **Fase / tarea** | Repo montado y en GitHub; investigación y revisión del DDD en curso |
 | **Último punto estable** | El commit «Fuentes dentro de cada pieza y pruebas de vídeo en CI»: 4 hallazgos de la revisión arreglados, check en verde; los menores, en `docs/records/pending.md` |
-| **Siguiente paso** | Revisar `docs/ddd.md` con la persona a partir de `docs/research/`. Falta crear `main` en GitHub (lo decide la persona) |
+| **Siguiente paso** | Crear `main` (decidido, sin retro esta vez) y revisar `docs/ddd.md` con la persona a partir de `docs/research/` |
 | **Check** | `python3 -B -m unittest discover -s tests`, `python3 .claude/gw/scripts/config.py validate`: verde (21 pruebas, unos 5 min) |
+
+## Decisiones de la persona (2026-12-22)
+
+- La regla «Nunca en pantalla» dice «clientes y empresas ajenas», sin nombres de empresas; el historial de git no se reescribe.
+- `main` se crea esta vez sin retro; la primera retro completa, en el PR `v/0.1.0` → `main`.
 
 ## Avisos por gvsd
 

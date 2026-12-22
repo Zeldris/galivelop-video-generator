@@ -72,7 +72,7 @@ nada de notificaciones, correos, rutas personales, claves ni otros proyectos.
 2. **Se comprueba antes de grabar:** los pasos del guion se hacen desde cero, y el vídeo enseña esa pasada.
 3. **Cada largo aporta algo propio.** Nada de series casi iguales ni guion leído sobre imágenes de IA: es el ejemplo de spam de YouTube.
 4. **No se vende.** Enseñar una aplicación propia vale; ofertas y llamadas a contratar, no.
-5. **Nunca en pantalla:** clientes, Orienteed, correos, precios ni personas reales.
+5. **Nunca en pantalla:** clientes y empresas ajenas, correos, precios ni personas reales.
 6. **Dos aprobaciones de la persona en un largo:** el guion, antes de grabar, y el vídeo terminado con título, miniatura y descripción.
 7. **De cada largo salen 1-3 cortos** (Short y redes), cada uno entendible sin ver el largo.
 8. **Ritmo:** un largo al mes como mucho hasta tener las cifras de cinco. Sin tema bueno, no hay vídeo.
