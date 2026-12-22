@@ -1,6 +1,6 @@
 # Roadmap
 
-> **Borrador, sin aprobar:** el reparto por versiones es una propuesta. El porqué de cada tarea está en `docs/research/` y el diseño en `docs/ddd.md`.
+> Reparto por versiones aprobado por la persona el 2026-12-22. El porqué de cada tarea está en `docs/research/` y el diseño en `docs/ddd.md`.
 
 ## Regla de versiones
 
