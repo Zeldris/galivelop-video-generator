@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>El trabajo no se pierde</title>
+<meta name="gw-size" content="1920x1080">
+<style>
+@font-face{font-family:T;src:url(../../../../../../../galivelop/node_modules/@fontsource-variable/big-shoulders-display/files/big-shoulders-display-latin-wght-normal.woff2);font-weight:100 900}
+@font-face{font-family:P;src:url(../../../../../../../galivelop/node_modules/@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2);font-weight:100 700}
+@font-face{font-family:M;src:url(../../../../../../../galivelop/node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2);font-weight:100 800}
+*{box-sizing:border-box;margin:0}
+body{width:1920px;height:1080px;overflow:hidden;background:#0d171e;color:#e6eef3;font-family:P}
+.scene{position:absolute;inset:0}
+.abs{position:absolute}
+h1,h2{position:absolute;left:112px;font-family:T;font-weight:800;line-height:.98;text-transform:uppercase}
+.term{position:absolute;left:112px;width:1696px;background:linear-gradient(225deg,var(--e) 33.5px,#111f29 33.5px);--e:#2b3d49;border:2px solid var(--e);clip-path:polygon(0 0,calc(100% - 44px) 0,100% 44px,100% 100%,0 100%);padding:40px 48px;font:500 51px/1.55 M;color:#9fb2bf}
+.term b{color:#e6eef3;font-weight:600}.term em{color:#1aa6df;font-style:normal;font-weight:600}
+.term p{white-space:pre;min-height:79px}
+.bar{position:absolute;background:#1aa6df;height:26px}
+.note{position:absolute;left:112px;bottom:56px;font:500 24px M;color:#9fb2bf}
+</style></head><body>
+<div id="s1" class="scene">
+  <div class="term" id="t1" style="top:150px;height:330px"><p><em>&gt;</em> <b id="ty"></b></p><p id="l1b">Editando el carrito: 3 de 5 archivos…</p><p id="l1c"><b>Sesión terminada: sin tokens.</b></p></div>
+  <h1 id="h1" data-read style="top:580px;font-size:190px">La IA se corta<br>a mitad.</h1>
+</div>
+<div id="s2" class="scene">
+  <h2 id="h2" data-read style="top:130px;font-size:186px">El trabajo no&nbsp;se&nbsp;pierde.</h2>
+  <div class="term" style="top:430px;height:430px"><p id="l2a"><em>Rama</em>       <b>claude/carrito</b></p><p id="l2b"><em>Hecho</em>      <b>3 de 5 archivos, subidos</b></p><p id="l2c"><em>Falta</em>      <b>gastos de envío y su prueba</b></p><p id="l2d"><em>Siguiente:</em> <b id="l2e" data-read>calcular los gastos de envío</b></p></div>
+</div>
+<div id="s3" class="scene">
+  <h2 id="h3" data-read style="top:130px;font-size:186px">Nada sale sin&nbsp;revisión.</h2>
+  <div class="term" style="top:430px;height:430px"><p><em>$</em> <b id="ty3"></b></p><p id="l3a">pre-push: the pushed commit has no review mark</p><p id="l3b">pre-push: this push to main brings unreviewed code</p><p id="l3c"><b>error: failed to push some refs</b></p></div>
+  <div class="abs" id="stop" style="right:112px;top:800px;background:#0b5e88;color:#fff;font:800 92px/1 T;padding:24px 44px 28px;text-transform:uppercase">Parado</div>
+</div>
+<div id="s4" class="scene">
+  <div class="bar" id="b4" style="left:0;top:300px;height:480px;background:#0b5e88"></div>
+  <h2 id="h4" data-read style="top:350px;font-size:210px;color:#fff">Se publica cuando<br>tú&nbsp;lo&nbsp;confirmas.</h2>
+</div>
+<div id="s5" class="scene">
+  <div class="bar" id="b5" style="left:0;top:0"></div>
+  <img id="lg" class="abs" src="logo.svg" alt="" style="left:112px;top:130px;width:132px">
+  <h2 id="h5" data-read style="top:330px;font-size:180px">Lo implantamos<br>en tu empresa.</h2>
+  <p class="abs" id="p5" data-read style="left:112px;top:730px;font-size:52px;color:#9fb2bf">La primera conversación es sin compromiso.</p>
+  <p class="abs" id="u5" data-read style="left:112px;top:850px;font:600 60px M;color:#1aa6df">galivelop.com</p>
+</div>
+<div class="note" id="note">Galivelop Workflow · ejemplo con un proyecto ficticio</div>
+<script>
+const {show,scenes,p,type,inOut}=kit, $=id=>document.getElementById(id), D=21;
+const line=(t,id,at)=>show(t,'#'+id,at,Infinity,{y:24,dur:.35});
+window.video={duration:D,poster:6.2,seek(t){
+  scenes(t,[['#s1',0,3],['#s2',3,8],['#s3',8,12.5],['#s4',12.5,16],['#s5',16,D],['#note',0,12.5]]);
+  type(t,'#ty','Añade los gastos de envío al carrito',-.4,48); line(t,'l1b',.4); line(t,'l1c',1);
+  $('t1').style.setProperty('--e',t>=1?'#1aa6df':'#2b3d49');
+  show(t,'#h1',.1);
+  show(t,'#h2',3); line(t,'l2a',3.5); line(t,'l2b',4); line(t,'l2c',4.5); line(t,'l2d',5);
+  show(t,'#h3',8); type(t,'#ty3','git push origin main',8.25,36); line(t,'l3a',9); line(t,'l3b',9.25); line(t,'l3c',9.5);
+  const s=p(t,10,.18); $('stop').style.opacity=s; $('stop').style.transform=`scale(${1.5-.5*s})`;
+  $('b4').style.width=1920*p(t,12.5,.5,inOut)+'px'; show(t,'#h4',12.75);
+  $('b5').style.width=1920*p(t,16,.6,inOut)+'px'; show(t,'#lg',16); show(t,'#h5',16.1); show(t,'#p5',16.75); show(t,'#u5',17.5);
+}};
+</script></body></html>

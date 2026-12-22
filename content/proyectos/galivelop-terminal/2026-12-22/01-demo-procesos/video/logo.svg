@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="512" height="512" role="img" aria-label="Galivelop Terminal">
+  <path d="M0 0H100L128 28V128H0Z" fill="#6C5CE7"/>
+  <clipPath id="caja"><rect x="10" y="34" width="140" height="60"/></clipPath>
+  <g transform="translate(8 19.2) scale(0.7)" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="4" clip-path="url(#caja)">
+    <path d="M55.4 45.6 A24 24 0 1 0 64 64"/>
+    <path d="M50 64 H83.8"/>
+    <path d="M66.6 22 L89.5 78 L112.4 22"/>
+    <path d="M107.5 40 H150"/>
+    <path d="M131 40 V94"/>
+  </g>
+</svg>

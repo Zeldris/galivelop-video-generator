@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Ver qué hace tu máquina</title>
+<meta name="gw-size" content="1920x1080">
+<style>
+@font-face{font-family:T;src:url(../../../../../../../galivelop-terminal/installer/app/fuentes/BigShouldersDisplay.ttf);font-weight:100 900}
+@font-face{font-family:M;src:url(../../../../../../../galivelop-terminal/installer/app/fuentes/JetBrainsMono.ttf);font-weight:100 800}
+*{box-sizing:border-box;margin:0}
+body{width:1920px;height:1080px;overflow:hidden;background:#0d171e;color:#e6eef3;font-family:M}
+.scene{position:absolute;inset:0}
+h1,h2{position:absolute;left:96px;font-family:T;font-weight:800;line-height:.98;text-transform:uppercase}
+.term{position:absolute;left:64px;width:1792px;border:2px solid #2b3d49;padding:32px 30px;overflow:hidden;font:500 48px/72px M}
+.term p,.pre{white-space:pre;height:72px;position:relative}
+.i{color:#8f82ee;font-weight:700}.a{color:#8fb09e}.v{color:#3fb27f}.c{color:#1aa6df}.m{color:#e0a526}.g{color:#e0559a}
+.hl{position:absolute;background:#6C5CE7;height:6px}
+#foot{position:absolute;left:96px;bottom:40px;font:500 28px M;color:#8fb09e}
+</style></head><body>
+<div id="s1" class="scene">
+  <h1 id="h1" data-read style="top:110px;font-size:220px;line-height:1.12">¿Qué hace<br>tu máquina?</h1>
+  <div class="term" style="top:700px;height:200px;font-size:72px;padding:40px 48px"><p style="height:108px"><span class="a">❯</span> <b id="ty"></b></p></div>
+</div>
+<div id="s2" class="scene">
+  <h2 id="h2" data-read style="top:84px;font-size:170px">Cada tarea, su memoria.</h2>
+  <div class="term" id="t2" style="top:330px;height:590px"></div>
+  <div class="hl" id="u2"></div>
+</div>
+<div id="s3" class="scene">
+  <h2 id="h3" data-read style="top:84px;font-size:170px">Lo que más ocupa, arriba.</h2>
+  <div class="term" id="t3" style="top:330px;height:590px"></div>
+  <div class="hl" id="u3"></div>
+</div>
+<div id="s4" class="scene">
+  <h2 id="h4" data-read style="top:84px;font-size:170px">Al acabar, su pico.</h2>
+  <div class="term" id="t4" style="top:330px;height:590px"></div>
+  <div class="hl" id="u4"></div>
+</div>
+<div id="s5" class="scene">
+  <img id="lg" src="logo.svg" alt="" style="position:absolute;left:96px;top:120px;width:190px">
+  <h2 id="h5" data-read style="top:350px;font-size:200px;text-transform:none">GVTerm</h2>
+  <p id="p5" data-read style="position:absolute;left:96px;top:600px;font:500 56px M">Un mod para Claude Code.</p>
+  <p id="q5" data-read style="position:absolute;left:96px;top:700px;font:500 44px M;color:#8fb09e">La lista de procesos, solo en Linux.</p>
+  <p id="r5" data-read style="position:absolute;left:96px;top:850px;font:700 50px M;color:#8f82ee">github.com/Zeldris/galivelop-terminal</p>
+</div>
+<div id="foot">Vista disponible desde la 1.4.0 · captura propia con procesos de prueba, recortada</div>
+<script>
+const {show,scenes,p,type,inOut}=kit, $=id=>document.getElementById(id), D=25;
+// Filas literales de las capturas (62 columnas) de sheet.md
+const LEG='── ● trabaja  ◌ espera  ✓ terminado  ✗ falló ───────────';
+const A=['SEGUNDO PLANO          Modelo   Tokens     Tiempo  Coste','Espera de 240 segund…            6 MiB  ●    3m52','Reserva 200 MB de me…          204 MiB  ●    3m52','Servidor de pruebas             25 MiB  ●    2m52','Cargar datos de ejem…          203 MiB  ●    2m52'];
+const Q=['Procesos de la sesión y servicios','Proceso                            RAM       CPU  Tiempo','python3 (3470175)              200 MiB       0 %    3m52','python3 (3475809)              199 MiB       0 %    2m52','python3 (3475776)               21 MiB       0 %    2m52','bash (3475774)                   4 MiB       0 %    2m52'];
+const F=['SEGUNDO PLANO     Modelo        Tokens     Tiempo  Coste','Espera de 240 s…            pico 6 MiB  ✓    4m00','Reserva 200 MB …          pico 204 MiB  ✓    4m02','Servidor de pru…                25 MiB  ●    3m04','Cargar datos de…               203 MiB  ●    3m04'];
+const col=s=>s.replace(/✓/g,'<span class="v">✓</span>').replace(/●/g,'<span class="c">●</span>').replace(/◌/g,'<span class="m">◌</span>').replace(/✗/g,'<span class="g">✗</span>');
+const row=s=>{
+  if(s.startsWith('1: 1'))return col(s).replace(/([1-5]:)/g,'<span style="color:#8f82ee">$1</span>').replace('4 Procesos','<b class="i">4 Procesos</b>');
+  if(s.startsWith('──'))return '<span class="a">'+s.replace('● trabaja','<span class="c">● trabaja</span>').replace('◌ espera','<span class="m">◌ espera</span>').replace('✓ terminado','<span class="v">✓ terminado</span>').replace('✗ falló','<span class="g">✗ falló</span>')+'</span>';
+  if(s.startsWith('SEGUNDO'))return '<span class="i">SEGUNDO PLANO</span><span class="a">'+s.slice(13)+'</span>';
+  if(s.startsWith('Procesos de'))return '<span class="i">'+s+'</span>';
+  if(s.startsWith('Proceso '))return '<span class="a">'+s+'</span>';
+  return col(s)};
+const T='1: 1 G ◌  2: 2 S  3: 3 M ◌  4: 4 Procesos  5: 5 E';
+const fill=(id,rows)=>{$(id).innerHTML=rows.map(r=>'<p>'+row(r)+'</p>').join('')};
+fill('t2',[T,LEG,...A]); fill('t3',Q); fill('t4',[T,LEG,...F]);
+const X=64+2+30, CW=28.8, line=(id,c,w,r,k)=>{const e=$(id);e.style.left=X+c*CW+'px';e.style.top=330+2+32+r*72-6+'px';e.style.width=w*CW*k+'px'};
+window.video={duration:D,poster:8.5,seek(t){
+  scenes(t,[['#s1',0,4.5],['#s2',4.5,11],['#s3',11,16],['#s4',16,20.5],['#s5',20.5,D],['#foot',4.5,20.5]]);
+  show(t,'#h1',.1); type(t,'#ty','/gvterm procesos',1,16);
+  show(t,'#h2',4.5); show(t,'#t2',4.6); line('u2',31,7,7,p(t,6,.4,inOut));
+  show(t,'#h3',11); show(t,'#t3',11.1); line('u3',31,7,3,p(t,12.5,.4,inOut));
+  show(t,'#h4',16); show(t,'#t4',16.1); line('u4',26,12,5,p(t,17.5,.4,inOut));
+  show(t,'#lg',20.5); show(t,'#h5',20.6); show(t,'#p5',21); show(t,'#q5',21.3); show(t,'#r5',21.6);
+}};
+</script>
+</body></html>

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Ver qué hace tu máquina</title>
+<meta name="gw-size" content="1920x1080">
+<style>
+@font-face{font-family:T;src:url(fonts/BigShouldersDisplay.ttf);font-weight:100 900}
+@font-face{font-family:M;src:url(fonts/JetBrainsMono.ttf);font-weight:100 800}
+*{box-sizing:border-box;margin:0}
+body{position:relative;width:1920px;height:1080px;overflow:hidden;background:#0d171e;color:#e6eef3;font-family:M}
+#world,#art{position:absolute;left:0;top:0;width:1920px;height:1080px}
+#screen{position:absolute;left:1094px;top:268px;width:1920px;height:1080px;transform:scale(.302);transform-origin:0 0;background:#0d171e;overflow:hidden}
+#screen p{position:absolute;left:60px;white-space:pre;font:500 60px/110px M}
+.plate{position:absolute;left:0;top:0;height:92px;background:#6C5CE7}
+.slab{position:absolute;background:#6C5CE7;color:#fff;font:800 150px/1 T;text-transform:uppercase;padding:14px 44px 18px;white-space:nowrap}
+.i{color:#8f82ee;font-weight:700}.a{color:#8fb09e}.v{color:#3fb27f}.c{color:#1aa6df}
+.tag{position:absolute;background:#0d171e;color:#e6eef3;font:700 42px/72px M;height:72px;text-align:center;white-space:pre}
+.foot{position:absolute;left:0;bottom:0;background:#0d171e;color:#8fb09e;font:500 28px/52px M;padding:0 28px 0 96px}
+#end{position:absolute;inset:0;background:#6C5CE7;clip-path:polygon(0 0,0 0,0 100%,0 100%)}
+#end>*{position:absolute;left:96px;color:#fff}
+</style></head><body>
+<div id="world">
+  <img id="art" src="portada.webp" alt="">
+  <svg id="bars" width="1920" height="1080" style="position:absolute;left:0;top:0"></svg>
+  <div id="tags"></div>
+  <div id="screen">
+    <p style="top:60px;font-size:76px"><span class="a">❯</span> <b id="ty"></b></p>
+    <div class="plate" id="pl"></div>
+    <div id="rows"></div>
+  </div>
+</div>
+<div class="slab" id="a1" data-read style="left:96px;top:250px;font-size:250px">¿Qué hace</div>
+<div class="slab" id="a2" data-read style="left:96px;top:532px;font-size:250px">tu máquina?</div>
+<div class="slab" id="b1" data-read style="left:0;top:0;padding-left:96px">Cada tarea, su memoria.</div>
+<div class="slab" id="c1" data-read style="left:0;top:0;padding-left:96px">Al acabar, su pico.</div>
+<div class="foot" id="f1">Captura real, recortada · procesos de prueba</div>
+<div class="foot" id="f2">Las barras dibujan esas cifras; GVTerm las da en texto</div>
+<div id="end">
+  <img id="lg" src="logo.svg" alt="" style="top:110px;width:200px">
+  <h2 id="h5" data-read style="top:340px;font:800 260px/1 T">GVTerm</h2>
+  <p id="p5" data-read style="top:640px;font:500 54px M">Un mod para Claude Code.</p>
+  <p id="q5" data-read style="top:730px;font:500 40px M">La lista de procesos, solo en Linux.</p>
+  <p id="r5" data-read style="top:880px;font:700 42px M">github.com/Zeldris/galivelop-terminal</p>
+</div>
+<script>
+const {show,p,type,inOut,out,camera,wipe,clamp}=kit, $=id=>document.getElementById(id), D=25;
+// Filas literales de las capturas de sheet.md, cortadas a la derecha
+const LIVE=['SEGUNDO PLANO          Modelo   Tokens     Tiempo','Espera de 240 segund…            6 MiB  ●    3m52','Reserva 200 MB de me…          204 MiB  ●    3m52','Servidor de pruebas             25 MiB  ●    2m52','Cargar datos de ejem…          203 MiB  ●    2m52'];
+const DONE=['SEGUNDO PLANO     Modelo        Tokens     Tiempo','Espera de 240 s…            pico 6 MiB  ✓    4m00','Reserva 200 MB …          pico 204 MiB  ✓    4m02','Servidor de pru…                25 MiB  ●    3m04','Cargar datos de…               203 MiB  ●    3m04'];
+const row=(s,i)=>i?s.replace('✓','<span class="v">✓</span>').replace('●','<span class="c">●</span>'):'<span class="i">SEGUNDO PLANO</span><span class="a">'+s.slice(13)+'</span>';
+const Y=i=>260+i*150-(i?20:0), html=a=>a.map((s,i)=>`<p class="r" style="top:${Y(i)}px">${row(s,i)}</p>`).join('');
+const H={live:html(LIVE),done:html(DONE)}; let on='';
+const B=[['Espera',6],['Reserva',204],['Servidor',25],['Datos',203]], BASE=890, PX=2.55, bx=i=>110+i*240, BW=160;
+$('tags').innerHTML=B.map(([n],i)=>`<div class="tag" id="n${i}" style="left:${bx(i)-30}px;width:230px;top:${BASE+34}px;font-size:40px">${n}</div><div class="tag" id="k${i}" style="left:${bx(i)-30}px;width:230px"></div>`).join('');
+const IN=10.9, FALL=15.7;
+function bars(t){
+  let s='';
+  B.forEach(([n,v],i)=>{
+    const up=p(t,IN+i*.18,.9), dn=i<2?p(t,FALL+i*.25,1,inOut):0, full=v*PX, h=full*up*(1-dn), x=bx(i), y=BASE-h;
+    if(t<IN+i*.18)return;
+    for(let k=0;k<4;k++){const u=((t*.32+k/4+i*.13)%1); s+=`<ellipse cx="${x+BW/2+12}" cy="${BASE}" rx="${90+u*75}" ry="${16+u*18}" fill="none" stroke="#f3efe2" stroke-width="5" opacity="${(1-u)*up}"/>`}
+    if(h>.5) s+=`<path d="M${x+BW} ${y}l26 -16V${BASE-10}l-26 10Z" fill="#3f33a8" stroke="#1d2226" stroke-width="5"/><path d="M${x} ${y}l26 -16h${BW}l-26 16Z" fill="#a79df5" stroke="#1d2226" stroke-width="5"/><rect x="${x}" y="${y}" width="${BW}" height="${h}" fill="#6C5CE7" stroke="#1d2226" stroke-width="5"/>`;
+    if(i<2&&dn>0) s+=`<path d="M${x-30} ${BASE-full}H${x+200}" stroke="#f3efe2" stroke-width="12"/><path d="M${x+BW/2+5} ${BASE-full}V${BASE-h}" stroke="#f3efe2" stroke-width="5" stroke-dasharray="14 12"/>`;
+    const k=$('k'+i); k.style.top=BASE-(i<2&&dn>0?full:h)-(i<2&&dn>0?84:104)+'px';
+    k.innerHTML=i<2&&t>=FALL+i*.25?`<span class="v">✓</span>${v} MiB`:Math.round(v*up)+' MiB';
+  });
+  $('bars').innerHTML=s;
+  B.forEach((_,i)=>{const v=t>=IN+i*.18?'':'hidden';$('n'+i).style.visibility=v;$('k'+i).style.visibility=v});
+}
+const S=.302, scr=(x,y,w)=>[1094+x*S,268+y*S,w*S], ALL=[0,0,1920], FULL=scr(0,0,1920);
+window.video={duration:D,poster:13.6,seek(t){
+  camera(t,'#world',[[0,0,0,0,1920],[0,3,60,30,1800],[3,1.2,...FULL],[8,.8,...scr(40,203,1560)],[10,1.2,...ALL],[18,1.1,...scr(970,345,920)],[20.6,.8,...ALL]]);
+  wipe(t,'#screen',2.9,Infinity,{side:'top',dur:.6});
+  type(t,'#ty','/gvterm procesos',4.3,18);
+  const st=t<FALL?'live':'done'; if(st!==on){$('rows').innerHTML=H[st];on=st}
+  document.querySelectorAll('#rows .r').forEach((e,i)=>{const k=p(t,5.35+i*.14,.45);e.style.opacity=k;e.style.transform=`translateX(${(1-k)*-90}px)`});
+  // Realce sobre la columna de memoria: recorre las cuatro filas y, al final, el pico
+  const pl=$('pl'), CW=36, last=t>=18.5, c=last?26:31, n=last?12:7, k=last?p(t,18.9,.4,inOut):p(t,8.5,.35,inOut);
+  const hop=last?2:1+[8.9,9.2,9.5].reduce((a,x)=>a+p(t,x,.2,inOut),0);
+  pl.style.transform=`translate(${60+c*CW-12}px,${Y(0)+hop*150-20+9}px)`; pl.style.width=(n*CW+24)*k*(last?1:1-p(t,10.3,.3))+'px';
+  bars(t);
+  wipe(t,'#a1',.1,3.2); wipe(t,'#a2',.3,3.3);
+  wipe(t,'#b1',11.1,15.4); wipe(t,'#c1',15.5,18.3);
+  wipe(t,'#f1',5.8,10.2); wipe(t,'#f2',11.4,18.2);
+  const e=p(t,20.4,.8,inOut)*100; $('end').style.clipPath=`polygon(0 0,${e*.66}% 0,${e*.56}% 100%,0 100%)`;
+  ['lg','h5','p5','q5','r5'].forEach((id,i)=>show(t,'#'+id,20.9+i*.14,Infinity,{x:-60,y:0}));
+}};
+</script>
+</body></html>

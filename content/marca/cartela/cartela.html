@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Cartela de Galivelop</title>
+<style>
+@font-face{font-family:T;src:url(fonts/BigShouldersDisplay.woff2);font-weight:100 900}
+@font-face{font-family:S;src:url(fonts/IBMPlexSans.woff2);font-weight:100 700}
+*{box-sizing:border-box;margin:0}
+body{width:1920px;height:1080px;overflow:hidden;background:transparent;
+  opacity:.997} /* imperceptible: sin ella el navegador guarda los fotogramas opacos sin canal alfa y ffmpeg pierde fotogramas al cambiar de formato */
+#band,#card{position:absolute;inset:0}
+#card{background:#0d171e;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:64px}
+#sign{display:flex;align-items:center;gap:56px}
+#sign img{width:264px;height:264px}
+#sign b{font:800 268px/264px T;text-transform:uppercase}
+#line{font:600 64px/1.2 S}
+#line:empty{display:none}
+</style></head><body>
+<div id="band"></div>
+<div id="card"><div id="sign"><img src="logo.svg" alt=""><b>Galivelop</b></div><p id="line"></p></div>
+<script>
+// Todo quieto: solo se mueve el borde, inclinado y con el color del proyecto, siempre de izquierda a derecha.
+const W=1920, H=1080, SLANT=240, BAND=110, ease=u=>u<.5?4*u**3:1-(-2*u+2)**3/2;
+const $=id=>document.getElementById(id);
+window.setup=(color,line)=>{$('band').style.background=color;$('line').textContent=line};
+// open: la cartela se retira y destapa el vídeo. close: vuelve a taparlo. u va de 0 a 1.
+window.draw=(mode,u)=>{
+  const x=-BAND-SLANT+(W+2*BAND+2*SLANT)*ease(u), at=(a)=>`${a+SLANT}px 0,${a}px ${H}px`;
+  if(mode==='open'){
+    $('band').style.clipPath=`polygon(${x+SLANT}px 0,${W}px 0,${W}px ${H}px,${x}px ${H}px)`;
+    $('card').style.clipPath=`polygon(${x+BAND+SLANT}px 0,${W+BAND+SLANT}px 0,${W+BAND+SLANT}px ${H}px,${x+BAND}px ${H}px)`;
+    $('band').style.visibility=x>=W?'hidden':'';
+  }else{
+    $('band').style.clipPath=`polygon(-${SLANT}px 0,${at(x)},-${SLANT}px ${H}px)`;
+    $('card').style.clipPath=`polygon(-999px 0,${at(x-BAND)},-999px ${H}px)`;
+  }
+};
+</script></body></html>
