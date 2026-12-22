@@ -102,6 +102,13 @@ Cada sesión puede correr en un contenedor temporal: **lo que no está subido no
   (el mensaje acaba con el trailer que exige el `commit-msg`), que corre el check y los tests relacionados, y limpia su
   worktree.
 
+## Versiones
+
+- Camino: **rama de trabajo → PR → rama de versión `v/X.Y.Z` → PR → `main`**. Nada va directo a `main` ni a una rama de versión.
+- La rama de versión se crea desde `main` y se sube al empezar la versión. La rama de trabajo sale de ella: `claude/<versión>-<tema>`.
+- La revisión de código (fase 1 de abajo) va en cada PR a la rama de versión; la retro y la marca (fases 2 y 3), en el PR a `main`.
+- `0.x` es beta; `1.0.0`, la primera estable. El reparto está en `docs/roadmap.md`. Al entrar una versión en `main` se etiqueta `vX.Y.Z`.
+
 ## Antes de ir a `main`: tres fases
 
 Nunca sobre trabajo ya fusionado.

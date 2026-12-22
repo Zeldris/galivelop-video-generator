@@ -349,7 +349,16 @@
     "^\\.(claude|agents)/skills/.*\\.md$"
   ],
   "roadmap": false,
-  "roadmapFiles": [],
+  "roadmapFiles": [
+    {
+      "path": "docs/roadmap.md",
+      "done": "hecho",
+      "open": [
+        "pendiente",
+        "en curso"
+      ]
+    }
+  ],
   "selector": {
     "cases": []
   },
