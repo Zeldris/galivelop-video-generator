@@ -11,7 +11,7 @@
 | **Rama** | `claude/0.1.0-roadmap` (sale de `v/0.1.0`) |
 | **Fase / tarea** | 0.1.0: roadmap en borrador |
 | **Último punto estable** | El commit «Fuentes dentro de cada pieza y pruebas de vídeo en CI»: 4 hallazgos de la revisión arreglados, check en verde; los menores, en `docs/records/pending.md` |
-| **Siguiente paso** | La persona revisa `docs/roadmap.md`; con su visto bueno, PR a `v/0.1.0`. Después, GVV-3 (revisar el DDD) |
+| **Siguiente paso** | La persona contesta Q-1 (aceptar P-k242e3, el vídeo de apertura, GVV-6) y Q-2 (visto bueno a `docs/roadmap.md`), en `docs/questions.md`; con el visto bueno, PR a `v/0.1.0`. Después, GVV-3 (revisar el DDD) |
 | **Check** | `python3 -B -m unittest discover -s tests`, `python3 .claude/gw/scripts/config.py validate`: verde (21 pruebas, unos 5 min) |
 
 ## Decisiones de la persona (2026-12-22)
