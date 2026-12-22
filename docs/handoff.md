@@ -8,10 +8,10 @@
 
 | Campo | Valor |
 |---|---|
-| **Rama** | `claude/0.1.0-roadmap` (sale de `v/0.1.0`) |
-| **Fase / tarea** | 0.1.0: roadmap aprobado; PR a `v/0.1.0` |
+| **Rama** | `claude/0.1.0-ddd` (sale de `v/0.1.0`) |
+| **Fase / tarea** | 0.1.0: GVV-3, revisar el DDD |
 | **Último punto estable** | El commit «Fuentes dentro de cada pieza y pruebas de vídeo en CI»: 4 hallazgos de la revisión arreglados, check en verde; los menores, en `docs/records/pending.md` |
-| **Siguiente paso** | Fusionar el PR del roadmap en `v/0.1.0` (CI verde). Después, GVV-3 (revisar el DDD). GVV-6 (`P-k242e3`, aceptada) espera las indicaciones de social-manage, pedidas en su hilo, para coordinar la música (`P-nqezbg`) |
+| **Siguiente paso** | GVV-3: revisar `docs/ddd.md` con la persona (PR #1, el del roadmap, ya en `v/0.1.0`). GVV-6 (`P-k242e3`, aceptada) espera las indicaciones de social-manage, pedidas en su hilo, para coordinar la música (`P-nqezbg`) |
 | **Check** | `python3 -B -m unittest discover -s tests`, `python3 .claude/gw/scripts/config.py validate`: verde (21 pruebas, unos 5 min) |
 
 ## Decisiones de la persona (2026-12-22)
