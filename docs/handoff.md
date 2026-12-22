@@ -8,10 +8,10 @@
 
 | Campo | Valor |
 |---|---|
-| **Rama** | `main` (sin primer commit todavía) |
-| **Fase / tarea** | Puesta en marcha del repo; después, revisión del DDD e investigación |
-| **Último punto estable** | ninguno |
-| **Siguiente paso** | Revisar `docs/ddd.md` con la persona e investigar mejoras, ideas y encaje con los demás repos |
+| **Rama** | `claude/gvvg-init` |
+| **Fase / tarea** | Repo montado y en GitHub; investigación y revisión del DDD en curso |
+| **Último punto estable** | `e8b8c4c`: flujo, skill de vídeo y piezas de prueba, check en verde |
+| **Siguiente paso** | Mandar por `gvsd` los avisos a los repos que necesiten vídeos y revisar `docs/ddd.md` con la persona. Falta crear `main` en GitHub (lo decide la persona) |
 | **Check** | `python3 -B -m unittest discover -s tests`, `python3 .claude/gw/scripts/config.py validate`: verde (21 pruebas, unos 5 min) |
 
 ## Para la próxima publicación
@@ -20,7 +20,8 @@ El primer commit: flujo, skill de vídeo, piezas de prueba y licencias.
 
 ## Hecho (5 últimas)
 
-1. 2026-12-22 — instalado Galivelop-workflow v0.11.0 con licencia dual.
+1. 2026-12-22 — investigación de campo en `docs/research/video-campo-2026-12.md`; `gvsd` dado de alta.
+2. 2026-12-22 — instalado Galivelop-workflow v0.11.0 con licencia dual.
 
 ## Pendiente
 
