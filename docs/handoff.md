@@ -11,8 +11,12 @@
 | **Rama** | `claude/gvvg-init` |
 | **Fase / tarea** | Repo montado y en GitHub; investigación y revisión del DDD en curso |
 | **Último punto estable** | `e8b8c4c`: flujo, skill de vídeo y piezas de prueba, check en verde |
-| **Siguiente paso** | Mandar por `gvsd` los avisos a los repos que necesiten vídeos y revisar `docs/ddd.md` con la persona. Falta crear `main` en GitHub (lo decide la persona) |
+| **Siguiente paso** | Revisar `docs/ddd.md` con la persona a partir de `docs/research/`. Falta crear `main` en GitHub (lo decide la persona) |
 | **Check** | `python3 -B -m unittest discover -s tests`, `python3 .claude/gw/scripts/config.py validate`: verde (21 pruebas, unos 5 min) |
+
+## Avisos por gvsd
+
+Enviados el 2026-12-22, sin respuesta aún: A-93ev87, A-xwfb4k, A-cc9kjv, A-akg0nq, A-zqcq88, A-w1g6v3, A-a6nkty, A-1vgrkf (social), A-brrnen (imagen), A-9z2d9s (música), A-ftk5n0 (voz).
 
 ## Para la próxima publicación
 

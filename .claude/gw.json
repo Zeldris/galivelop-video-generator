@@ -371,7 +371,7 @@
     "command": ""
   },
   "plan": [],
-  "taskId": "GVVG-\\d+",
+  "taskId": "GVV-\\d+",
   "subagentCap": 30,
   "subagentCapStep": 10,
   "subagentCounterStaleDays": 7,
@@ -409,7 +409,7 @@
   ],
   "installLocal": false,
   "workerHint": true,
-  "projectSkillPrefix": "gvvg-",
+  "projectSkillPrefix": "gvv-",
   "prepushCiWarn": true,
   "prepushCiWarnTimeout": 10,
   "prepushClashBranches": 10,

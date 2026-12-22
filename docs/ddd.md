@@ -52,7 +52,7 @@ visto bueno de la persona → Entrega por `gvsd`
 - Los repos de los que trata cada vídeo: se leen sus datos y su `docs/marca.md`; no se modifican.
 - La skill `gw-media-video` 0.3.1 se envió el 2026-12-22 a 17 repos y a gw (ids en `docs/records/pending.md` de `galivelop-social-manage`, que sigue
   siendo quien los cierra). Desde ahora, su original es el de aquí.
-- `gvsd`: este repo aún no está dado de alta.
+- `gvsd`: dado de alta como `video-generator`, suscrito a los generadores de imagen, música y voz.
 
 ## 7. Lo que se ha traído
 
@@ -90,4 +90,4 @@ Necesita node, ffmpeg y Playwright con Chromium; este se toma de `../galivelop` 
 - **D-1** (persona, 2026-12-22): los vídeos se generan en este repo. `galivelop-social-manage` queda como community manager.
 - **D-2** (persona, 2026-12-22): la Cartela y el estilo de `02-demo-barras`, aprobados.
 - **D-3** (persona, 2026-12-22): la música va en su propio repo y los repos se comunican por `gvsd`.
-- **D-4** (persona, 2026-12-22): repo público con la licencia dual del taller; `encargos/` queda fuera de git. Prefijo del repo: `gvvg`.
+- **D-4** (persona, 2026-12-22): repo público con la licencia dual del taller; `encargos/` queda fuera de git. Prefijo del repo: `gvv` (`gvvg` es el de voces).
