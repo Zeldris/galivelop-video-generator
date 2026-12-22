@@ -64,6 +64,10 @@
   "releaseTagPattern": "v[0-9]*",
   "pushToProtected": "pr",
   "install": [],
+  "ciInstall": [
+    "if [ \"${GITHUB_ACTIONS:-}\" = true ]; then sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg; fi",
+    "if [ \"${GITHUB_ACTIONS:-}\" = true ]; then npm install --prefix \"$RUNNER_TEMP/playwright\" --no-save --no-audit --no-fund playwright@1.66.0 && \"$RUNNER_TEMP/playwright/node_modules/.bin/playwright\" install --with-deps chromium && echo \"GW_PLAYWRIGHT_DIR=$RUNNER_TEMP/playwright\" >> \"$GITHUB_ENV\"; fi"
+  ],
   "setup": [],
   "check": [
     "python3 -B -m unittest discover -s tests",

@@ -8,9 +8,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from media_tools import playwright_dir, requires
+
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "content" / "marca" / "cartela" / "cartela.mjs"
-PLAYWRIGHT = os.environ.get("GW_PLAYWRIGHT_DIR") or str(ROOT.parent / "galivelop")
+PLAYWRIGHT = playwright_dir()
 NODE = shutil.which("node")
 
 
@@ -28,7 +30,7 @@ MISSING = _missing()
 NO_TOOLS = "" if NODE and shutil.which("ffmpeg") and shutil.which("ffprobe") else "no hay node, ffmpeg y ffprobe"
 
 
-@unittest.skipIf(NO_TOOLS, NO_TOOLS)
+@requires(NO_TOOLS)
 class Cartela(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -80,7 +82,7 @@ class Cartela(unittest.TestCase):
         self.fails(needle, **args)
         self.assertFalse(Path(args.get("out") or self.out).exists())
 
-    @unittest.skipIf(MISSING, MISSING)
+    @requires(MISSING)
     def test_every_frame_is_mounted_and_no_temporary_folder_stays(self):
         self.video_with_icc()
         # Si se puede, la carpeta temporal va a otro sistema de archivos que la salida.
@@ -98,12 +100,12 @@ class Cartela(unittest.TestCase):
         self.assertEqual(sound["codec_type"], "audio")
         self.assertEqual(self.leftovers(), [])
 
-    @unittest.skipIf(MISSING, MISSING)
+    @requires(MISSING)
     def test_a_wrong_frame_count_leaves_no_file(self):
         self.video(fps=25)
         self.rejects("fotogramas y tenían que ser 121")
 
-    @unittest.skipIf(MISSING, MISSING)
+    @requires(MISSING)
     def test_a_failure_while_mounting_leaves_no_temporary_folder(self):
         self.video()
         (self.piece / "video" / "score.mjs").write_text("export default () => { throw new Error('partitura rota'); };\n",

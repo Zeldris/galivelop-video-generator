@@ -10,7 +10,7 @@
 |---|---|
 | **Rama** | `claude/gvvg-init` |
 | **Fase / tarea** | Repo montado y en GitHub; investigación y revisión del DDD en curso |
-| **Último punto estable** | `e8b8c4c`: flujo, skill de vídeo y piezas de prueba, check en verde |
+| **Último punto estable** | El commit «Fuentes dentro de cada pieza y pruebas de vídeo en CI»: 4 hallazgos de la revisión arreglados, check en verde; los menores, en `docs/records/pending.md` |
 | **Siguiente paso** | Revisar `docs/ddd.md` con la persona a partir de `docs/research/`. Falta crear `main` en GitHub (lo decide la persona) |
 | **Check** | `python3 -B -m unittest discover -s tests`, `python3 .claude/gw/scripts/config.py validate`: verde (21 pruebas, unos 5 min) |
 
@@ -24,8 +24,9 @@ El primer commit: flujo, skill de vídeo, piezas de prueba y licencias.
 
 ## Hecho (5 últimas)
 
-1. 2026-12-22 — investigación de campo en `docs/research/video-campo-2026-12.md`; `gvsd` dado de alta.
-2. 2026-12-22 — instalado Galivelop-workflow v0.11.0 con licencia dual.
+1. 2026-12-22 — 4 hallazgos de la revisión: fuentes y licencias dentro de cada pieza, `ciInstall` con ffmpeg y Playwright, las pruebas de vídeo fallan en CI si falta una herramienta y encuentran Playwright desde un worktree.
+2. 2026-12-22 — investigación de campo en `docs/research/video-campo-2026-12.md`; `gvsd` dado de alta.
+3. 2026-12-22 — instalado Galivelop-workflow v0.11.0 con licencia dual.
 
 ## Pendiente
 

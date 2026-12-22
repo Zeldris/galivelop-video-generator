@@ -8,9 +8,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from media_tools import playwright_dir, requires
+
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / ".claude" / "skills" / "gw-media-video" / "scripts"
-PLAYWRIGHT = os.environ.get("GW_PLAYWRIGHT_DIR") or str(ROOT.parent / "galivelop")
+PLAYWRIGHT = playwright_dir()
 NODE = shutil.which("node")
 SCORE = "export default (track, d) => { track.pluck(0, 60); };\n"
 CARD = '<p id="a" data-read style="left:20px;top:20px">Hola mundo</p>'
@@ -64,7 +66,7 @@ class Case(unittest.TestCase):
         self.assertEqual(done.returncode, 1, done.stderr)
 
 
-@unittest.skipIf(not NODE, "no hay node")
+@requires("" if NODE else "no hay node")
 class NoBrowser(Case):
     def test_score_with_nan_is_an_error(self):
         code = ("import(process.argv[1]).then(({track,wav})=>{const s=track(.2);s.pluck(0,Number(process.argv[2]));"
@@ -95,7 +97,7 @@ class NoBrowser(Case):
         self.fails("playwright of there", "check", cwd=self.tmp / "here", GW_PLAYWRIGHT_DIR=str(self.tmp / "there"))
 
 
-@unittest.skipIf(MISSING, MISSING)
+@requires(MISSING)
 class Check(Case):
     def test_text_under_a_wipe_is_not_readable(self):
         self.write(CARD, "kit.wipe(t,'#a',0,1.2,{dur:.5,leave:.5})")
@@ -141,7 +143,7 @@ class Check(Case):
         self.fails('wipe: side "up" is not left, right, top or bottom', "check")
 
 
-@unittest.skipIf(MISSING or NO_FFMPEG, MISSING or NO_FFMPEG)
+@requires(MISSING or NO_FFMPEG)
 class Render(Case):
     def fake_path(self, **programs):
         """Un PATH con node y lo que se pida: el nombre de un programa real o el texto de un guion."""

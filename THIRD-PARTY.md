@@ -12,4 +12,5 @@
 | Skills adaptadas de Matt Pocock | <https://github.com/mattpocock/skills> | MIT, `.claude/skills/LICENSE-mattpocock-skills` |
 | Big Shoulders Display | Proyecto Big Shoulders | SIL OFL 1.1, junto a la fuente (`*-OFL.txt`) |
 | IBM Plex Sans | IBM | SIL OFL 1.1, `content/marca/cartela/fonts/IBMPlexSans-OFL.txt` |
+| Literata | The Literata Project Authors | SIL OFL 1.1, junto a la fuente (`*-OFL.txt`) |
 | JetBrains Mono | JetBrains | SIL OFL 1.1, junto a la fuente (`*-OFL.txt`) |
