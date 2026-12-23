@@ -11,7 +11,7 @@
 | **Rama** | `claude/0.1.0-ddd` (sale de `v/0.1.0`) |
 | **Fase / tarea** | 0.1.0: GVV-3, revisar el DDD |
 | **Último punto estable** | El commit «Fuentes dentro de cada pieza y pruebas de vídeo en CI»: 4 hallazgos de la revisión arreglados, check en verde; los menores, en `docs/records/pending.md` |
-| **Siguiente paso** | GVV-6 (`P-k242e3`): guion nuevo **aprobado** (2026-12-23, «Soy fan de la simetría», `content/marca/youtube/guion-apertura.md` de social-manage; escena 4 corregida en el hilo). Primero solo la prueba de las **escenas 5-7**, español, una con locución (`P-y9gw47`, sin llegar) y otra con texto; falta que la persona diga aquí que se monte. Música, de music-generator (B sin golpes elegida para la prueba vieja 8-10, A-rg88n8). La prueba vieja, solo en local (`.git/info/exclude`). GVV-3 en pausa en Q-3 |
+| **Siguiente paso** | GVV-6 (`P-k242e3`): guion nuevo **aprobado** (2026-12-23, «Soy fan de la simetría», `content/marca/youtube/guion-apertura.md` de social-manage; escena 4 corregida en el hilo). Primero solo la prueba de las **escenas 5-7**, español, una con locución (`P-y9gw47`, sin llegar) y otra con texto; Prueba con texto y sin sonido montada (68,6 s) en `content/proyectos/tarkor/2026-12-23/02-simetria-prueba-5-7/`, solo en local; falta que la persona la vea y decida sobre el hilo que une la frase con la moneda. Música, de music-generator (B sin golpes elegida para la prueba vieja 8-10, A-rg88n8). La prueba vieja, solo en local (`.git/info/exclude`). GVV-3 en pausa en Q-3 |
 | **Check** | `python3 -B -m unittest discover -s tests`, `python3 .claude/gw/scripts/config.py validate`: verde (21 pruebas, unos 5 min) |
 
 ## Decisiones de la persona (2026-12-22)
