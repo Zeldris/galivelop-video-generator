@@ -1,6 +1,6 @@
 # Método del guion gráfico (GVV-28)
 
-**Estado: borrador, sin aprobar.** Se diseña con la persona; preguntas Q-16 a Q-21 en [`docs/questions.md`](../questions.md).
+**Estado: base aprobada por la persona el 2026-12-23** (Q-17 a Q-21). Falta la segunda ronda, Q-22 a Q-26, en [`docs/questions.md`](../questions.md).
 
 ## Lo que pide la persona (2026-12-23)
 
@@ -31,7 +31,7 @@ ningún lector y el guion gráfico se diseñó aquí sin seguirlo.
 Los lectores fueron dos subagentes (`sonnet`, esfuerzo bajo), no personas: 2,5 de 5 la miniatura y 2 de 5 los fotogramas. El de los
 fotogramas vio una hoja reducida y sin voz: sus quejas de letra ilegible y de que falta contexto pesan menos.
 
-## Pasos propuestos
+## Pasos aprobados
 
 1. **Encargo:** para quién es y qué tiene que entender, en una frase. Es la promesa del vídeo.
 2. **Tres enfoques** distintos de verdad, en boceto y hechos por separado, cada uno con su miniatura. Un lector dice de qué va viendo
@@ -52,5 +52,6 @@ Fuentes: [`docs/research/video-guion-grafico.md`](../research/video-guion-grafic
 
 ## Falta
 
-- El sí de la persona a esta base y los fallos que haya visto ella (Q-16).
-- Segunda ronda: dónde vive el método aquí y cómo se prueba con la misma presentación.
+- Segunda ronda (Q-22 a Q-26): dónde vive el método aquí, cómo se controla el origen de las imágenes y cómo se estrena con la
+  misma presentación. No se construye nada hasta que se responda.
+- Q-16 sigue abierta: si la persona ve más fallos en el guion gráfico, entran en la tabla de casos.
