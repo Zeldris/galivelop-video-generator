@@ -9,10 +9,10 @@
 | Campo | Valor |
 |---|---|
 | **Rama** | `claude/0.1.0-ddd` (sale de `v/0.1.0`) |
-| **Fase / tarea** | 0.1.0: GVV-28, diseñar con la persona el método de guion gráfico; plan general aprobado en `docs/plans/maquetador.md` |
-| **Último punto estable** | El commit «los 6 hallazgos medios de la revisión del sonido», con `Findings: 6`; los leves y lo que falta de la cartela, en `docs/records/pending.md` |
-| **Siguiente paso** | GVV-28: método aprobado y escrito (skill `gvv-guion-grafico`, `docs/guion-grafico.md`, `docs/examples/plan.json`). Falta `scripts/plan.py` con sus tests (rama `agent/GVV-28-plan`), su revisión y fusionarlo. Después, estrenarlo con la presentación desde el paso 2, tres enfoques con el texto aprobado (GVV-9), y al terminar avisar a `gvsm` (Q-26). La persona paró la presentación (GVV-9, GVV-6) el 2026-12-23 hasta tener método. Propuesto, sin aprobar: texto de miniatura «Y ESTOS DIBUJOS» / «THESE DRAWINGS TOO»; si se cambia, avisar a `gvsm`. **La pieza está solo en local y fuera de git a propósito** (Q-14: hasta publicar el vídeo; excluida en `.git/info/exclude`): `content/proyectos/galivelop/2026-12-23/`. Voz `P-cd3xz3`, sin llegar |
-| **Check** | `python3 -B -m unittest discover -s tests`, `python3 .claude/gw/scripts/config.py validate`: verde (67 pruebas, unos 3 min) |
+| **Fase / tarea** | 0.1.0: GVV-9, guion gráfico de la presentación con el método nuevo (GVV-28); plan general aprobado en `docs/plans/maquetador.md` |
+| **Último punto estable** | La fusión del comprobador del plan por escena (GVV-28), revisado; los leves, en `docs/records/pending.md` |
+| **Siguiente paso** | GVV-9 con la skill `gvv-guion-grafico`: la presentación desde el paso 1. Fijar la promesa (petición `P-k242e3`) y preparar tres enfoques con el texto ya aprobado; del guion gráfico parado se aprovechan capturas y datos (`sheet.md`). Hecho de GVV-28: skill, `docs/guion-grafico.md` y `scripts/plan.py`, revisados. Al terminar la prueba, avisar a `gvsm` (Q-26). Propuesto, sin aprobar: texto de miniatura «Y ESTOS DIBUJOS» / «THESE DRAWINGS TOO»; si se cambia, avisar a `gvsm`. **La pieza está solo en local y fuera de git a propósito** (Q-14: hasta publicar el vídeo; excluida en `.git/info/exclude`): `content/proyectos/galivelop/2026-12-23/`. Voz `P-cd3xz3`, sin llegar |
+| **Check** | `python3 -B -m unittest discover -s tests`, `python3 .claude/gw/scripts/config.py validate`: verde (98 pruebas, unos 3 min) |
 
 ## Decisiones de la persona (2026-12-22)
 
