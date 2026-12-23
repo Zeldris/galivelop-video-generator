@@ -9,9 +9,9 @@
 | Campo | Valor |
 |---|---|
 | **Rama** | `claude/0.1.0-ddd` (sale de `v/0.1.0`) |
-| **Fase / tarea** | 0.1.0: GVV-3, revisar el DDD |
+| **Fase / tarea** | 0.1.0: GVV-15, montaje de sonido; plan general aprobado en `docs/plans/maquetador.md` |
 | **Último punto estable** | El commit «Fuentes dentro de cada pieza y pruebas de vídeo en CI»: 4 hallazgos de la revisión arreglados, check en verde; los menores, en `docs/records/pending.md` |
-| **Siguiente paso** | Un subagente construye el montaje de sonido (GVV-15, GVV-5) según `docs/plans/sonido-y-montaje.md`. La persona elige de oído 12 o 18 LU (Q-9): muestras en `content/proyectos/tarkor/2026-12-23/02-simetria-prueba-5-7/media/muestras-volumen/`, solo en local. GVV-6 (`P-k242e3`): el primer vídeo es la **presentación de Galivelop**; propuesta enviada, esperar el encargo de social-manage. Tarkor, prioridad baja: música pedida (`P-ghffwg`). GVV-3 en pausa en Q-3 |
+| **Siguiente paso** | Un subagente construye el montaje de sonido (GVV-15, GVV-5) en la rama `claude/0.1.0-sonido`, según `docs/plans/sonido-y-montaje.md`: revisar y fusionar con `merge-branch.sh`. Después, GVV-4 (formato del Encargo) y GVV-9 (guion gráfico). GVV-6 (`P-k242e3`): pedido a social-manage un guion nuevo sobre Galivelop; esperar. Tarkor, prioridad baja: música pedida (`P-ghffwg`). GVV-3: faltan Q-4 y Q-5 |
 | **Check** | `python3 -B -m unittest discover -s tests`, `python3 .claude/gw/scripts/config.py validate`: verde (21 pruebas, unos 5 min) |
 
 ## Decisiones de la persona (2026-12-22)

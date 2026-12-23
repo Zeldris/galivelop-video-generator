@@ -1,7 +1,7 @@
 # Plan: sonido y montaje (GVV-15, GVV-5 y la parte de volumen de GVV-7)
 
 > **Estado: en marcha (2026-12-23).** Corregido con `docs/research/sonido-y-mezcla.md`, que tiene la receta de ffmpeg y sus medidas.
-> Abierta: Q-9 (12 o 18 LU, de oído). Las muestras, con la voz real, no están en git. El guion de Tarkor va con prioridad baja.
+> Música bajo la voz: 18 LU por defecto (Q-9), cambiable por pieza. El guion de Tarkor va con prioridad baja.
 
 Este repo monta y diseña el vídeo entero. Los generadores entregan pistas; aquí se decide qué suena, cuándo y a qué volumen.
 
@@ -40,7 +40,7 @@ Los silencios de 42,4 a 44,8 y de 58,8 a 59,9 son a propósito y se declaran.
 |---|---|---|
 | Vídeo terminado | −14 LUFS ±1; pico −1 dBTP o menos, medido en el MP4 | Guía y mediciones de terceros; YouTube no publica cifra |
 | Audio | AAC-LC, 48 kHz, estéreo, 384 kbps | Ayuda de YouTube; el motor usa 192 |
-| Música bajo la voz | 18 LU por debajo (Q-9) | Guía. Un estudio (JAES 2019) recomienda al menos 10; los 20 dB de WCAG 1.4.7 son para solo audio |
+| Música bajo la voz | 18 LU por debajo, por defecto | Guía. Un estudio (JAES 2019) recomienda al menos 10; los 20 dB de WCAG 1.4.7 son para solo audio |
 | Música en las pausas | Sube solo si la pausa pasa de 1,5 s | Para que no suba y baje entre frases |
 | Bajada | Empieza 0,3 s antes de la voz | Propuesta nuestra, a juzgar de oído |
 
@@ -51,7 +51,7 @@ entradas, misma mezcla: ganancia fija medida antes y limitador, sin `loudnorm` n
 
 1. **`video/sound.json`:** el guion de sonido, por nombre de marca de `cuts.js`, no por segundos; si cambia un corte, se mueve solo.
 2. **`video.mjs brief <pieza>`:** escribe de ahí la petición para el generador de música: duración, marcas en segundos, silencios y carácter.
-3. **`video/music.wav`:** el motor admite música de fuera; la partitura por código queda como respaldo (Q-6).
+3. **`video/music.wav`:** el motor admite música de fuera; la partitura por código solo sirve a las piezas ya hechas (D-7).
 4. **`video.mjs mix <pieza>`:** nivela, mezcla y pone el sonido sin volver a dibujar la imagen. `render` hace lo mismo al terminar.
 5. **`check` falla si:** la música no cubre el vídeo, hay un silencio sin declarar, la música se hizo con otras marcas, la voz se
    sale del vídeo, la música se acerca de más a la voz, el volumen final no cumple o el audio no dura lo que el vídeo.

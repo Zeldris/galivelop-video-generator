@@ -23,10 +23,12 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-3
 - Refs: GVV-3
-- Status: open
+- Status: answered
 - Asked: 2026-12-23
 - Question: DDD: ¿quién escribe el guion? a) quien pide el vídeo b) este repo c) depende del tipo
 - Recommendation: a: lo escribe quien pide el vídeo, con su persona; aquí se revisa que cumpla la guía y se ajustan los cortes (así se ha pactado para P-k242e3)
+- Answer: a
+- Answered: 2026-12-23
 
 ## Q-4
 - Refs: GVV-3
@@ -44,10 +46,12 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-6
 - Refs: GVV-3
-- Status: open
+- Status: answered
 - Asked: 2026-12-23
 - Question: DDD: ¿se retira la partitura por código cuando haya música del generador? a) no, respaldo b) sí
 - Recommendation: a: conservarla como respaldo sin red ni generador, y decidir su retirada al hacer GVV-15
+- Answer: b
+- Answered: 2026-12-23
 
 ## Q-7
 - Refs: GVV-6
@@ -69,10 +73,12 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-9
 - Refs: GVV-5, GVV-15
-- Status: open
+- Status: answered
 - Asked: 2026-12-23
 - Question: Volumen de la música bajo la voz: a) elegir de oído entre dos muestras, a 12 y a 18 LU b) fijar 18 sin muestras
 - Recommendation: a: con la voz real de las escenas 6 y 7
+- Answer: b
+- Answered: 2026-12-23
 
 ## Q-10
 - Refs: GVV-15

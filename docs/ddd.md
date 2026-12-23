@@ -6,7 +6,8 @@
 ## 1. Propósito
 
 Hacer los vídeos de los proyectos Galivelop, cortos y largos, con la marca de cada uno y **un mínimo de calidad**, y entregarlos al repo que los pide.
-Este repo los genera; no decide qué se publica ni lo publica.
+Este repo los **diseña y los monta**: estructura, planos, ritmo, rótulos, sonido y volúmenes. No decide qué se publica ni lo publica, y no genera
+música, sonidos, voces ni imágenes: los pide. Sus diez funciones, con lo que falta de cada una, en `docs/plans/maquetador.md`.
 
 **Hecho cuando** otro repo pide un vídeo por `gvsd` y recibe el `.mp4` con su portada, sus textos y su hoja de datos, aprobado por la persona.
 
@@ -19,14 +20,16 @@ Este repo los genera; no decide qué se publica ni lo publica.
 | **Pieza** | La carpeta de un vídeo: hoja, escenas, música, vídeo y portada |
 | **Hoja** (`sheet.md`) | Datos comprobados, con su fuente, y la marca usada |
 | **Escenas** (`video/index.html`) | Lo que se ve, animado y grabado con el navegador |
-| **Partitura** (`video/score.mjs`) | La música por código, el método actual |
+| **Partitura** (`video/score.mjs`) | La música por código. Solo en piezas ya hechas; las nuevas llevan música de su generador |
+| **Guion gráfico** | Fotogramas fijos con el plan de planos, ritmo y sonido; se aprueba antes de animar |
+| **Guion de sonido** (`video/sound.json`) | Qué suena en cada marca y qué silencios son a propósito |
 | **Cartela** | Entrada y cierre fijos de Galivelop, puestos sobre el vídeo terminado |
 | **Entrega** | Vídeo, portada y texto que vuelven al repo que lo pidió |
 
 ## 3. Recorrido
 
-Encargo → Hoja con datos comprobados → contenidos (imagen, voz y música de sus generadores) → Escenas → comprobación → render → Cartela →
-visto bueno de la persona → Entrega por `gvsd`
+Encargo con su guion → Hoja con datos comprobados → Guion gráfico → visto bueno de la persona → contenidos (imagen, voz, música y sonidos de sus
+generadores) → Escenas → comprobación → render y mezcla → Cartela → visto bueno de la persona → Entrega por `gvsd`
 
 ## 4. Invariantes
 
@@ -38,11 +41,13 @@ visto bueno de la persona → Entrega por `gvsd`
 6. Un contenido que falta se pide o se dice; no se sustituye por algo parecido.
 7. `commercial` va solo a galivelop.com, nunca a redes ni al Portal.
 8. Lo creativo se decide con la persona de una cosa en una.
+9. Aquí no se genera música, sonidos, voces ni imágenes: se piden a su repo con medidas y tiempos exactos.
 
 ## 5. Alcance
 
-- **Dentro:** vídeos cortos y largos, portada, cartela, subtítulos y el texto que acompaña a cada vídeo; la skill `gw-media-video` y su motor.
-- **Fuera:** música (`galivelop-music-generator`), voz (`galivelop-voice-generator`), imágenes (`galivelop-image-generator`); calendario, publicación,
+- **Dentro:** vídeos cortos y largos, captura de pantallas reales, mezcla y volúmenes, montaje de portada y miniatura, cartela, subtítulos y capítulos;
+  la skill `gw-media-video` y su motor.
+- **Fuera:** música y sonidos (`galivelop-music-generator`), voz (`galivelop-voice-generator`), imágenes (`galivelop-image-generator`); guion, título y descripción, calendario, publicación,
   comentarios y perfil del canal (`galivelop-social-manage`).
 
 ## 6. Relación con otros repos
@@ -73,16 +78,13 @@ Necesita node, ffmpeg y Playwright con Chromium; este se toma de `../galivelop` 
 
 ## 8. Hitos
 
-1. **Vídeo de apertura del canal**, en español e inglés. Lo primero es cerrar con la persona la idea del ecosistema.
-2. **Primer tutorial largo**, de prueba (SM-126): guion aprobado, pantalla real, voz, subtítulos y miniatura. Por elegir, voz y aplicación.
-3. **Música de fuera:** que una Pieza admita un audio de `galivelop-music-generator` en lugar de la Partitura.
-4. **Cartela cuadrada y vertical**, y mezcla con voz.
+En `docs/roadmap.md`. Primero, la **presentación de Galivelop**; después, el primer tutorial largo.
 
 ## 9. Preguntas abiertas
 
 1. Cerrada por D-4.
 2. ¿Los vídeos terminados se guardan en git o fuera? Hoy, fuera.
-3. ¿La Partitura por código se retira cuando haya música de su generador?
+3. Cerrada por D-7.
 4. ¿Cómo piden los demás repos un vídeo: solo por `gvsd`, o siguen teniendo su copia de la skill?
 
 ## Decisiones
@@ -91,3 +93,7 @@ Necesita node, ffmpeg y Playwright con Chromium; este se toma de `../galivelop` 
 - **D-2** (persona, 2026-12-22): la Cartela y el estilo de `02-demo-barras`, aprobados.
 - **D-3** (persona, 2026-12-22): la música va en su propio repo y los repos se comunican por `gvsd`.
 - **D-4** (persona, 2026-12-22): repo público con la licencia dual del taller; `encargos/` queda fuera de git. Prefijo del repo: `gvv` (`gvvg` es el de voces).
+- **D-5** (persona, 2026-12-23): este repo maqueta y diseña; el guion, el título y la descripción los escribe `galivelop-social-manage`.
+- **D-6** (persona, 2026-12-23): música y sonidos, voces e imágenes se piden siempre a sus generadores.
+- **D-7** (persona, 2026-12-23): la Partitura por código deja de usarse en vídeos nuevos; las piezas hechas no se tocan.
+- **D-8** (persona, 2026-12-23): el primer vídeo del canal es la presentación de Galivelop, con guion nuevo; la historia de Tarkor va después.

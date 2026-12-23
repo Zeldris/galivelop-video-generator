@@ -16,7 +16,7 @@ Pedida por la persona el 2026-12-22. Decide qué vídeo toca, cuánto dura y con
 | **Demo larga** | Enseñar qué hace, sin enseñar a hacerlo | 3-6 min | 16:9 | YouTube, Portal | sí |
 | **Devlog** | Cómo se hizo algo, con lo que falló | 5-10 min | 16:9 | YouTube | sí |
 | **Novedades** | Una versión con varios cambios que se ven | 2-4 min | 16:9 | YouTube, Discord | sí |
-| **Presentación del canal** | Una vez; se rehace si cambia el canal | 45-60 s | 16:9 | YouTube | sí |
+| **Presentación del canal** | Una vez; se rehace si cambia el canal | 45 s (35 s sin voz) | 16:9 | YouTube | sí |
 | **Short** | Un momento de un largo, que se entiende solo | 20-45 s | 9:16 | YouTube | opcional |
 | **Corto de redes** (taller, novedad, demo, dato, marca) | Lo de `TYPES.md` | 10-40 s | 16:9 o 1:1 | Mastodon, Discord, LinkedIn | opcional |
 | **Comercial** | Una oferta viva | 15-25 s | 16:9 | solo galivelop.com | sí |
