@@ -19,7 +19,7 @@ PENDING = "pending"
 IMAGES_DIR = "video/img"
 KEYS = {"promise", "thumbnail", "scenes", "images"}
 THUMBNAIL_KEYS = {"text", "shows"}
-SCENE_KEYS = {"id", "from", "to", "adds", "shows"}
+SCENE_KEYS = {"id", "from", "to", "adds", "shows", "why"}
 IMAGE_KEYS = {"origin", "source", "file", "why", "repeat"}
 SIBLING = re.compile(r"^\.\./\d+-[^/]+/.")  # otra pieza: las versiones de idioma comparten imágenes
 
@@ -121,8 +121,10 @@ def check(plan, on_disk=(), exists=lambda path: False):
             else:
                 times.append((start, end, name if text(name) else n))
         ids = cited(scene.get("shows"), where)
-        if scene.get("shows") == []:
-            warnings.append(f"{where}es solo de texto.")
+        if "why" in scene and not text(scene["why"]):
+            out.append(f"{where}`why` está vacío o no es texto.")
+        if scene.get("shows") == [] and not text(scene.get("why")):
+            warnings.append(f"{where}es solo de texto, sin `why`.")
         for image in ids:
             appearances.setdefault(image, []).append(name if text(name) else n)
 
@@ -196,7 +198,10 @@ def files_on_disk(piece):
 def main(argv):
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(errors="replace")  # una consola que no sabe escribir un carácter no tumba el programa
-    if len(argv) != 2 or not (os.path.isdir(argv[1]) or argv[1].lower().endswith(".json")):
+    if len(argv) == 2 and not os.path.isdir(argv[1]) and not argv[1].lower().endswith(".json"):
+        print(f"plan: «{argv[1]}» no es una carpeta ni un archivo .json.", file=sys.stderr)
+        return 2
+    if len(argv) != 2:
         print(__doc__.strip(), file=sys.stderr)
         return 2
     if os.path.isdir(argv[1]):
@@ -209,8 +214,11 @@ def main(argv):
     except (OSError, ValueError, RecursionError) as error:
         print(f"plan: no se puede leer {source}: {error}", file=sys.stderr)
         return 2
-    problems, warnings = check(plan, files_on_disk(piece),
-                               lambda path: os.path.isfile(os.path.join(piece, *path.split("/"))))
+    def exists(path):  # un nombre con tilde puede estar en el disco en cualquiera de las dos formas
+        return any(os.path.isfile(os.path.join(piece, *unicodedata.normalize(form, path).split("/")))
+                   for form in ("NFC", "NFD"))
+
+    problems, warnings = check(plan, files_on_disk(piece), exists)
     print("Hay que arreglar:" if problems else "plan OK")
     for n, problem in enumerate(problems, 1):
         print(f"{n}. {problem}")

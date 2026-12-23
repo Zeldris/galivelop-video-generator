@@ -5,6 +5,7 @@ import pathlib
 import subprocess
 import sys
 import tempfile
+import unicodedata
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -152,7 +153,11 @@ class Plan(unittest.TestCase):
 
     def test_text_only_scene(self):
         order = self.changed("scenes", 1, "shows", value=[])
-        self.warns("Escena «historial»: es solo de texto", order)
+        self.warns("Escena «historial»: es solo de texto, sin `why`", order)
+        order["scenes"][1]["why"] = "la frase es lo que se enseña"
+        _, warnings = run(order)
+        self.assertFalse([line for line in warnings if "solo de texto" in line or "`why`" in line], warnings)
+        self.fails("Escena «historial»: `why` está vacío", self.changed("scenes", 1, "why", value=" "))
 
     def test_gap(self):
         self.warns("Hueco sin escena entre «perdida» y «historial»: del segundo 6 al 7",
@@ -254,11 +259,24 @@ class Command(unittest.TestCase):
             self.assertEqual(done.stdout, "Hay que arreglar:\n"
                              "1. «video/img/sub/sobra.png» no lo declara ninguna imagen del plan.\n")
 
+    def test_accents_in_either_form(self):
+        plan = clean()
+        plan["images"]["historial"]["file"] = "video/img/canción.webp"
+        for form in ("NFC", "NFD"):
+            with self.subTest(form=form), tempfile.TemporaryDirectory() as folder:
+                images = pathlib.Path(folder) / "video/img"
+                images.mkdir(parents=True)
+                for name in ("editor.webp", unicodedata.normalize(form, "canción.webp")):
+                    (images / name).write_bytes(b"x")
+                (pathlib.Path(folder) / "plan.json").write_text(json.dumps(plan), encoding="utf-8")
+                done = self.run_it(folder)
+                self.assertEqual((done.returncode, done.stdout), (0, "plan OK\n"), done.stderr)
+
     def test_unreadable_and_wrong_use(self):
         with tempfile.TemporaryDirectory() as folder:
             bad = pathlib.Path(folder) / "plan.json"
             for args, expected in (((), "python3 scripts/plan.py <pieza>"), (("a", "b"), "<pieza>"),
-                                   ((ROOT / "README.md",), "<pieza>"), ((folder,), "no se puede leer"),
+                                   ((ROOT / "README.md",), "README.md» no es una carpeta"), (("no-existe",), "«no-existe» no es"), ((folder,), "no se puede leer"),
                                    ((bad.with_name("no.json"),), "no se puede leer")):
                 with self.subTest(args=args):
                     done = self.run_it(*args)

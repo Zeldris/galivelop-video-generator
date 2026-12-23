@@ -22,7 +22,7 @@ Uno por vídeo, en la carpeta de la pieza; las versiones en otros idiomas compar
 |---|---|
 | `promise` | Qué entiende o hace quien acaba el vídeo, en una frase |
 | `thumbnail` | `text` (lo que se lee en ella) y `shows` (ids de imágenes) |
-| `scenes[]` | `id`, `from` y `to` en segundos, `adds` (qué aporta que no estaba) y `shows` (ids de imágenes; vacío si es solo texto) |
+| `scenes[]` | `id`, `from` y `to` en segundos, `adds` (qué aporta que no estaba) y `shows` (ids de imágenes; vacío si es solo texto, con `why`: el motivo) |
 | `images.<id>` | `origin`, `source`, y, según el caso, `file`, `why` y `repeat` |
 
 | `origin` | Para qué | `source` | Además |
@@ -31,13 +31,13 @@ Uno por vídeo, en la carpeta de la pieza; las versiones en otros idiomas compar
 | `gvig` | una ilustración | la petición de `gvsd`, o `pending` hasta pedirla | |
 | `montage` | dato, texto o interfaz nuestra dibujada con código | el archivo que la dibuja | `why`: por qué no es captura ni de `gvig` |
 
-- `file`: ruta dentro de la pieza, cuando la imagen es un archivo. Mientras no exista, es un aviso.
+- `file`: ruta dentro de la pieza, o de otra pieza del mismo día (`../NN-…/`), cuando la imagen es un archivo. Mientras no exista, es un aviso.
 - `repeat`: por qué sale en más de una escena a propósito.
 
 **Son fallo:** un campo que falta o vacío, una imagen citada y no definida, un origen desconocido, un `montage` sin `why`, escenas
 que se pisan y un archivo de `video/img/` que ninguna imagen del plan declara.
 
-**Son aviso:** una imagen en más de una escena sin `repeat`, una escena solo de texto, un hueco entre escenas, una imagen definida que nadie usa,
+**Son aviso:** una imagen en más de una escena sin `repeat`, una escena solo de texto sin `why`, un hueco entre escenas, una imagen definida que nadie usa,
 un `source` en `pending` y un `file` que aún no existe.
 
 ## Casos
