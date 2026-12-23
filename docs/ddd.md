@@ -15,7 +15,7 @@ música, sonidos, voces ni imágenes: los pide. Sus diez funciones, con lo que f
 
 | Término | Qué es |
 |---|---|
-| **Encargo** | Lo que se pide: tema, tipo, destino, idioma y duración. Llega por `gvsd` |
+| **Encargo** | Lo que se pide, con su guion aprobado. Llega por `gvsd` en el formato de `docs/encargo.md`; incompleto, no se empieza |
 | **Tipo** | `workshop`, `release`, `demo`, `figure`, `commercial`, `brand`, `internal` (`TYPES.md` de la skill); los largos, en la guía de vídeo |
 | **Pieza** | La carpeta de un vídeo: hoja, escenas, música, vídeo y portada |
 | **Hoja** (`sheet.md`) | Datos comprobados, con su fuente, y la marca usada |

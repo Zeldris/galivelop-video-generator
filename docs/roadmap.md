@@ -20,7 +20,7 @@ Toda la línea `0.x` es **beta**: puede romper contratos. `1.0.0` es la primera 
 | GVV-3 | Revisar `docs/ddd.md` con la persona | en curso: faltan Q-4 y Q-5 |
 | GVV-15 | Montar música y sonidos de `galivelop-music-generator` | en curso |
 | GVV-5 | Igualar el volumen del motor y de la guía (-14 LUFS) | en curso, con GVV-15 |
-| GVV-4 | Formato cerrado del Encargo, que otro repo rellena al pedir por `gvsd` | pendiente |
+| GVV-4 | Formato cerrado del Encargo, que otro repo rellena al pedir por `gvsd` (`docs/encargo.md`) | hecho |
 | GVV-9 | Guion gráfico con fotogramas fijos, para aprobar antes de animar | pendiente |
 | GVV-16 | Voz desde `galivelop-voice-generator`, con los tiempos de cada frase | pendiente |
 | GVV-12 | Subtítulos `.srt` | pendiente |

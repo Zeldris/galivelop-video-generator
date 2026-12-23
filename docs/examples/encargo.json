@@ -1,0 +1,20 @@
+{
+  "type": "demo",
+  "destinations": ["mastodon", "discord"],
+  "size": "1920x1080",
+  "seconds": 25,
+  "languages": ["es"],
+  "voice": false,
+  "audience": "Quien usa la terminal y quiere ver de un vistazo cuánto gasta su agente",
+  "message": "Las barras te dicen cuánto queda sin salir de la terminal",
+  "scenes": [
+    {"shows": "La terminal con las barras a cero", "screen": {"es": "Empiezas la tarde"}},
+    {"shows": "Las barras suben con el uso", "screen": {"es": "Las barras suben solas"}, "facts": ["barras"]},
+    {"shows": "El nombre y dónde encontrarla", "screen": {"es": "Galivelop Terminal"}}
+  ],
+  "facts": [
+    {"id": "barras", "claim": "Las barras muestran el uso en vivo", "source": "zeldris/galivelop-terminal@0123abc:README.md"}
+  ],
+  "call_to_action": "nada",
+  "approved_by_person": true
+}
