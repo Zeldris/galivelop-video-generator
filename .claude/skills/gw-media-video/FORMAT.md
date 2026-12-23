@@ -1,6 +1,6 @@
 # Video piece format
 
-Engine: `scripts/video.mjs check|stills|render <piece>`.
+Engine: `scripts/video.mjs check|stills|render|brief|mix <piece>`.
 
 ## `video/index.html`
 
@@ -48,21 +48,52 @@ Approved by the user on the reference piece the project note names, if any. The 
 
 Detailed art weighs more (about 10 MB for 25 s), and some networks compress hard: look at the video once uploaded.
 
-## `video/score.mjs`
+## Music, `video/music.wav`
 
-`export default (track, duration) => { … }`, with the methods of `scripts/synth.mjs` (`pad`, `pluck`, `bass`, `kick`,
-`hat`, `snap`, `tick`, `room`, `fade`). It is synthesised, so there is no music licence to clear. Pick a tempo and put
-cuts and hits on its beats; end with `fade`.
+`.wav`, `.flac`, `.mp3` or `.ogg`, as long as the video. It is asked for, not made here ([`CONTENTS.md`](CONTENTS.md)):
+`video.mjs brief <piece>` prints the request from `video/sound.json`.
+
+Pieces made before this have a synthesised `video/score.mjs` instead; it still works, `music.wav` wins over it, and new pieces do
+not use it.
+
+## Sound script, `video/sound.json` (optional)
+
+```json
+{
+  "character": "Slow waltz, 92 BPM, music box. No drums, no hits.",
+  "cues": { "idea": "the motif, simple", "quote": "music box alone" },
+  "silences": [{ "from": "behind", "to": "where" }, { "from": 58.8, "to": "quote" }],
+  "margin": 18,
+  "musicMarks": "d3116005"
+}
+```
+
+- **Marks** are the names of `globalThis.CUTS` in `video/cuts.js`, the only place with the times of the piece, loaded by
+  `index.html`. `cues` takes marks; `silences` takes marks or seconds, but only marks move with a cut.
+- `margin`: LU of the music under the voice, 18 by default, from 6 to 40.
+- `musicMarks`: the fingerprint of the brief the music was made from. If the length, a cue or a silence moves later, `check` rejects
+  the music. Without it, only a warning.
+- `"silent": true`: a video without sound on purpose. It has no audio track, so no music, voice or score may be there.
 
 ## Narration (optional)
 
-`video/voice.wav` (or `.flac`, `.ogg`, `.mp3`) starts at second 0 and is mixed over the music, which drops while it speaks.
-`check` fails if it is longer than the video. The video must still be understood without sound: what the voice says is also
-on screen, shorter.
+`video/voice.wav` (or `.flac`, `.mp3`, `.ogg`) starts at second 0 and cannot be longer than the video. The music drops before it
+speaks and comes back only in pauses of 1.5 s or more. The video must still be understood without sound: what the voice says is
+also on screen, shorter.
+
+## Mix
+
+`render` mixes at the end. To change only the sound, `video.mjs mix <piece>` replaces the audio of `media/video.mp4` and copies its
+image. If a cut moved, `render` again: `mix` sees a different length, not a different image.
+
+`check`, `render` and `mix` reject music that does not cover the video, a gap of 0.5 s or more that is not in `silences`
+(1.5 s if there is only a voice), and music too close to the voice. `render` and `mix` also measure the MP4: -14 LUFS ±1, peak of
+-1 dBTP or less, sound as long as the image. Nothing here can tell whether the music is good, whether it changes at its cues, or
+whether a declared silence is really silent.
 
 ## Files
 
-Versioned: `sheet.md`, `share.md`, `video/index.html`, `video/score.mjs`, `video/fonts/` with the licences, the images and
-narration it uses, and `media/poster.jpg`. An `internal` piece has no `share.md`.
+Versioned: `sheet.md`, `share.md`, `video/index.html`, `video/cuts.js`, `video/sound.json`, `video/fonts/` with the licences, the
+images, music and narration it uses, and `media/poster.jpg`. An `internal` piece has no `share.md`.
 Not versioned, by `.gitignore` before the first render: `video/work/` and `media/video.mp4`, which `render` makes again. It
-replaces `media/` only when the new video is complete.
+replaces `media/` only when the new video is complete and its sound is right.

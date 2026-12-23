@@ -98,7 +98,7 @@ class NoBrowser(Case):
         self.fails("playwright of there", "check", cwd=self.tmp / "here", GW_PLAYWRIGHT_DIR=str(self.tmp / "there"))
 
 
-@requires(MISSING)
+@requires(MISSING or NO_FFMPEG)
 class Check(Case):
     def test_text_under_a_wipe_is_not_readable(self):
         self.write(CARD, "kit.wipe(t,'#a',0,1.2,{dur:.5,leave:.5})")
