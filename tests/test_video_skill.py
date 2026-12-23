@@ -181,6 +181,12 @@ class Check(Case):
                 self.scene(after=after)
                 self.fails(f"{who} paints over d.png at 0.0-1.1 s", "check")
 
+    def test_a_pseudo_element_that_appears_later(self):
+        self.scene(before='<style>#o.on::after{content:"";position:absolute;inset:0;background:#c90}</style>',
+                   after='<div id="o" style="position:absolute;left:160px;top:80px;width:30px;height:30px"></div>',
+                   seek="document.getElementById('o').classList.toggle('on',t>.55)")
+        self.fails("div#o paints over d.png at 0.6-1.1 s", "check")
+
     def test_data_over_around_the_drawing_itself_does_not_declare(self):
         self.drawing()
         self.write(f'{CARD}<div data-over><img src="d.png" style="position:absolute;left:100px;top:60px">'

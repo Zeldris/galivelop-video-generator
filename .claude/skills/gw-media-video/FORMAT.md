@@ -88,7 +88,8 @@ image. If a cut moved, `render` again: `mix` sees a different length, not a diff
 
 `check`, `render` and `mix` reject music that does not cover the video, a gap of 0.5 s or more that is not in `silences`
 (1.5 s if there is only a voice), and music too close to the voice. `render` and `mix` also measure the MP4: -14 LUFS ±1, peak of
--1 dBTP or less, sound as long as the image. Nothing here can tell whether the music is good, whether it changes at its cues, or
+-1 dBTP or less, sound as long as the image; `render` rejects a sound it cannot level before drawing the frames. `check` measures
+`media/video.mp4` the same way if it is there. Nothing here can tell whether the music is good, whether it changes at its cues, or
 whether a declared silence is really silent.
 
 ## Files

@@ -38,6 +38,15 @@ class Case(base.Case):
     def prepare(self):
         return self.node("return s.prepare(a[0],4,a[1])", str(self.piece), CUTS)
 
+    def mount(self, expr, env=None):
+        """Monta 4 s de `expr` como música sobre una imagen lisa; devuelve el texto de `mount` o `{"error": …}`."""
+        picture, music = self.tmp / "picture.mp4", self.tone("music.wav", expr)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=s=64x64:r=30:d=4", str(picture)],
+                       check=True, timeout=60)
+        return self.node("const m={file:a[0],gain:0};if(a[4])m.env=s.envelope(a[4],12);"
+                         "return s.mount({duration:4,music:m},a[1],a[2],a[3])",
+                         str(music), str(picture), str(self.tmp / "film.mp4"), str(self.tmp), env)
+
 
 @requires("" if base.NODE else "no hay node")
 class Pure(Case):
@@ -165,6 +174,59 @@ class Tracks(Case):
         self.tone("music.wav")
         self.assertIn('sound.json says "silent": true, but there is music.wav', self.issues()[0])
 
+    def test_a_silent_track_is_rejected(self):
+        self.tone("music.wav", "0")
+        self.assertRegex(self.issues()[0], r"^music\.wav is silent; if that is on purpose")
+        self.tone("music.wav")
+        self.tone("voice.wav", "0")
+        self.assertEqual(self.issues()[0], "voice.wav is silent")
+
+    def test_music_longer_than_the_video_is_warned(self):
+        self.tone("music.wav", seconds=5)
+        issues, warnings = self.issues()
+        self.assertEqual(issues, "")
+        self.assertIn("music.wav lasts 5.0 s and the video 4 s: its end is cut", warnings)
+
+    def test_a_long_pause_of_a_lone_voice(self):
+        self.tone("voice.wav", f"{TONE}*(lt(t,1)+gt(t,3.2))")
+        self.assertRegex(self.issues()[0], r"^undeclared silence at 1-3\.2 s: ")
+        self.sound(silences=[{"from": "uno", "to": 3.2}])
+        self.assertEqual(self.issues()[0], "")
+
+    def test_a_quiet_voice_is_raised_over_the_music(self):
+        self.tone("voice.wav", "0.02*sin(2*PI*220*t)*between(t,1,2)")
+        self.tone("music.wav")
+        picture = self.tmp / "picture.mp4"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=s=64x64:r=30:d=4", str(picture)],
+                       check=True, timeout=60)
+        speaking, pause = self.node(
+            "const p=await s.prepare(a[0],4,null);s.mount(p,a[1],a[2],a[3]);"
+            "return ['atrim=1.1:1.9','atrim=3:4'].map((f)=>s.measure(a[2],[f]).loud)",
+            str(self.piece), str(picture), str(self.tmp / "film.mp4"), str(self.tmp))
+        self.assertAlmostEqual(speaking - pause, 6, delta=1.5)
+
+    def test_hundreds_of_stretches_of_voice(self):
+        # Una suma plana deja de leerse hacia los 93 tramos.
+        spans = [[i / 75, i / 75 + 1 / 150] for i in range(300)]
+        self.assertIn("-14 LUFS", self.mount(TONE, spans))
+
+    def test_a_short_hit_is_limited(self):
+        self.assertIn("LUFS", self.mount("0.1*sin(2*PI*330*t)+0.8*between(t,1,1.001)"))
+
+    def test_what_the_limiter_takes_off_is_given_back(self):
+        # Con una sola vuelta de nivelado se queda en -15.2 LUFS.
+        self.assertIn("LUFS", self.mount("0.12*sin(2*PI*997*t)*if(lt(mod(t,0.5),0.01),8.25,1)"))
+
+    def test_a_peak_raised_by_the_encoder_lowers_the_ceiling(self):
+        # Con el techo fijo, el AAC la deja en 0.1 dBTP.
+        got = self.mount("0.1*sin(2*PI*330*t)+0.9*(random(0)*2-1)*lt(mod(t,0.25),0.01)")
+        self.assertRegex(got, r"^-1[34](\.\d)? LUFS, peak -")
+
+    def test_hits_too_loud_to_level_say_what_to_do(self):
+        got = self.mount("0.9*(random(0)*2-1)*lt(mod(t,0.5),0.02)")["error"]
+        self.assertRegex(got, r"it is at -\d+(\.\d)? LUFS")
+        self.assertIn("the music has hits far louder than the rest: ask for it more compact", got)
+
     def test_the_finished_video_is_measured(self):
         def verify(sound, *cut, silent=False):
             film = self.tmp / "film.mp4"
@@ -230,6 +292,41 @@ class Engine(Case):
         self.sound(silent=True)
         self.assertIn("silent on purpose", self.passes("mix"))
         self.assertEqual((self.stream("v"), self.stream("a")), (image, None))
+
+    def film(self, *args):
+        """Cambia media/video.mp4 por lo que haga ffmpeg con `args`; devuelve sus bytes."""
+        media = self.piece / "media"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", *args, str(media / "new.mp4")], check=True, timeout=60)
+        (media / "new.mp4").replace(media / "video.mp4")
+        return (media / "video.mp4").read_bytes()
+
+    def test_a_sound_that_cannot_be_levelled_stops_render_before_the_frames(self):
+        self.write()
+        self.tone("music.wav", "0.9*(random(0)*2-1)*lt(mod(t,0.5),0.02)", seconds=1.2)
+        self.fails("ask for it more compact", "render")
+        self.assertFalse((self.piece / "video" / "work" / "picture.mp4").exists())
+        self.assertFalse((self.piece / "media").exists())
+
+    def test_the_old_video_is_checked_and_a_failed_mix_leaves_it(self):
+        self.write()
+        self.tone("music.wav", seconds=1.2)
+        self.passes("render")
+        film = self.piece / "media" / "video.mp4"
+        quiet = self.film("-i", str(film), "-c:v", "copy", "-af", "volume=-10dB")
+        done = self.run_video("check")
+        self.assertEqual(done.returncode, 1, done.stderr)
+        self.assertRegex(done.stderr, r"media/video\.mp4: it is at -2\d(\.\d)? LUFS; it must be -14 \+-1; render it again, or mix")
+        self.tone("music.wav", "0.9*(random(0)*2-1)*lt(mod(t,0.5),0.02)", seconds=1.2)
+        self.fails("ask for it more compact", "mix")
+        self.assertEqual(film.read_bytes(), quiet)
+        self.tone("music.wav", seconds=1.2)
+        self.passes("mix")
+        self.passes("check")
+
+        # Los mismos 36 fotogramas a 25 por segundo: solo se ve al medir el MP4 ya montado.
+        slow = self.film("-f", "lavfi", "-i", "color=s=320x180:r=25", "-frames:v", "36")
+        self.fails("its sound lasts 1.20 s and its image 1.44 s", "mix")
+        self.assertEqual(film.read_bytes(), slow)
 
 
 if __name__ == "__main__":

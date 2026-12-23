@@ -8,7 +8,8 @@ logo y nombre quietos; un borde inclinado con el color del proyecto lo destapa y
 - **Tiempos:** 1,1 s quieta y 0,6 s de transición; al final, 0,6 s y 1,6 s quieta. El vídeo dura 2,7 s más.
 - **Línea del cierre:** según el tipo de vídeo; vacía si el vídeo ya termina con su dirección.
 - **Música:** la del propio vídeo, alargada bajo las dos cartelas; si su partitura no empieza con un acorde en el segundo 0, la primera
-  queda muda. Una pieza con `voice.*` aún no se puede montar: perdería la voz.
+  queda muda. A -14 LUFS, como los vídeos de la skill. Una pieza con `music.*` o `voice.*` aún no se puede montar: perdería ese sonido;
+  una sin `video/score.mjs`, tampoco.
 - **Tamaño:** solo 1920×1080; otro se rechaza, porque el diseño aprobado es ese.
 - **Fotograma 0:** es la cartela, no la portada; la miniatura se sube aparte (`media/poster.jpg`).
 - **Marca:** `#0d171e` y logo sin cambios, de `galivelop/docs/marca.md`; Big Shoulders Display e IBM Plex Sans, OFL (en `fonts/`).

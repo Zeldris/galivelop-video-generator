@@ -3,7 +3,8 @@
 // (optional narration, from second 0), or .flac, .mp3, .ogg. The sound follows <piece>/video/sound.json: see sound.mjs.
 //
 //   node video.mjs check  <piece>              reading time, frame limits and overlaps of every [data-read] text;
-//                                             nothing painted over an <img> without data-over; music and voice
+//                                             nothing painted over an <img> without data-over; music and voice;
+//                                             the sound of media/video.mp4, if there is one
 //   node video.mjs stills <piece> 1.2,4,9.5    <piece>/video/work/stills.jpg, a contact sheet of those seconds
 //   node video.mjs render <piece>              check, then media/video.mp4 and media/poster.jpg
 //   node video.mjs brief  <piece>              the request for the music, in Markdown
@@ -17,7 +18,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writ
 import { createRequire } from 'node:module';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { mount, prepare, probe, request } from './sound.mjs';
+import { master, mount, prepare, probe, request, verify } from './sound.mjs';
 
 const FPS = 30;
 const WORKERS = Number(process.env.GW_VIDEO_WORKERS) || 3;
@@ -227,11 +228,8 @@ async function covers(page) {
     };
     const meet = (a, b) => ({ left: Math.max(a.left, b.left), top: Math.max(a.top, b.top), right: Math.min(a.right, b.right), bottom: Math.min(a.bottom, b.bottom) });
     const some = (r) => r.right > r.left && r.bottom > r.top;
-    const pseudo = new Map();
-    const hasPseudo = (e) => {
-      if (!pseudo.has(e)) pseudo.set(e, ['::before', '::after'].some((k) => !['none', 'normal'].includes(css(e, k).content)));
-      return pseudo.get(e);
-    };
+    // Asked at every step, not remembered: a class can add a ::before or ::after later.
+    const hasPseudo = (e) => ['::before', '::after'].some((k) => !['none', 'normal'].includes(css(e, k).content));
     const REPLACED = 'canvas,video,iframe,object,embed,input,textarea,select,meter,progress,image,use,foreignObject';
 
     // What an element paints: one function per kind, which gives the points of the screen to look at over an image box.
@@ -411,6 +409,7 @@ async function stills(page, duration) {
 // Everything is written in video/work/ and moved to media/ at the end: a render that fails leaves the previous video as it was.
 async function render(page, poster, total, sound) {
   mkdirSync(work, { recursive: true });
+  const heard = master(sound, work); // a sound that cannot be right stops here, before the frames are drawn
   const cover = await frame(page, poster);
   writeFileSync(join(work, 'poster.jpg'), cover);
   const picture = join(work, 'picture.mp4');
@@ -440,17 +439,17 @@ async function render(page, poster, total, sound) {
 
   const frames = framesOf(picture);
   if (frames !== total) fail(`${picture} has ${frames} frames, expected ${total}`);
-  finish(picture, total, sound);
+  finish(picture, total, sound, heard);
   rmSync(picture);
   renameSync(join(work, 'poster.jpg'), join(piece, 'media', 'poster.jpg'));
 }
 
 const framesOf = (file) => Number(probe('-select_streams', 'v:0', '-count_packets', '-show_entries', 'stream=nb_read_packets', '-of', 'csv=p=0', file).split(',')[0]);
 
-function finish(picture, total, sound) {
+function finish(picture, total, sound, mastered) {
   mkdirSync(work, { recursive: true });
   const out = join(work, 'video.mp4');
-  const heard = mount(sound, picture, out, work);
+  const heard = mount(sound, picture, out, work, mastered);
   const [media, { size: bytes }] = [join(piece, 'media'), statSync(out)];
   mkdirSync(media, { recursive: true });
   renameSync(out, join(media, 'video.mp4'));
@@ -480,6 +479,11 @@ async function main() {
   const sound = await prepare(piece, total / FPS, cuts);
   for (const w of sound.warnings) console.error(`warning: ${w}`);
   issues.push(...sound.issues);
+  // Only here: an old video must not stop `render` or `mix` from making it again.
+  if (mode === 'check' && existsSync(film)) {
+    const old = verify(film, sound.silent).issues;
+    if (old.length) issues.push(`${film}: ${old.join(', ')}; render it again, or mix`);
+  }
   if (issues.length) fail(`${issues.length} to fix\n- ${issues.join('\n- ')}`);
   if (mode === 'mix') return finish(film, total, sound);
   console.log(`check OK: ${duration} s, ${total} frames, ${width}x${height}`);

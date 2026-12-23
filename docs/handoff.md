@@ -9,10 +9,10 @@
 | Campo | Valor |
 |---|---|
 | **Rama** | `claude/0.1.0-ddd` (sale de `v/0.1.0`) |
-| **Fase / tarea** | 0.1.0: GVV-15, montaje de sonido; plan general aprobado en `docs/plans/maquetador.md` |
-| **Último punto estable** | El commit «Fuentes dentro de cada pieza y pruebas de vídeo en CI»: 4 hallazgos de la revisión arreglados, check en verde; los menores, en `docs/records/pending.md` |
-| **Siguiente paso** | Revisión del bloque de sonido (dac3818..373ca26) hecha: 0 graves, 6 medios, 5 leves (los leves, en `docs/records/pending.md`). **En curso, sin subir:** arreglos de los 6 medios en `sound.mjs`, `video.mjs`, `cartela.mjs` y sus pruebas (más de 93 tramos de voz, cartela con `music.*` y a −14 LUFS, pico tras codificar y sonido antes de dibujar, `check` mide el MP4, `::after` tardío, 8 reglas sin prueba); el commit lleva `Findings: 6`. Después, GVV-9 (guion gráfico). GVV-6 (`P-k242e3`): esperar el guion nuevo de social-manage, en el formato de `docs/encargo.md`. Tarkor, prioridad baja: música pedida (`P-ghffwg`). Abiertas: Q-4, Q-5 y si la cuenta de YouTube tiene «funciones avanzadas» |
-| **Check** | `python3 -B -m unittest discover -s tests`, `python3 .claude/gw/scripts/config.py validate`: verde (53 pruebas, unos 2 min) |
+| **Fase / tarea** | 0.1.0: bloque de sonido (GVV-15) cerrado y revisado; sigue GVV-9; plan general aprobado en `docs/plans/maquetador.md` |
+| **Último punto estable** | El commit «los 6 hallazgos medios de la revisión del sonido», con `Findings: 6`; los leves y lo que falta de la cartela, en `docs/records/pending.md` |
+| **Siguiente paso** | GVV-9 (guion gráfico: fotogramas fijos para aprobar antes de animar). GVV-6 (`P-k242e3`): esperar el guion nuevo de social-manage, en el formato de `docs/encargo.md`; antes de entregarla, la cartela tiene que saber montar `music.*` y `voice.*` (hoy las rechaza). Tarkor, prioridad baja: música pedida (`P-ghffwg`). Abiertas: Q-4, Q-5 y si la cuenta de YouTube tiene «funciones avanzadas» |
+| **Check** | `python3 -B -m unittest discover -s tests`, `python3 .claude/gw/scripts/config.py validate`: verde (67 pruebas, unos 3 min) |
 
 ## Decisiones de la persona (2026-12-22)
 

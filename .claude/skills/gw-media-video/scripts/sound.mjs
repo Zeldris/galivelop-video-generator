@@ -10,6 +10,8 @@ import { track, wav } from './synth.mjs';
 
 const TARGET = -14; // LUFS of the finished video, +-1
 const PEAK = -1; // dBTP, measured in the MP4
+const BITRATE = '384k';
+const CEILING = -1.5; // dB of the limiter, lowered while the encoded peak goes over PEAK
 const VOICE = -16; // LUFS of the voice before the final gain
 const PAUSE = 6; // LU of the music under the voice level when nobody speaks
 const MARGIN = 18; // LU of the music under the voice while it speaks
@@ -97,7 +99,9 @@ export function speech(silences, duration) {
 // ffmpeg expression of the gain of the music at second t: down by `depth` dB while someone speaks.
 export function envelope(spans, depth) {
   const ramps = spans.map(([a, b]) => `clip(min((t-${(a - DOWN).toFixed(3)})/${DOWN},(${(b + HOLD + UP).toFixed(3)}-t)/${UP}),0,1)`);
-  return `pow(10,-${depth}*min(1,${ramps.join('+') || 0})/20)`;
+  // A balanced tree of parentheses: ffmpeg cannot read a flat sum of about a hundred terms.
+  const sum = (l) => (l.length < 2 ? l[0] ?? '0' : `(${sum(l.slice(0, l.length >> 1))}+${sum(l.slice(l.length >> 1))})`);
+  return `pow(10,-${depth}*min(1,${sum(ramps)})/20)`;
 }
 
 // The silences that no declared one contains.
@@ -262,45 +266,72 @@ export async function prepare(piece, duration, cuts) {
 const musicChain = ({ music, duration }) => `${SAME},asetnsamples=n=480,volume=${music.gain.toFixed(2)}dB:precision=float${music.env ? `,volume='${music.env}':eval=frame:precision=float` : ''},apad=whole_dur=${duration}`;
 const voiceChain = ({ voice, duration }) => `${SAME},volume=${voice.gain.toFixed(2)}dB:precision=float,apad=whole_dur=${duration}`;
 
-// Mixes, puts the sound on `picture` without touching its image, and checks the MP4 it leaves in `out`.
-export function mount(plan, picture, out, work) {
+const wrong = (issues) => new Error(`the sound of the finished video is wrong\n- ${issues.join('\n- ')}`);
+
+const offTarget = ({ loud, peak }) => {
+  const issues = [];
+  if (!(Math.abs(loud - TARGET) <= 1)) issues.push(`it is at ${loud} LUFS; it must be ${TARGET} +-1`);
+  if (!(peak <= PEAK)) issues.push(`its peak is ${peak} dBTP; it must be ${PEAK} or less`);
+  return issues;
+};
+
+// Mixes, levels and encodes the sound alone, so that what is wrong with it is known before there is a picture.
+export function master(plan, work) {
   const { music, voice, duration } = plan;
-  const film = ['-c:v', 'copy', '-map_metadata', '-1', '-bitexact', '-movflags', '+faststart', out];
-  if (plan.silent) ffmpeg('-i', picture, '-map', '0:v:0', ...film);
-  else {
-    const [pre, mix] = ['pre.wav', 'mix.wav'].map((f) => join(work, f));
-    const end = ['-t', String(duration), '-c:a', 'pcm_f32le', '-bitexact', pre];
-    if (music && voice) {
-      ffmpeg('-i', voice.file, '-i', music.file, '-filter_complex',
-        `[0:a:0]${voiceChain(plan)}[v];[1:a:0]${musicChain(plan)}[m];[v][m]amix=inputs=2:duration=shortest:normalize=0[a]`, '-map', '[a]', ...end);
-    } else ffmpeg('-i', (music ?? voice).file, '-map', '0:a:0', '-af', music ? musicChain(plan) : voiceChain(plan), ...end);
+  if (plan.silent) return null;
+  const [pre, mix, file] = ['pre.wav', 'mix.wav', 'sound.m4a'].map((f) => join(work, f));
+  const end = ['-t', String(duration), '-c:a', 'pcm_f32le', '-bitexact', pre];
+  if (music && voice) {
+    ffmpeg('-i', voice.file, '-i', music.file, '-filter_complex',
+      `[0:a:0]${voiceChain(plan)}[v];[1:a:0]${musicChain(plan)}[m];[v][m]amix=inputs=2:duration=shortest:normalize=0[a]`, '-map', '[a]', ...end);
+  } else ffmpeg('-i', (music ?? voice).file, '-map', '0:a:0', '-af', music ? musicChain(plan) : voiceChain(plan), ...end);
+  let gain = TARGET - measure(pre).loud;
+  let ceiling = CEILING;
+  let heard;
+  // The encoder can raise the peak over the limiter's ceiling: then the ceiling goes down, a few times at most.
+  for (let attempt = 0; attempt < 4; attempt++) {
     // What the limiter takes off is given back, a few times at most.
-    let gain = TARGET - measure(pre).loud;
     for (let i = 0; i < 4; i++) {
-      ffmpeg('-i', pre, '-af', `volume=${gain.toFixed(2)}dB:precision=float,aresample=192000,alimiter=limit=-1.5dB:attack=5:release=50:level=false:latency=true,aresample=48000,apad=whole_dur=${duration}`,
+      ffmpeg('-i', pre, '-af', `volume=${gain.toFixed(2)}dB:precision=float,aresample=192000,alimiter=limit=${sec(ceiling)}dB:attack=5:release=50:level=false:latency=true,aresample=48000,apad=whole_dur=${duration}`,
         '-t', String(duration), '-c:a', 'pcm_s24le', '-bitexact', mix);
       const off = TARGET - measure(mix).loud;
       if (Math.abs(off) < 0.2) break;
       gain += off;
     }
-    ffmpeg('-i', picture, '-i', mix, '-map', '0:v:0', '-map', '1:a:0', '-c:a', 'aac', '-b:a', '384k', ...film);
-    rmSync(pre);
+    ffmpeg('-i', mix, '-map', '0:a:0', '-c:a', 'aac', '-b:a', BITRATE, '-map_metadata', '-1', '-bitexact', file);
+    heard = measure(file);
+    if (heard.peak <= PEAK) break;
+    ceiling -= heard.peak - PEAK + 0.1;
   }
-  const { issues, text } = verify(out, plan.silent);
-  if (issues.length) throw new Error(`the sound of the finished video is wrong\n- ${issues.join('\n- ')}`);
+  rmSync(pre);
+  const issues = offTarget(heard);
+  if (issues.length) {
+    throw wrong([...issues, music ? 'the music has hits far louder than the rest: ask for it more compact'
+      : 'the voice has peaks far louder than the rest: record it more even']);
+  }
+  return { file, ...heard };
+}
+
+// Puts the sound of `master` on `picture` without touching its image, and checks the MP4 it leaves in `out`.
+export function mount(plan, picture, out, work, sound = master(plan, work)) {
+  const film = ['-c', 'copy', '-map_metadata', '-1', '-bitexact', '-movflags', '+faststart', out];
+  if (plan.silent) ffmpeg('-i', picture, '-map', '0:v:0', ...film);
+  // -b:a on a copy only writes the rate the sound was encoded at, which the .m4a does not keep.
+  else ffmpeg('-i', picture, '-i', sound.file, '-map', '0:v:0', '-map', '1:a:0', '-b:a', BITRATE, ...film);
+  const { issues, text } = verify(out, plan.silent, sound);
+  if (issues.length) throw wrong(issues);
   return plan.distance === undefined ? text : `${text}, music ${plan.distance.toFixed(1)} LU under the voice`;
 }
 
-export function verify(file, silent = false) {
+// `heard`: the loudness and peak of its sound, if they are already known.
+export function verify(file, silent = false, heard = null) {
   const { streams } = JSON.parse(probe('-show_entries', 'stream=codec_type,duration', '-of', 'json', file));
   const [image, audio] = ['video', 'audio'].map((k) => streams.find((s) => s.codec_type === k));
   if (silent) return { issues: audio ? ['it has sound and sound.json says "silent": true'] : [], text: 'silent on purpose' };
   if (!audio) return { issues: ['it has no sound'], text: '' };
-  const issues = [];
-  const { loud, peak } = measure(file);
-  if (!(Math.abs(loud - TARGET) <= 1)) issues.push(`it is at ${loud} LUFS; it must be ${TARGET} +-1`);
-  if (!(peak <= PEAK)) issues.push(`its peak is ${peak} dBTP; it must be ${PEAK} or less`);
-  const [heard, seen] = [audio, image].map((s) => Number(s.duration));
-  if (!(Math.abs(heard - seen) <= 1 / FPS + 0.001)) issues.push(`its sound lasts ${heard.toFixed(2)} s and its image ${seen.toFixed(2)} s`);
+  const { loud, peak } = heard ?? measure(file);
+  const issues = offTarget({ loud, peak });
+  const [lasting, seen] = [audio, image].map((s) => Number(s.duration));
+  if (!(Math.abs(lasting - seen) <= 1 / FPS + 0.001)) issues.push(`its sound lasts ${lasting.toFixed(2)} s and its image ${seen.toFixed(2)} s`);
   return { issues, text: `${loud} LUFS, peak ${peak} dBTP` };
 }

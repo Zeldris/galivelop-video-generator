@@ -2,12 +2,14 @@
 // Pone la cartela fija de Galivelop al principio y al final de un vídeo ya hecho, como una capa encima de él.
 //   GW_PLAYWRIGHT_DIR=../galivelop node cartela.mjs <pieza> <salida.mp4> <#color del proyecto> ["línea del cierre"]
 // Usa <pieza>/media/video.mp4 y su video/score.mjs: la música es la del vídeo, alargada bajo las dos cartelas.
+// El sonido se nivela y se comprueba como en los vídeos de la skill (sound.mjs): -14 LUFS.
 import { execFileSync } from 'node:child_process';
 import { constants, copyFileSync, existsSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { mount } from '../../../.claude/skills/gw-media-video/scripts/sound.mjs';
 import { track, wav } from '../../../.claude/skills/gw-media-video/scripts/synth.mjs';
 
 const FPS = 30;
@@ -19,7 +21,10 @@ if (!folder || !target || !/^#[0-9a-f]{6}$/i.test(color ?? '')) throw new Error(
 if (existsSync(target)) throw new Error(`${target} ya existe; usa otro nombre`);
 const into = dirname(resolve(target));
 if (!statSync(into, { throwIfNoEntry: false })?.isDirectory()) throw new Error(`la carpeta de salida no existe: ${into}`);
-if (['wav', 'flac', 'ogg', 'mp3'].some((x) => existsSync(join(resolve(folder), 'video', `voice.${x}`)))) throw new Error('la pieza tiene voz y aquí se perdería: falta montarla');
+const has = (name) => ['wav', 'flac', 'ogg', 'mp3'].some((x) => existsSync(join(resolve(folder), 'video', `${name}.${x}`)));
+if (has('voice')) throw new Error('la pieza tiene voz y aquí se perdería: falta montarla');
+if (has('music')) throw new Error('la pieza tiene música grabada (video/music.*) y aquí se perdería: falta montarla');
+if (!existsSync(join(resolve(folder), 'video', 'score.mjs'))) throw new Error('la pieza no tiene video/score.mjs, la partitura que la cartela alarga: no se puede montar');
 const video = join(resolve(folder), 'media', 'video.mp4');
 // En JSON: un vídeo hecho por la skill lleva un perfil ICC y, en CSV, ffprobe añade por él un separador al final.
 const probe = (file, entries, ...args) => JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', ...args,
@@ -72,13 +77,18 @@ try {
     + `[1:v]scale=out_color_matrix=bt709:out_range=tv,format=yuva420p,tpad=start=${HOLD - 1}:start_mode=clone[a];`
     + `[2:v]scale=out_color_matrix=bt709:out_range=tv,format=yuva420p,tpad=stop=${END}:stop_mode=clone,setpts=PTS+${closeAt}/${FPS}/TB[b];`
     + '[v][a]overlay=eof_action=pass[x];[x][b]overlay=eof_action=pass,format=yuv420p[o]';
-  const out = join(work, `salida${extname(target)}`);
+  const picture = join(work, 'imagen.mp4');
   execFileSync('ffmpeg', ['-n', '-loglevel', 'error', '-i', video, '-framerate', String(FPS), '-i', join(work, 'a%03d.png'), '-framerate', String(FPS), '-i', join(work, 'b%03d.png'),
-    '-i', join(work, 'score.wav'), '-filter_complex', F, '-map', '[o]', '-map', '3:a', '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11', '-ar', '48000', '-t', String(total / FPS),
+    '-filter_complex', F, '-map', '[o]', '-an', '-t', String(total / FPS),
     '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:v', 'libx264', '-crf', '18', '-preset', 'fast', '-threads', '4',
-    '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', out], { stdio: 'inherit' });
-  const made = count(out);
+    picture], { stdio: 'inherit' });
+  const made = count(picture);
   if (made !== total) throw new Error(`el montaje tiene ${made} fotogramas y tenían que ser ${total}: no se guarda ${target}`);
+  // El sonido se monta en MP4, donde se puede medir; para otra extensión se copian después las dos pistas.
+  const out = join(work, `salida${extname(target)}`);
+  const mounted = /^\.(mp4|m4v|mov)$/i.test(extname(target)) ? out : join(work, 'sonado.mp4');
+  mount({ music: { file: join(work, 'score.wav'), gain: 0 }, duration: total / FPS }, picture, mounted, work);
+  if (mounted !== out) execFileSync('ffmpeg', ['-n', '-loglevel', 'error', '-i', mounted, '-map', '0', '-c', 'copy', out], { stdio: 'inherit' });
   // Copiar y no renombrar: la carpeta temporal puede estar en otro sistema de archivos. COPYFILE_EXCL no pisa nada.
   copyFileSync(out, target, constants.COPYFILE_EXCL);
 } finally { rmSync(work, { recursive: true, force: true }); }

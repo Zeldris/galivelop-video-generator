@@ -85,6 +85,9 @@ class Cartela(unittest.TestCase):
     @requires(MISSING)
     def test_every_frame_is_mounted_and_no_temporary_folder_stays(self):
         self.video_with_icc()
+        # Un acorde que dura todo el vídeo: con uno corto, `loudnorm=I=-16` también se quedaba en -14.
+        (self.piece / "video" / "score.mjs").write_text("export default (track) => { track.pad(0, 60, 5); };\n",
+                                                        encoding="utf-8")
         # Si se puede, la carpeta temporal va a otro sistema de archivos que la salida.
         if os.access("/dev/shm", os.W_OK):
             other = tempfile.TemporaryDirectory(dir="/dev/shm")
@@ -98,6 +101,16 @@ class Cartela(unittest.TestCase):
         picture, sound = info["streams"]
         self.assertEqual((picture["width"], picture["height"], picture["nb_read_packets"]), (1920, 1080, "121"))
         self.assertEqual(sound["codec_type"], "audio")
+        color = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v", "-show_entries", "stream=color_space",
+                                "-of", "json", str(self.out)], capture_output=True, text=True, check=True, timeout=60).stdout
+        self.assertEqual(json.loads(color)["streams"][0]["color_space"], "bt709")
+        # -14 LUFS y pico de -1 dBTP o menos, como los vídeos de la skill.
+        log = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(self.out), "-map", "0:a", "-af",
+                              "ebur128=peak=true:framelog=quiet", "-f", "null", "-"], capture_output=True, text=True,
+                             check=True, timeout=60).stderr
+        summary = log[log.rindex("Summary:"):]
+        self.assertAlmostEqual(float(summary.split("I:")[1].split()[0]), -14, delta=1)
+        self.assertLessEqual(float(summary.split("Peak:")[1].split()[0]), -1)
         self.assertEqual(self.leftovers(), [])
 
     @requires(MISSING)
@@ -123,6 +136,18 @@ class Cartela(unittest.TestCase):
     def test_a_piece_with_voice(self):
         (self.piece / "video" / "voice.wav").write_bytes(b"")
         self.rejects("la pieza tiene voz")
+
+    def test_a_piece_with_recorded_music(self):
+        for name in ("music.wav", "music.flac", "music.ogg", "music.mp3"):
+            with self.subTest(name):
+                music = self.piece / "video" / name
+                music.write_bytes(b"")
+                self.rejects("la pieza tiene música grabada (video/music.*) y aquí se perdería: falta montarla")
+                music.unlink()
+
+    def test_a_piece_without_score(self):
+        (self.piece / "video" / "score.mjs").unlink()
+        self.rejects("la pieza no tiene video/score.mjs")
 
     def test_a_video_shorter_than_the_two_wipes(self):
         self.video(frames=36)
