@@ -11,7 +11,7 @@
 | **Rama** | `claude/0.1.0-ddd` (sale de `v/0.1.0`) |
 | **Fase / tarea** | 0.1.0: GVV-3, revisar el DDD |
 | **Último punto estable** | El commit «Fuentes dentro de cada pieza y pruebas de vídeo en CI»: 4 hallazgos de la revisión arreglados, check en verde; los menores, en `docs/records/pending.md` |
-| **Siguiente paso** | La persona ve la prueba B de GVV-6 (`P-k242e3`), 32 s, en `content/proyectos/tarkor/2026-12-23/01-icono-diez-intentos/`, **solo en este equipo** (`.git/info/exclude`: repo público, guion sin aprobar). Avisados en el hilo la prueba y dos hechos que no cuadran; se espera guion y locución (`P-y9gw47`). GVV-3 en pausa en Q-3 (`docs/questions.md`, Q-3 a Q-6); después, en `docs/ddd.md`: las respuestas, el tipo `presentation`, el hito 1 y el paso de guion |
+| **Siguiente paso** | La persona ve la prueba B de GVV-6 (`P-k242e3`), 32 s, en `content/proyectos/tarkor/2026-12-23/01-icono-diez-intentos/`, **solo en este equipo** (`.git/info/exclude`: repo público, guion sin aprobar). La persona rechazó los sonidos del motor: montadas `media/video-musica-A.mp4` y `-B.mp4` con las propuestas de music-generator (`P-nqezbg`, sin entregar; cortes movidos a sus marcas); elige A o B. Avisados en el hilo la prueba y dos hechos que no cuadran; se espera guion y locución (`P-y9gw47`). GVV-3 en pausa en Q-3 (`docs/questions.md`, Q-3 a Q-6); después, en `docs/ddd.md`: las respuestas, el tipo `presentation`, el hito 1 y el paso de guion |
 | **Check** | `python3 -B -m unittest discover -s tests`, `python3 .claude/gw/scripts/config.py validate`: verde (21 pruebas, unos 5 min) |
 
 ## Decisiones de la persona (2026-12-22)
