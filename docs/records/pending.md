@@ -12,3 +12,4 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - Revisión del sonido, leve 8: `video.mjs`, `covers`: no ve un `::before` o `::after` del `body`. Mirarlo, o decirlo en «Not checked» de `FORMAT.md`.
 - Revisión del sonido, leve 9: `FPS` está repetido en `sound.mjs` y `video.mjs`.
 - La cartela no sabe montar una pieza con `music.*` o `voice.*`, y las piezas nuevas llevan siempre `music.*`: hace falta antes de entregar la primera (GVV-6).
+- Revisión del plan por escena, leve: `scripts/plan.py`, `files_on_disk`: no entra en una subcarpeta enlazada de `video/img/`, así que sus archivos sin declarar no se ven.

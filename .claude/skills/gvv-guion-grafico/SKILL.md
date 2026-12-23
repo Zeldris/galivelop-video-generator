@@ -35,7 +35,8 @@ Hecho cuando la persona ha elegido uno o una mezcla, con los tres delante.
 Escribe `plan.json` en la carpeta de la pieza y pásale `python3 scripts/plan.py <pieza>`. Decide el origen de cada imagen antes de montar nada: captura real para
 lo que existe, `gvig` para lo que hay que ilustrar y montaje propio solo para lo que es dato, texto o interfaz nuestra.
 
-Hecho cuando sale sin fallos y cada aviso está arreglado o tiene su motivo escrito en el plan.
+Hecho cuando sale sin fallos y no queda más aviso que el del material por pedir o por llegar: una imagen que se repite lleva su motivo en `repeat`, y
+una escena solo de texto, en `why`.
 
 ## 4. El material
 
