@@ -91,14 +91,18 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-11
 - Refs: GVV-6
-- Status: open
+- Status: answered
 - Asked: 2026-12-23
 - Question: El guion de la presentación del canal dura 92 s y nuestra guía pone 45 como máximo; el validador lo rechaza. ¿a) se sube el tope a 95 s, o b) se pide un guion más corto?
 - Recommendation: a) subir el tope de channel a 95 s cuando lleva voz, en la guía y en scripts/encargo.py
+- Answer: a, sin tope: el cliente pone las reglas; se construye lo que pide o mejor
+- Answered: 2026-12-23
 
 ## Q-12
 - Refs: GVV-6
-- Status: open
+- Status: answered
 - Asked: 2026-12-23
 - Question: El guion escribe en pantalla «Steam Deck», «Z-Image Turbo» y «Qwen3-TTS», y nuestra regla prohíbe empresas ajenas en pantalla. ¿a) se permiten nombres de productos y modelos que usamos de verdad, o b) se dicen solo con la voz?
 - Recommendation: a) sí: solo el nombre escrito, sin logotipos y sin que parezca un patrocinio
+- Answer: a, los modelos y herramientas que usamos no son empresas ajenas
+- Answered: 2026-12-23

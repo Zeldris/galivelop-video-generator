@@ -8,7 +8,7 @@ Lo lee la skill `gw-media-video`. Carpeta de las piezas: `content/proyectos/<slu
 - **Generadores locales:** imágenes con `gimg` (será `gvig`); voces con `PYTHONPATH="$(realpath ../galivelop-voice-generator)" python3 -m gvoice`.
 - **Entrega:** el `.mp4` y su portada, con el mismo nombre (`AAAA-MM-DD-<tema>`), a la carpeta de contenidos de `content/README.md` de `galivelop-social-manage`, `<proyecto>/videos/por-publicar/`.
 - **Entrada y cierre:** las piezas van sin ellos; los pone este repo sobre el vídeo terminado, con la cartela fija y la línea de su tipo ([`content/marca/cartela/`](../../content/marca/cartela/README.md)). A `por-publicar/` va el que lleva cartela, acabado en `-cartela.mp4`, con la portada de la pieza sin ese final.
-- **Nunca en pantalla:** clientes y empresas ajenas, correos, precios ni personas reales.
+- **Nunca en pantalla:** clientes y empresas ajenas, correos, precios ni personas reales. Los modelos y herramientas que usamos y nombra el guion no son empresas ajenas.
 - **Marca común:** celeste `#1aa6df`, hondo `#0072a8`, tinta `#13212b`; chaflán, nunca esquinas redondeadas; sin degradados ni desenfoques propios. Títulos en Big Shoulders Display, mayúsculas; datos en JetBrains Mono. Fuentes en `../galivelop/node_modules/@fontsource-variable/` y `../Portal-Galivelop/node_modules/@fontsource-variable/`; logo en `../galivelop/public/marca/gv-logo.svg`.
 
 Aspecto por defecto; lo que diga la marca del repo manda:

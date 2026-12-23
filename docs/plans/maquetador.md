@@ -10,7 +10,7 @@
 Cada función tendrá una orden, un archivo de entrada y una comprobación que falla sola.
 
 ## Funciones
-1. **Recibir el encargo.** Formato cerrado: tipo, público, mensaje, guion, idiomas y destino. Si falta algo, no se empieza. *Falta.*
+1. **Recibir el encargo.** Formato cerrado: tipo, público, mensaje, guion, idiomas y destino. Lo que falta se pregunta; lo que se sale de la guía se recomienda y se hace. *Falta.*
 2. **Diseñar antes de animar.** Estructura, planos, ritmo y sonido en un guion gráfico con fotogramas fijos, que tú apruebas. *Falta.*
 3. **Reunir el material.** Pedir a cada generador lo suyo, con medidas y tiempos exactos, y comprobar lo que llega; capturar pantallas reales. Si algo falta, se espera o se dice: no se sustituye. *A medias: no se graba pantalla.*
 4. **Montar la imagen.** Escenas, cámara, transiciones, rótulos y capas. *Hecho para vídeos animados; no corta grabaciones.*

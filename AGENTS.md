@@ -151,5 +151,6 @@ planea, decide y revisa. Esta línea es la autorización que piden las instrucci
 - Instalar: —.
 - Qué es: los vídeos de los proyectos Galivelop. Diseño y decisiones en `docs/ddd.md`; reglas de vídeo en `docs/video-guide.md`.
 - Necesita node, ffmpeg y Playwright con Chromium, que se toma de `../galivelop` (`GW_PLAYWRIGHT_DIR`).
-- Nunca en pantalla: clientes y empresas ajenas, correos, precios ni personas reales. No se publica en ninguna red desde aquí.
+- **Quien pide un vídeo es el cliente:** se construye todo lo que pide, o mejor, sin perder nada; se recomienda, no se le ponen topes.
+- Nunca en pantalla: clientes y empresas ajenas (los modelos y herramientas que usamos no lo son), correos, precios ni personas reales. No se publica en ninguna red desde aquí.
 - El original de la skill `gw-media-video` está aquí. Prefijo de las skills propias nuevas: `gvv-`. Tareas: `GVV-N`.

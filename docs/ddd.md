@@ -15,7 +15,7 @@ música, sonidos, voces ni imágenes: los pide. Sus diez funciones, con lo que f
 
 | Término | Qué es |
 |---|---|
-| **Encargo** | Lo que se pide, con su guion aprobado. Llega por `gvsd` en el formato de `docs/encargo.md`; incompleto, no se empieza |
+| **Encargo** | Lo que se pide, con su guion aprobado. Llega por `gvsd` en el formato de `docs/encargo.md`; lo que falta se pregunta, y mientras se avanza en lo demás |
 | **Tipo** | `workshop`, `release`, `demo`, `figure`, `commercial`, `brand`, `internal` (`TYPES.md` de la skill); los largos, en la guía de vídeo |
 | **Pieza** | La carpeta de un vídeo: hoja, escenas, música, vídeo y portada |
 | **Hoja** (`sheet.md`) | Datos comprobados, con su fuente, y la marca usada |
@@ -35,13 +35,15 @@ generadores) → Escenas → comprobación → render y mezcla → Cartela → v
 
 1. Ninguna frase ni cifra en pantalla sin su fila y su fuente en la Hoja.
 2. La marca es la del repo del que trata el vídeo; manda sobre el gusto del agente.
-3. Nunca en pantalla: clientes y empresas ajenas, correos, precios ni personas reales.
+3. Nunca en pantalla: clientes y empresas ajenas, correos, precios ni personas reales. Los modelos y herramientas que usamos y nombra el guion no son empresas ajenas.
 4. No se entrega nada que la persona no haya visto y aprobado.
 5. Este repo no publica en ninguna red.
 6. Un contenido que falta se pide o se dice; no se sustituye por algo parecido.
 7. `commercial` va solo a galivelop.com, nunca a redes ni al Portal.
 8. Lo creativo se decide con la persona de una cosa en una.
 9. Aquí no se genera música, sonidos, voces ni imágenes: se piden a su repo con medidas y tiempos exactos.
+10. **Quien pide es el cliente** (la persona, 2026-12-23): se construye todo lo que pide, o mejor, sin perder nada. Nuestras guías recomiendan;
+    no le ponen topes. Si algo no se puede hacer, se dice con la mejor alternativa. Las reglas de la persona siguen valiendo.
 
 ## 5. Alcance
 

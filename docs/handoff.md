@@ -11,13 +11,16 @@
 | **Rama** | `claude/0.1.0-ddd` (sale de `v/0.1.0`) |
 | **Fase / tarea** | 0.1.0: bloque de sonido (GVV-15) cerrado y revisado; sigue GVV-9; plan general aprobado en `docs/plans/maquetador.md` |
 | **Último punto estable** | El commit «los 6 hallazgos medios de la revisión del sonido», con `Findings: 6`; los leves y lo que falta de la cartela, en `docs/records/pending.md` |
-| **Siguiente paso** | GVV-9 con GVV-6 (`P-k242e3`): guion gráfico con fotogramas fijos y miniatura de la presentación del canal, para aprobar antes de animar. **Guion ya aprobado:** `galivelop-social-manage`, commit `42bea80`, `content/marca/youtube/presentacion-encargo.json` (y `docs/research/presentacion-valor.md`, secciones 7 y 8). Dos vídeos (es, en) de unos 92 s; la voz la piden ellos (`P-cd3xz3`); música, sonidos e imágenes, nosotros. Con la respuesta a Q-11 y Q-12, contestarles por gvsd, y que se monta en una Steam Deck (comprobado). Antes de entregar, la cartela tiene que montar `music.*` y `voice.*`. Tarkor, prioridad baja: música pedida (`P-ghffwg`); recortes en `galivelop-image-generator` `6c4913a5`. Abiertas: Q-4, Q-5, Q-11 y Q-12 |
+| **Siguiente paso** | GVV-9 con GVV-6 (`P-k242e3`): guion gráfico con fotogramas fijos y miniatura de la presentación del canal, para aprobar antes de animar. **Guion ya aprobado:** `galivelop-social-manage`, commit `42bea80`, `content/marca/youtube/presentacion-encargo.json` (y `docs/research/presentacion-valor.md`, secciones 7 y 8). Dos vídeos (es, en) de unos 92 s; la voz la piden ellos (`P-cd3xz3`); música, sonidos e imágenes, nosotros. Confirmado por gvsd: se hace entero, como lo piden. Antes de entregar, la cartela tiene que montar `music.*` y `voice.*`. Tarkor, prioridad baja: música pedida (`P-ghffwg`); recortes en `galivelop-image-generator` `6c4913a5`. Abiertas: Q-4 y Q-5 |
 | **Check** | `python3 -B -m unittest discover -s tests`, `python3 .claude/gw/scripts/config.py validate`: verde (67 pruebas, unos 3 min) |
 
 ## Decisiones de la persona (2026-12-22)
 
 - La regla «Nunca en pantalla» dice «clientes y empresas ajenas», sin nombres de empresas; el historial de git no se reescribe.
 - `main` se crea esta vez sin retro; la primera retro completa, en el PR `v/0.1.0` → `main`.
+
+- **2026-12-23: quien pide un vídeo es el cliente.** Se construye todo lo que pide, o mejor, sin perder nada; nuestras guías recomiendan y no ponen
+  topes. Los modelos y herramientas que usamos no son «empresas ajenas». Aplicado en `scripts/encargo.py`, `docs/encargo.md`, la guía y el DDD.
 
 ## Avisos por gvsd
 

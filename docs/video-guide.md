@@ -5,7 +5,7 @@ Pedida por la persona el 2026-12-22. Decide qué vídeo toca, cuánto dura y con
 [nota del proyecto](../.claude/gw/gw-media-video.md)); los largos aún no tienen skill (SM-126). Normas de cada red:
 `docs/social-guide.md` de `galivelop-social-manage`.
 
-**Las duraciones y el ritmo son reglas nuestras de partida**, no de YouTube. Se revisan con las cifras de los cinco primeros largos.
+**Las duraciones, las medidas y el ritmo son recomendaciones nuestras**, no de YouTube ni un tope: manda el Encargo. Se revisan con las cifras de los cinco primeros largos.
 
 ## Qué vídeo toca
 
@@ -16,7 +16,7 @@ Pedida por la persona el 2026-12-22. Decide qué vídeo toca, cuánto dura y con
 | **Demo larga** | Enseñar qué hace, sin enseñar a hacerlo | 3-6 min | 16:9 | YouTube, Portal | sí |
 | **Devlog** | Cómo se hizo algo, con lo que falló | 5-10 min | 16:9 | YouTube | sí |
 | **Novedades** | Una versión con varios cambios que se ven | 2-4 min | 16:9 | YouTube, Discord | sí |
-| **Presentación del canal** | Una vez; se rehace si cambia el canal | 45 s (35 s sin voz) | 16:9 | YouTube | sí |
+| **Presentación del canal** | Una vez; se rehace si cambia el canal | 35-95 s; unos 45 si no se pide otra cosa | 16:9 | YouTube | sí |
 | **Short** | Un momento de un largo, que se entiende solo | 20-45 s | 9:16 | YouTube | opcional |
 | **Corto de redes** (taller, novedad, demo, dato, marca) | Lo de `TYPES.md` | 10-40 s | 16:9 o 1:1 | Mastodon, Discord, LinkedIn | opcional |
 | **Comercial** | Una oferta viva | 15-25 s | 16:9 | solo galivelop.com | sí |
@@ -72,7 +72,7 @@ nada de notificaciones, correos, rutas personales, claves ni otros proyectos.
 2. **Se comprueba antes de grabar:** los pasos del guion se hacen desde cero, y el vídeo enseña esa pasada.
 3. **Cada largo aporta algo propio.** Nada de series casi iguales ni guion leído sobre imágenes de IA: es el ejemplo de spam de YouTube.
 4. **No se vende.** Enseñar una aplicación propia vale; ofertas y llamadas a contratar, no.
-5. **Nunca en pantalla:** clientes y empresas ajenas, correos, precios ni personas reales.
+5. **Nunca en pantalla:** clientes y empresas ajenas, correos, precios ni personas reales. Los modelos y herramientas que usamos y nombra el guion no son empresas ajenas.
 6. **Dos aprobaciones de la persona en un largo:** el guion, antes de grabar, y el vídeo terminado con título, miniatura y descripción.
 7. **De cada largo salen 1-3 cortos** (Short y redes), cada uno entendible sin ver el largo.
 8. **Ritmo:** un largo al mes como mucho hasta tener las cifras de cinco. Sin tema bueno, no hay vídeo.
