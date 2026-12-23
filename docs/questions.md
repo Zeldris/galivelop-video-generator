@@ -106,3 +106,24 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: a) sí: solo el nombre escrito, sin logotipos y sin que parezca un patrocinio
 - Answer: a, los modelos y herramientas que usamos no son empresas ajenas
 - Answered: 2026-12-23
+
+## Q-13
+- Refs: GVV-9
+- Status: open
+- Asked: 2026-12-23
+- Question: ¿Apruebas el guion gráfico y la miniatura de la presentación del canal para empezar a animar? a) sí; b) con cambios
+- Recommendation: a: sí
+
+## Q-14
+- Refs: GVV-9
+- Status: open
+- Asked: 2026-12-23
+- Question: Este repo es público y la pieza usa un guion de un repo privado e imágenes sin publicar. ¿Dónde se guarda hasta que salga el vídeo? a) solo en local; b) se sube ya aquí
+- Recommendation: a: en local hasta publicar el vídeo
+
+## Q-15
+- Refs: GVV-9
+- Status: open
+- Asked: 2026-12-23
+- Question: La captura de Tarkor es pequeña y solo está en español. ¿Pido a World-Maker-Fantasy una grande en es y en, solo con el narrador? a) sí, por gvsd; b) no
+- Recommendation: a: pedirla por gvsd

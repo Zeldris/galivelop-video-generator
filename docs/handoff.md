@@ -9,9 +9,9 @@
 | Campo | Valor |
 |---|---|
 | **Rama** | `claude/0.1.0-ddd` (sale de `v/0.1.0`) |
-| **Fase / tarea** | 0.1.0: bloque de sonido (GVV-15) cerrado y revisado; sigue GVV-9; plan general aprobado en `docs/plans/maquetador.md` |
+| **Fase / tarea** | 0.1.0: GVV-9, guion gráfico de la presentación del canal, a la espera de aprobación; plan general aprobado en `docs/plans/maquetador.md` |
 | **Último punto estable** | El commit «los 6 hallazgos medios de la revisión del sonido», con `Findings: 6`; los leves y lo que falta de la cartela, en `docs/records/pending.md` |
-| **Siguiente paso** | GVV-9 con GVV-6 (`P-k242e3`): guion gráfico con fotogramas fijos y miniatura de la presentación del canal, para aprobar antes de animar. **Guion ya aprobado:** `galivelop-social-manage`, commit `42bea80`, `content/marca/youtube/presentacion-encargo.json` (y `docs/research/presentacion-valor.md`, secciones 7 y 8). Dos vídeos (es, en) de unos 92 s; la voz la piden ellos (`P-cd3xz3`); música, sonidos e imágenes, nosotros. Confirmado por gvsd: se hace entero, como lo piden. Antes de entregar, la cartela tiene que montar `music.*` y `voice.*`. Tarkor, prioridad baja: música pedida (`P-ghffwg`); recortes en `galivelop-image-generator` `6c4913a5`. Abiertas: Q-4 y Q-5 |
+| **Siguiente paso** | GVV-9 con GVV-6 (`P-k242e3`): **el guion gráfico (es, en) y la miniatura están hechos y esperan la aprobación de la persona**; sin ella no se anima. **Solo en local, sin commit:** `content/proyectos/galivelop/2026-12-23/`, porque este repo es público y la pieza usa material sin publicar: no hacer `git add` de esa carpeta hasta que la persona responda. Hojas en `media/guion-grafico.jpg` de cada pieza; datos y provisionales en `01-presentacion-es/sheet.md`. Faltan la voz (`P-cd3xz3`: onda, tiempos y dato de la frase) y una captura mejor de Tarkor. Después: animar, pedir la música con `video.mjs brief` y que la cartela monte `music.*` y `voice.*`. Preguntas abiertas en `docs/questions.md` |
 | **Check** | `python3 -B -m unittest discover -s tests`, `python3 .claude/gw/scripts/config.py validate`: verde (67 pruebas, unos 3 min) |
 
 ## Decisiones de la persona (2026-12-22)

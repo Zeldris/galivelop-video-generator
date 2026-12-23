@@ -21,11 +21,11 @@ Toda la línea `0.x` es **beta**: puede romper contratos. `1.0.0` es la primera 
 | GVV-15 | Montar música y sonidos de `galivelop-music-generator` | motor hecho (`sound.json`, `brief`, `mix`); falta la primera música pedida con él |
 | GVV-5 | Igualar el volumen del motor y de la guía (-14 LUFS) | hecho, con GVV-15 |
 | GVV-4 | Formato cerrado del Encargo, que otro repo rellena al pedir por `gvsd` (`docs/encargo.md`) | hecho |
-| GVV-9 | Guion gráfico con fotogramas fijos, para aprobar antes de animar | pendiente |
+| GVV-9 | Guion gráfico con fotogramas fijos, para aprobar antes de animar | hecho el de la presentación; espera aprobación |
 | GVV-16 | Voz desde `galivelop-voice-generator`, con los tiempos de cada frase | pendiente |
 | GVV-12 | Subtítulos `.srt` | pendiente |
 | GVV-14 | Imágenes desde `galivelop-image-generator`, y miniatura montada aquí | pendiente |
-| GVV-6 | Presentación de Galivelop, es y en | espera el guion de `galivelop-social-manage` |
+| GVV-6 | Presentación de Galivelop, es y en | guion aprobado; guion gráfico a la espera de aprobación |
 
 ## `0.2.0` «Comprobado» — lo que hoy se mira a ojo lo mira un script
 
