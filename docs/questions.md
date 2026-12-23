@@ -48,3 +48,31 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Asked: 2026-12-23
 - Question: DDD: ¿se retira la partitura por código cuando haya música del generador? a) no, respaldo b) sí
 - Recommendation: a: conservarla como respaldo sin red ni generador, y decidir su retirada al hacer GVV-15
+
+## Q-7
+- Refs: GVV-6
+- Status: open
+- Asked: 2026-12-23
+- Question: Primer vídeo del canal: a) sigue la historia del icono de Tarkor b) primero una presentación de Galivelop
+- Recommendation: a: es el guion aprobado y ya hay pruebas; la presentación puede ser el segundo vídeo
+
+## Q-8
+- Refs: GVV-15
+- Status: open
+- Asked: 2026-12-23
+- Question: Guion de sonido de las escenas 5 a 7 (docs/plans/sonido-y-montaje.md): a) vale b) cambios
+- Recommendation: a: vals lento y limpio, sin golpes, con silencio en «detrás» y antes de la cita
+
+## Q-9
+- Refs: GVV-5, GVV-15
+- Status: open
+- Asked: 2026-12-23
+- Question: Volumen de la música bajo la voz: a) elegir de oído entre dos muestras, a 12 y a 18 LU b) fijar 18 sin muestras
+- Recommendation: a: con la voz real de las escenas 6 y 7
+
+## Q-10
+- Refs: GVV-15
+- Status: open
+- Asked: 2026-12-23
+- Question: Orden: a) pedir ya la música con ese guion y construir el montaje mientras tanto b) construir primero y pedir después
+- Recommendation: a: así no se espera

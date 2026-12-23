@@ -11,7 +11,7 @@
 | **Rama** | `claude/0.1.0-ddd` (sale de `v/0.1.0`) |
 | **Fase / tarea** | 0.1.0: GVV-3, revisar el DDD |
 | **Último punto estable** | El commit «Fuentes dentro de cada pieza y pruebas de vídeo en CI»: 4 hallazgos de la revisión arreglados, check en verde; los menores, en `docs/records/pending.md` |
-| **Siguiente paso** | PLANEAR primero (pedido 2026-12-23, con Opus high): este repo monta y diseña el vídeo entero: brief de sonido (música lenta y limpia, encajada en la imagen), volúmenes voz/música, todo determinista, investigando lo que haga falta. Del plan sale la petición a music-generator (ya autorizada, sin enviar): 70,4 s, escena 6 en 28,2, «detrás» 42,4, escena 7 44,8, cita 59,9, sin golpes. GVV-6 (`P-k242e3`): falta juzgar la versión sin voz; la de voz espera `escena-05`. GVV-3 en pausa en Q-3 |
+| **Siguiente paso** | Plan de sonido y montaje propuesto en `docs/plans/sonido-y-montaje.md`: esperar las respuestas a Q-7 a Q-10. Si valen: pedir a music-generator la música de 70,4 s (autorizada, sin enviar), hacer las dos muestras de volumen y construir el montaje (GVV-15, GVV-5). GVV-6 (`P-k242e3`): falta juzgar la versión sin voz; la de voz espera `escena-05`. GVV-3 en pausa en Q-3 |
 | **Check** | `python3 -B -m unittest discover -s tests`, `python3 .claude/gw/scripts/config.py validate`: verde (21 pruebas, unos 5 min) |
 
 ## Decisiones de la persona (2026-12-22)
