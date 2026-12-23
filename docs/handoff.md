@@ -11,7 +11,7 @@
 | **Rama** | `claude/0.1.0-ddd` (sale de `v/0.1.0`) |
 | **Fase / tarea** | 0.1.0: GVV-15, montaje de sonido; plan general aprobado en `docs/plans/maquetador.md` |
 | **Último punto estable** | El commit «Fuentes dentro de cada pieza y pruebas de vídeo en CI»: 4 hallazgos de la revisión arreglados, check en verde; los menores, en `docs/records/pending.md` |
-| **Siguiente paso** | Montaje de sonido fusionado (GVV-15, GVV-5): cerrar la revisión del bloque desde dac3818 (hallazgos en el scratchpad, `revision-sonido.md`; el commit de arreglos lleva `Findings:`). Después, GVV-9 (guion gráfico). GVV-6 (`P-k242e3`): pedido a social-manage un guion nuevo sobre Galivelop, en el formato de `docs/encargo.md`; esperar. Tarkor, prioridad baja: música pedida (`P-ghffwg`). Preguntas abiertas: Q-4, Q-5 y si la cuenta de YouTube tiene «funciones avanzadas» |
+| **Siguiente paso** | Montaje de sonido fusionado (GVV-15, GVV-5), con la medida bajo la voz arreglada para ffmpeg 8.0.1, el del CI: cerrar la revisión del bloque desde dac3818 (hallazgos en el scratchpad, `revision-sonido.md`; el commit de arreglos lleva `Findings:`). Después, GVV-9 (guion gráfico). GVV-6 (`P-k242e3`): pedido a social-manage un guion nuevo sobre Galivelop, en el formato de `docs/encargo.md`; esperar. Tarkor, prioridad baja: música pedida (`P-ghffwg`). Preguntas abiertas: Q-4, Q-5 y si la cuenta de YouTube tiene «funciones avanzadas» |
 | **Check** | `python3 -B -m unittest discover -s tests`, `python3 .claude/gw/scripts/config.py validate`: verde (53 pruebas, unos 2 min) |
 
 ## Decisiones de la persona (2026-12-22)

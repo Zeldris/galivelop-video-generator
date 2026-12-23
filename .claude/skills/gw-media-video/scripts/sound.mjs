@@ -149,7 +149,12 @@ export const probe = (...args) => run('ffprobe', ['-v', 'error', ...args]).stdou
 const lasts = (file) => Number(probe('-show_entries', 'format=duration', '-of', 'csv=p=0', file));
 
 const SAME = 'aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo';
-const between = (spans) => `aselect='${spans.map(([a, b]) => `between(t,${a.toFixed(3)},${b.toFixed(3)})`).join('+')}',asetpts=N/SR/TB`;
+// Only those stretches, one after another. Not with aselect: in ffmpeg 8.0.1 it lets everything through, without a word.
+const between = (spans) => [
+  `asplit=${spans.length}${spans.map((_, i) => `[all${i}]`).join('')}`,
+  ...spans.map(([a, b], i) => `[all${i}]atrim=${a.toFixed(3)}:${b.toFixed(3)},asetpts=PTS-STARTPTS[part${i}]`),
+  `${spans.map((_, i) => `[part${i}]`).join('')}concat=n=${spans.length}:v=0:a=1`,
+].join(';');
 
 // Loudness (LUFS) and true peak (dBTP) of what comes out of the filters.
 export function measure(file, filters = [], length = []) {

@@ -114,7 +114,7 @@ Umbrales **nuestros**. Se miden sobre las pistas ya niveladas (voz y música por
 |---|---|---|---|
 | Silencio sin declarar | `silencedetect=noise=-50dB:d=0.5` sobre la mezcla | un tramo no cae dentro de uno declarado (±0,3 s) | mira amplitud, no sonoridad; una cola larga puede contar. Probado: hueco 7-8,5 → 7,08-8,53 |
 | Música corta | `ffprobe -show_entries format=duration` y `silencedetect` al final | dura menos que el vídeo − 0,05 s, o calla antes del final sin declararlo | la duración sola no ve un relleno de ceros |
-| Música cerca de la voz | en cada stem, `aselect='between(t,2,6)+between(t,10,14)',asetpts=N/SR/TB,ebur128` | voz − música < margen − 1 LU | es una media; para picos, `ebur128=metadata=1,ametadata=print:key=lavfi.r128.M` (cada 100 ms, ventana de 400 ms) |
+| Música cerca de la voz | en cada stem, `atrim` de cada tramo y `concat`, y luego `ebur128` (no `aselect`: en ffmpeg 8.0.1 deja pasar todo sin avisar; comprobado el 2026-12-23) | voz − música < margen − 1 LU | es una media; para picos, `ebur128=metadata=1,ametadata=print:key=lavfi.r128.M` (cada 100 ms, ventana de 400 ms) |
 | Volumen final | `ebur128=peak=true` sobre el MP4 | I fuera de −14 ±1, o pico > −1 dBTP | el medidor tiene tolerancia; sonoridad integrada de menos de unos segundos no es fiable |
 | Recorte del final | comparar duración del audio con la del vídeo | difieren más de un fotograma | cubre el fallo de `sidechaincompress` |
 
