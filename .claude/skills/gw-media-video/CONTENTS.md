@@ -1,4 +1,4 @@
-# Images and narration
+# Images, narration and music
 
 What the repo already has comes first, then real captures. For each content still missing, the user picks one route:
 
@@ -10,6 +10,10 @@ What the repo already has comes first, then real captures. For each content stil
 Recommend *you make it* for type, tables, diagrams, icons and interfaces, and the local generator for a voice, an illustration
 or a photographic background. **No request goes to another repo:** the generators run on this computer, and their repos are
 never edited.
+
+**Music and sounds** are never made here. Fill in `video/sound.json`, run `video.mjs brief <piece>` and give its output to the user
+for the music generator, `galivelop-music-generator`. The file they choose goes to `video/music.wav`, and the fingerprint of
+the brief to `musicMarks` (`FORMAT.md`). With no music, ask the user whether the video is silent on purpose.
 
 ## Is it here?
 

@@ -1,21 +1,23 @@
 #!/usr/bin/env node
-// Renders the video of a piece: <piece>/video/index.html (picture) + <piece>/video/score.mjs (music)
-// + <piece>/video/voice.wav, .flac, .ogg or .mp3 (optional narration, mixed over the music from second 0).
+// Renders the video of a piece: <piece>/video/index.html (picture) + <piece>/video/music.wav (music) + <piece>/video/voice.wav
+// (optional narration, from second 0), or .flac, .mp3, .ogg. The sound follows <piece>/video/sound.json: see sound.mjs.
 //
 //   node video.mjs check  <piece>              reading time, frame limits and overlaps of every [data-read] text;
-//                                             nothing painted over an <img> without data-over
+//                                             nothing painted over an <img> without data-over; music and voice
 //   node video.mjs stills <piece> 1.2,4,9.5    <piece>/video/work/stills.jpg, a contact sheet of those seconds
 //   node video.mjs render <piece>              check, then media/video.mp4 and media/poster.jpg
+//   node video.mjs brief  <piece>              the request for the music, in Markdown
+//   node video.mjs mix    <piece>              new sound for media/video.mp4; its image is copied, not drawn again
 //
 // The page sets window.video = { duration, poster, seek(t) }; seek draws the frame of second t and nothing else moves.
 // Size: <meta name="gw-size" content="1920x1080">. Network is blocked; fonts and images are local files.
 // Playwright is resolved from GW_PLAYWRIGHT_DIR if set, then from the current folder. Also needs ffmpeg and ffprobe.
-import { execFileSync, spawn } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { spawn } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { track, wav } from './synth.mjs';
+import { mount, prepare, probe, request } from './sound.mjs';
 
 const FPS = 30;
 const WORKERS = Number(process.env.GW_VIDEO_WORKERS) || 3;
@@ -25,7 +27,7 @@ const die = (m) => { console.error(`video.mjs: ${m}`); process.exit(1); };
 const fail = (m) => { throw new Error(m); };
 
 const [, , mode, folder, times] = process.argv;
-if (!['check', 'stills', 'render'].includes(mode) || !folder) die('usage: node video.mjs check|stills|render <piece> [seconds,...]');
+if (!['check', 'stills', 'render', 'brief', 'mix'].includes(mode) || !folder) die('usage: node video.mjs check|stills|render|brief|mix <piece> [seconds,...]');
 const piece = resolve(folder);
 const source = join(piece, 'video', 'index.html');
 const work = join(piece, 'video', 'work');
@@ -39,14 +41,6 @@ function playwright() {
     try { return createRequire(join(resolve(d), 'x.js'))('playwright'); } catch { /* next */ }
   }
   return die('Playwright not found; set GW_PLAYWRIGHT_DIR to a folder that has it');
-}
-
-function probe(...args) {
-  try {
-    return execFileSync('ffprobe', ['-v', 'error', ...args], { encoding: 'utf8' });
-  } catch (e) {
-    return fail(e.code === 'ENOENT' ? 'ffprobe not found; install ffmpeg' : e.message);
-  }
 }
 
 let browser;
@@ -415,24 +409,14 @@ async function stills(page, duration) {
 }
 
 // Everything is written in video/work/ and moved to media/ at the end: a render that fails leaves the previous video as it was.
-async function render(page, { duration, poster }, total, voice) {
+async function render(page, poster, total, sound) {
   mkdirSync(work, { recursive: true });
-  const score = track(duration);
-  (await import(pathToFileURL(join(piece, 'video', 'score.mjs')).href)).default(score, duration);
-  writeFileSync(join(work, 'score.wav'), wav(score));
-
   const cover = await frame(page, poster);
   writeFileSync(join(work, 'poster.jpg'), cover);
-  const out = join(work, 'video.mp4');
-  const LOUD = 'loudnorm=I=-16:TP=-1.5:LRA=11';
-  // With narration the music drops to a bed and ducks further while someone speaks.
-  const sound = voice
-    ? ['-i', voice, '-filter_complex', `[2:a]aresample=48000,aformat=channel_layouts=stereo,apad,asplit[v][key];[1:a]aresample=48000,volume=0.5[m];[m][key]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=350[bed];[bed][v]amix=inputs=2:duration=first:normalize=0,${LOUD}[a]`, '-map', '0:v', '-map', '[a]']
-    : ['-af', LOUD];
+  const picture = join(work, 'picture.mp4');
   ffmpeg = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(FPS), '-i', '-',
-    '-i', join(work, 'score.wav'), ...sound, '-ar', '48000',
     '-vf', 'scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
-    '-c:v', 'libx264', '-crf', '18', '-preset', 'medium', '-threads', '4', '-c:a', 'aac', '-b:a', '192k', '-t', String(duration), '-movflags', '+faststart', out],
+    '-c:v', 'libx264', '-crf', '18', '-preset', 'medium', '-threads', '4', picture],
   { stdio: ['pipe', 'inherit', 'inherit'] });
   let over = false;
   const done = new Promise((r) => {
@@ -454,37 +438,52 @@ async function render(page, { duration, poster }, total, voice) {
   if (reason) fail(reason);
   await settled();
 
-  const info = JSON.parse(probe('-count_packets', '-show_entries', 'stream=codec_type,nb_read_packets:format=duration,size', '-of', 'json', out));
-  const frames = Number(info.streams.find((s) => s.codec_type === 'video')?.nb_read_packets);
-  if (frames !== total) fail(`${out} has ${frames} frames, expected ${total}`);
-  if (!info.streams.some((s) => s.codec_type === 'audio')) fail(`${out} has no sound`);
-  const media = join(piece, 'media');
+  const frames = framesOf(picture);
+  if (frames !== total) fail(`${picture} has ${frames} frames, expected ${total}`);
+  finish(picture, total, sound);
+  rmSync(picture);
+  renameSync(join(work, 'poster.jpg'), join(piece, 'media', 'poster.jpg'));
+}
+
+const framesOf = (file) => Number(probe('-select_streams', 'v:0', '-count_packets', '-show_entries', 'stream=nb_read_packets', '-of', 'csv=p=0', file).split(',')[0]);
+
+function finish(picture, total, sound) {
+  mkdirSync(work, { recursive: true });
+  const out = join(work, 'video.mp4');
+  const heard = mount(sound, picture, out, work);
+  const [media, { size: bytes }] = [join(piece, 'media'), statSync(out)];
   mkdirSync(media, { recursive: true });
-  renameSync(join(work, 'poster.jpg'), join(media, 'poster.jpg'));
   renameSync(out, join(media, 'video.mp4'));
-  console.log(`${join(media, 'video.mp4')}: ${frames} frames, ${Number(info.format.duration).toFixed(2)} s, ${(info.format.size / 1e6).toFixed(1)} MB`);
+  console.log(`${join(media, 'video.mp4')}: ${total} frames, ${(total / FPS).toFixed(2)} s, ${(bytes / 1e6).toFixed(1)} MB; ${heard}`);
 }
 
 async function main() {
   browser = await playwright().chromium.launch();
   const page = await open();
-  const video = await page.evaluate(() => ({ duration: window.video.duration, poster: window.video.poster }));
-  const { duration, poster } = video;
+  const video = await page.evaluate(() => ({
+    duration: window.video.duration, poster: window.video.poster, cuts: typeof CUTS === 'undefined' ? null : CUTS,
+  }));
+  const { duration, poster, cuts } = video;
   if (!Number.isFinite(duration) || duration <= 0) fail(`window.video.duration is ${duration}; it must be a number of seconds greater than 0`);
   if (!Number.isFinite(poster) || poster < 0 || poster >= duration) fail(`window.video.poster is ${poster}; it must be a second from 0 to less than ${duration}`);
   if (mode === 'stills') return stills(page, duration);
 
   const total = Math.round(duration * FPS);
-  const voice = ['wav', 'flac', 'ogg', 'mp3'].map((x) => join(piece, 'video', `voice.${x}`)).find(existsSync);
-  const issues = [...await check(page), ...await covers(page)];
-  await settled();
-  if (voice) {
-    const spoken = Number(probe('-show_entries', 'format=duration', '-of', 'csv=p=0', voice));
-    if (!(spoken <= duration)) issues.push(`${voice} lasts ${spoken.toFixed(1)} s and the video ${duration} s: the end would be cut`);
+  if (mode === 'brief') return console.log(request(piece, basename(piece), total / FPS, cuts));
+  const film = join(piece, 'media', 'video.mp4');
+  if (mode === 'mix') {
+    if (!existsSync(film)) fail(`${film} does not exist: render it first`);
+    if (framesOf(film) !== total) fail(`${film} has ${framesOf(film)} frames and the page ${total}: render it again`);
   }
+  const issues = mode === 'mix' ? [] : [...await check(page), ...await covers(page)];
+  await settled();
+  const sound = await prepare(piece, total / FPS, cuts);
+  for (const w of sound.warnings) console.error(`warning: ${w}`);
+  issues.push(...sound.issues);
   if (issues.length) fail(`${issues.length} to fix\n- ${issues.join('\n- ')}`);
+  if (mode === 'mix') return finish(film, total, sound);
   console.log(`check OK: ${duration} s, ${total} frames, ${width}x${height}`);
-  return mode === 'render' ? render(page, video, total, voice) : undefined;
+  return mode === 'render' ? render(page, poster, total, sound) : undefined;
 }
 
 let error;
