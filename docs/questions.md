@@ -118,10 +118,12 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-14
 - Refs: GVV-9
-- Status: open
+- Status: answered
 - Asked: 2026-12-23
 - Question: Este repo es público y la pieza usa un guion de un repo privado e imágenes sin publicar. ¿Dónde se guarda hasta que salga el vídeo? a) solo en local; b) se sube ya aquí
 - Recommendation: a: en local hasta publicar el vídeo
+- Answer: a
+- Answered: 2026-12-23
 
 ## Q-15
 - Refs: GVV-9
@@ -184,35 +186,45 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-22
 - Refs: GVV-28
-- Status: open
+- Status: answered
 - Asked: 2026-12-23
 - Question: ¿Dónde vive el método? a) skill propia de este repo, con los casos en un documento; b) dentro de gw-media-video, que usan también otros proyectos
 - Recommendation: a: una skill propia corta, gvv-guion-grafico, y los casos en docs/guion-grafico.md; gw-media-video queda para montar
+- Answer: a
+- Answered: 2026-12-23
 
 ## Q-23
 - Refs: GVV-28
-- Status: open
+- Status: answered
 - Asked: 2026-12-23
 - Question: ¿Cómo se controla de dónde sale cada imagen y cuántas veces se repite? a) un plan por escena en un archivo que lee el check: imagen sin origen, fallo; imagen repetida, aviso; b) una tabla que se revisa a mano
 - Recommendation: a: un plan por escena que el check lee: sin origen es fallo, repetida es aviso
+- Answer: a
+- Answered: 2026-12-23
 
 ## Q-24
 - Refs: GVV-28
-- Status: open
+- Status: answered
 - Asked: 2026-12-23
 - Question: ¿Cómo se estrena con la presentación? a) desde el paso 2: tres enfoques nuevos con el texto aprobado; b) corrigiendo el guion gráfico que hay
 - Recommendation: a: tres enfoques nuevos con el texto ya aprobado; del guion gráfico parado se aprovechan capturas y datos
+- Answer: a
+- Answered: 2026-12-23
 
 ## Q-25
 - Refs: GVV-28
-- Status: open
+- Status: answered
 - Asked: 2026-12-23
 - Question: ¿Con qué se hacen los bocetos de los tres enfoques? a) una imagen rápida de gvig por miniatura y las escenas en boceto; b) todo en boceto nuestro; c) todo con gvig
 - Recommendation: a: una imagen rápida de gvig para cada miniatura y las escenas en boceto; lo definitivo, solo del enfoque elegido
+- Answer: a
+- Answered: 2026-12-23
 
 ## Q-26
 - Refs: GVV-28
-- Status: open
+- Status: answered
 - Asked: 2026-12-23
 - Question: ¿Se cuenta a gvsm lo aprendido, para que sus miniaturas pasen por un lector? a) sí, un aviso al terminar la prueba; b) ahora; c) no
 - Recommendation: a: al terminar la prueba, un aviso a gvsm con lo aprendido
+- Answer: a
+- Answered: 2026-12-23

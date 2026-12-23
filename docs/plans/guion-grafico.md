@@ -1,6 +1,7 @@
 # Método del guion gráfico (GVV-28)
 
-**Estado: base aprobada por la persona el 2026-12-23** (Q-17 a Q-21). Falta la segunda ronda, Q-22 a Q-26, en [`docs/questions.md`](../questions.md).
+**Estado: aprobado por la persona el 2026-12-23** (Q-17 a Q-26 en [`docs/questions.md`](../questions.md)). El método vive en la skill
+[`gvv-guion-grafico`](../../.claude/skills/gvv-guion-grafico/SKILL.md) y sus reglas y casos, en [`docs/guion-grafico.md`](../guion-grafico.md). Aquí queda por qué es así.
 
 ## Lo que pide la persona (2026-12-23)
 
@@ -16,17 +17,7 @@ ningún lector y el guion gráfico se diseñó aquí sin seguirlo.
 
 **Propuesta:** no crear un segundo método. Se sigue el suyo y aquí se añade lo que falta para la imagen.
 
-## Casos: la presentación del canal, primer guion gráfico
-
-| Caso | Quién lo vio | Qué lo habría parado |
-|---|---|---|
-| La consola la dibujó el agente en vez de pedirla a gvig; «parece plantilla genérica» | la persona y el lector de la miniatura | decidir el origen de cada imagen antes de montar |
-| La miniatura no cuenta de qué va el vídeo: se entiende una avería o un tutorial de audio | la persona y el lector de la miniatura | enseñarla sola a un lector, antes que a la persona |
-| La onda de la miniatura tiene forma de habla y el texto dice otra cosa | lector de la miniatura | lo mismo |
-| Una sola propuesta acabada, sin alternativas | la persona | enfoques distintos en boceto |
-| La misma imagen en cuatro escenas (38,5, 49, 59 y 70 s) | el agente y el lector de los fotogramas | plan por escena, con lo que se repite a la vista |
-| Sin sonido no se sabe qué hace el taller hasta el segundo 49 | lector de los fotogramas | lector sin sonido |
-| Un ejemplo entra sin explicar qué es | lector de los fotogramas | lector sin sonido |
+## La primera prueba con lectores
 
 Los lectores fueron dos subagentes (`sonnet`, esfuerzo bajo), no personas: 2,5 de 5 la miniatura y 2 de 5 los fotogramas. El de los
 fotogramas vio una hoja reducida y sin voz: sus quejas de letra ilegible y de que falta contexto pesan menos.
@@ -50,8 +41,11 @@ cinco vídeos se mira cuál quitar.
 **Los lectores detectan, no aprueban:** un modelo favorece lo que reconoce como suyo y puede acertar sin seguir el orden del vídeo.
 Fuentes: [`docs/research/video-guion-grafico.md`](../research/video-guion-grafico.md).
 
-## Falta
+## Decisiones de la segunda ronda
 
-- Segunda ronda (Q-22 a Q-26): dónde vive el método aquí, cómo se controla el origen de las imágenes y cómo se estrena con la
-  misma presentación. No se construye nada hasta que se responda.
-- Q-16 sigue abierta: si la persona ve más fallos en el guion gráfico, entran en la tabla de casos.
+- Skill propia, y no dentro de `gw-media-video`, que usan otros proyectos (Q-22).
+- Un plan por escena que se comprueba solo: imagen sin origen, fallo; imagen repetida, aviso (Q-23).
+- Se estrena con la presentación desde el paso 2: tres enfoques nuevos con el texto aprobado; del guion gráfico parado se aprovechan capturas y datos (Q-24).
+- Una imagen rápida de gvig por miniatura y las escenas en boceto; lo definitivo, solo del enfoque elegido (Q-25).
+- Al terminar la prueba, un aviso a `gvsm` con lo aprendido (Q-26).
+- La presentación se queda solo en el equipo de la persona hasta publicar el vídeo (Q-14).

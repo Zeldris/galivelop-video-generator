@@ -1,0 +1,15 @@
+{
+  "promise": "Quien prueba el editor sabe que puede deshacer cualquier cambio, incluso después de cerrarlo",
+  "thumbnail": { "text": "VUELVE ATRÁS", "shows": ["reloj", "historial"] },
+  "scenes": [
+    { "id": "perdida", "from": 0, "to": 6, "adds": "el problema: se cierra el editor y se pierde un cambio", "shows": ["editor"] },
+    { "id": "historial", "from": 6, "to": 16, "adds": "la lista de cambios sigue ahí al volver a abrir", "shows": ["historial"] },
+    { "id": "cierre", "from": 16, "to": 22, "adds": "dónde se activa", "shows": ["editor", "atajo"] }
+  ],
+  "images": {
+    "editor": { "origin": "capture", "source": "el editor abierto con el proyecto de ejemplo", "file": "video/img/editor.webp", "repeat": "el cierre vuelve a la pantalla del principio, ya sin el problema" },
+    "historial": { "origin": "capture", "source": "panel de historial del mismo proyecto", "file": "video/img/historial.webp" },
+    "reloj": { "origin": "gvig", "source": "pending" },
+    "atajo": { "origin": "montage", "source": "video/index.html", "why": "es una combinación de teclas: texto que tiene que leerse nítido" }
+  }
+}

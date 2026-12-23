@@ -2,6 +2,7 @@
 
 Lo lee la skill `gw-media-video`. Carpeta de las piezas: `content/proyectos/<slug>/`.
 
+- **Antes de montar:** el guion gráfico y la miniatura salen de la skill `gvv-guion-grafico`, y se aprueban antes de animar.
 - **Brand:** el `docs/marca.md` del repo del que trata el vídeo (con `git show origin/main:docs/marca.md`); sin él, `../Portal-Galivelop/docs/marca.md`. El de este repo solo vale para vídeos de GVSocial.
 - **Destinos:** en redes, `workshop`, `release`, `demo`, `figure` y `brand`, nunca `commercial`, que va solo a galivelop.com.
 - **Playwright:** `export GW_PLAYWRIGHT_DIR="$(realpath ../galivelop)"`.

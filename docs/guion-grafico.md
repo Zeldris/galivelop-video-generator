@@ -1,0 +1,55 @@
+# De la idea al guion gráfico
+
+Reglas, formato del plan y casos del método. Los pasos están en la skill
+[`gvv-guion-grafico`](../.claude/skills/gvv-guion-grafico/SKILL.md); por qué es así, en [`docs/plans/guion-grafico.md`](plans/guion-grafico.md).
+
+## Cuánto pesa cada regla
+
+| Peso | Qué es | Se puede saltar |
+|---|---|---|
+| **Fija** | verdad, privacidad, que se lea bien en un móvil, y lo que decidió la persona | no; lo suyo solo lo cambia ella |
+| **Orientación** | algo que funcionó o que evita un caso de abajo | sí, diciendo por qué al enseñar el guion gráfico |
+| **Hipótesis** | criterio nuestro sin prueba | sí, y conviene probar lo contrario |
+
+El método es orientación. Si saltarse algo sale bien, se cambia el método.
+
+## El plan por escena: `plan.json`
+
+Uno por vídeo, en la carpeta de la pieza; las versiones en otros idiomas comparten el de la primera. Ejemplo:
+[`examples/plan.json`](examples/plan.json). Se comprueba con `python3 scripts/plan.py <pieza>`.
+
+| Campo | Qué es |
+|---|---|
+| `promise` | Qué entiende o hace quien acaba el vídeo, en una frase |
+| `thumbnail` | `text` (lo que se lee en ella) y `shows` (ids de imágenes) |
+| `scenes[]` | `id`, `from` y `to` en segundos, `adds` (qué aporta que no estaba) y `shows` (ids de imágenes; vacío si es solo texto) |
+| `images.<id>` | `origin`, `source`, y, según el caso, `file`, `why` y `repeat` |
+
+| `origin` | Para qué | `source` | Además |
+|---|---|---|---|
+| `capture` | algo que existe: una pantalla, un programa, un resultado | de dónde se sacó | |
+| `gvig` | una ilustración | la petición de `gvsd`, o `pending` hasta pedirla | |
+| `montage` | dato, texto o interfaz nuestra dibujada con código | el archivo que la dibuja | `why`: por qué no es captura ni de `gvig` |
+
+- `file`: ruta dentro de la pieza, cuando la imagen es un archivo. Mientras no exista, es un aviso.
+- `repeat`: por qué sale en más de una escena a propósito.
+
+**Son fallo:** un campo que falta o vacío, una imagen citada y no definida, un origen desconocido, un `montage` sin `why`, escenas
+que se pisan y un archivo de `video/img/` que ninguna imagen del plan declara.
+
+**Son aviso:** una imagen en más de una escena sin `repeat`, una escena solo de texto, un hueco entre escenas, una imagen definida que nadie usa,
+un `source` en `pending` y un `file` que aún no existe.
+
+## Casos
+
+| Fecha | Caso | Quién lo vio | Qué lo para ahora |
+|---|---|---|---|
+| 2026-12-23 | El agente dibujó una consola en vez de pedirla a `gvig`; parecía una plantilla genérica | la persona, un lector | `plan.py`: origen obligatorio y `why` en lo dibujado aquí |
+| 2026-12-23 | La miniatura solo contaba el arranque: se entendía una avería | la persona, un lector | la promesa y el lector de vistazo (pasos 1 y 2) |
+| 2026-12-23 | El dibujo de la miniatura decía una cosa y su texto, otra | un lector | lector de vistazo |
+| 2026-12-23 | Llegó una sola propuesta acabada, sin alternativas | la persona | tres enfoques (paso 2) |
+| 2026-12-23 | La misma imagen salía en cuatro escenas | el agente, un lector | `plan.py`: aviso de imagen repetida |
+| 2026-12-23 | Sin sonido no se sabía de qué iba hasta la mitad del vídeo | un lector | lector sin sonido (paso 5) |
+| 2026-12-23 | Una escena era solo texto sobre algo que nadie había presentado | el agente, un lector | `plan.py`: aviso de escena solo de texto; lector sin sonido |
+
+**Cada cinco vídeos** se mira qué caso no ha vuelto a salir o ya lo cubre otro, y se quita. Próxima vez: al quinto vídeo hecho con el método.
