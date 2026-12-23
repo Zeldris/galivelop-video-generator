@@ -109,10 +109,12 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-13
 - Refs: GVV-9
-- Status: open
+- Status: answered
 - Asked: 2026-12-23
 - Question: ¿Apruebas el guion gráfico y la miniatura de la presentación del canal para empezar a animar? a) sí; b) con cambios
 - Recommendation: a: sí
+- Answer: b, no aprobado: la persona ve más fallos (imágenes que debía hacer gvig, miniatura que no recoge el vídeo) y para la pieza hasta tener un método
+- Answered: 2026-12-23
 
 ## Q-14
 - Refs: GVV-9
@@ -127,3 +129,45 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Asked: 2026-12-23
 - Question: La captura de Tarkor es pequeña y solo está en español. ¿Pido a World-Maker-Fantasy una grande en es y en, solo con el narrador? a) sí, por gvsd; b) no
 - Recommendation: a: pedirla por gvsd
+
+## Q-16
+- Refs: GVV-28
+- Status: open
+- Asked: 2026-12-23
+- Question: ¿Qué fallos ves en el guion gráfico de la presentación, además de los que lista el agente? Son los primeros casos del método
+- Recommendation: La lista de fallos del agente, más los que añada la persona
+
+## Q-17
+- Refs: GVV-28
+- Status: open
+- Asked: 2026-12-23
+- Question: ¿Qué abarca el método? a) desde la idea hasta el guion gráfico, texto incluido; b) solo lo visual, con el texto ya cerrado
+- Recommendation: a: de la idea al guion gráfico; el texto lo sigue escribiendo gvsm
+
+## Q-18
+- Refs: GVV-28
+- Status: open
+- Asked: 2026-12-23
+- Question: ¿En qué pasos se hace un guion gráfico? a) 1 idea y tres enfoques distintos con su miniatura, 2 plan por escena, 3 material, 4 guion gráfico montado; b) guion gráfico completo de una vez, como hasta ahora
+- Recommendation: a: cuatro pasos, con la persona en el 1 y en el 4
+
+## Q-19
+- Refs: GVV-28
+- Status: open
+- Asked: 2026-12-23
+- Question: ¿Cómo se marca la línea sin limitar? a) pocas líneas fijas y el resto recomendaciones que se rompen diciendo por qué; b) todas las reglas obligatorias
+- Recommendation: a: pocas líneas fijas; lo demás se puede romper diciendo por qué
+
+## Q-20
+- Refs: GVV-28
+- Status: open
+- Asked: 2026-12-23
+- Question: ¿Cómo se aprende de cada fallo? a) cada uno se apunta con su caso y acaba en una comprobación automática o en una pregunta de la revisión; b) una lista de consejos en la guía
+- Recommendation: a: cada fallo se convierte en comprobación o en pregunta de revisión, con su caso
+
+## Q-21
+- Refs: GVV-28
+- Status: open
+- Asked: 2026-12-23
+- Question: ¿Quién revisa antes de enseñártelo? a) un agente que no ha visto el guion y dice qué entiende con solo los fotogramas y la miniatura; b) el mismo que lo diseña
+- Recommendation: a: un revisor que no ha visto el guion

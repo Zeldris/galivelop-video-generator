@@ -9,9 +9,9 @@
 | Campo | Valor |
 |---|---|
 | **Rama** | `claude/0.1.0-ddd` (sale de `v/0.1.0`) |
-| **Fase / tarea** | 0.1.0: GVV-9, guion gráfico de la presentación del canal, a la espera de aprobación; plan general aprobado en `docs/plans/maquetador.md` |
+| **Fase / tarea** | 0.1.0: GVV-28, diseñar con la persona el método de guion gráfico; plan general aprobado en `docs/plans/maquetador.md` |
 | **Último punto estable** | El commit «los 6 hallazgos medios de la revisión del sonido», con `Findings: 6`; los leves y lo que falta de la cartela, en `docs/records/pending.md` |
-| **Siguiente paso** | GVV-9 con GVV-6 (`P-k242e3`): **el guion gráfico (es, en) y la miniatura están hechos y esperan la aprobación de la persona**; sin ella no se anima. **Solo en local, sin commit:** `content/proyectos/galivelop/2026-12-23/`, porque este repo es público y la pieza usa material sin publicar: no hacer `git add` de esa carpeta hasta que la persona responda. Hojas en `media/guion-grafico.jpg` de cada pieza; datos y provisionales en `01-presentacion-es/sheet.md`. Faltan la voz (`P-cd3xz3`: onda, tiempos y dato de la frase) y una captura mejor de Tarkor. Después: animar, pedir la música con `video.mjs brief` y que la cartela monte `music.*` y `voice.*`. Preguntas abiertas en `docs/questions.md` |
+| **Siguiente paso** | GVV-28: recoger las respuestas a **Q-16 a Q-21** (primera ronda, `docs/questions.md`) y hacer la segunda. La persona paró la presentación (GVV-9, GVV-6) el 2026-12-23: el guion gráfico tiene fallos y quiere antes un método que no limite, siempre pueda mejorar y no repita errores. Primeros casos: la consola la dibujó el agente en vez de pedirla a gvig; la miniatura solo cuenta los 6 primeros segundos; una sola propuesta. Propuesto, sin aprobar: texto de miniatura «Y ESTOS DIBUJOS» / «THESE DRAWINGS TOO»; si se cambia, avisar a `gvsm`. **La pieza está solo en local, sin commit:** `content/proyectos/galivelop/2026-12-23/`; el repo es público y usa material sin publicar: no hacer `git add` hasta que se responda Q-14. Voz `P-cd3xz3`, sin llegar |
 | **Check** | `python3 -B -m unittest discover -s tests`, `python3 .claude/gw/scripts/config.py validate`: verde (67 pruebas, unos 3 min) |
 
 ## Decisiones de la persona (2026-12-22)
