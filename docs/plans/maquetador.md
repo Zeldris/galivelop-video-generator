@@ -43,4 +43,4 @@ Cada función tendrá una orden, un archivo de entrada y una comprobación que f
 ## Decidido con la persona (2026-12-23)
 1. **Guion de la presentación:** se pide a `gvsm` uno nuevo sobre Galivelop. «Soy fan de la simetría» (Tarkor) queda para después.
 2. **Textos de YouTube:** `gvsm` escribe título y descripción; de aquí salen miniatura, subtítulos y capítulos.
-3. **Música bajo la voz:** 18 LU por debajo, por defecto; cada pieza puede cambiarlo.
+3. **Música bajo la voz:** 18 LU por debajo, elegido de oído frente a 12; cada pieza puede cambiarlo.

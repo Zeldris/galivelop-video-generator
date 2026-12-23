@@ -77,7 +77,7 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Asked: 2026-12-23
 - Question: Volumen de la música bajo la voz: a) elegir de oído entre dos muestras, a 12 y a 18 LU b) fijar 18 sin muestras
 - Recommendation: a: con la voz real de las escenas 6 y 7
-- Answer: b
+- Answer: a: elegida de oído la muestra de 18 LU
 - Answered: 2026-12-23
 
 ## Q-10
