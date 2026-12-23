@@ -11,7 +11,7 @@
 | **Rama** | `claude/0.1.0-ddd` (sale de `v/0.1.0`) |
 | **Fase / tarea** | 0.1.0: GVV-3, revisar el DDD |
 | **Último punto estable** | El commit «Fuentes dentro de cada pieza y pruebas de vídeo en CI»: 4 hallazgos de la revisión arreglados, check en verde; los menores, en `docs/records/pending.md` |
-| **Siguiente paso** | GVV-6 (`P-k242e3`): el primer vídeo es la **presentación de Galivelop** (persona, 2026-12-23). social-manage guía (negocio y marketing), aquí se diseña y monta; pedido su encargo en el hilo, esperar respuesta y devolver propuesta de diseño. Tarkor (escenas 5-7) sigue con prioridad baja: música de 70,4 s pedida a music-generator (`P-ghffwg`). En marcha, investigación en `docs/research/` (`video-presentacion.md`, `sonido-y-mezcla.md`). Plan de sonido en `docs/plans/sonido-y-montaje.md`: abierta Q-9. GVV-3 en pausa en Q-3 |
+| **Siguiente paso** | GVV-6 (`P-k242e3`): el primer vídeo es la **presentación de Galivelop**; social-manage guía y aquí se diseña y monta. Investigada (`docs/research/video-presentacion.md`) y propuesta enviada al hilo: esperar su encargo (tres proyectos, voz, dos idiomas). En marcha, `docs/research/sonido-y-mezcla.md`; con ella, corregir `docs/plans/sonido-y-montaje.md`, hacer las muestras a 12 y 18 LU (Q-9) y construir el montaje (GVV-15, GVV-5). Tarkor, prioridad baja: música de 70,4 s pedida (`P-ghffwg`). GVV-3 en pausa en Q-3 |
 | **Check** | `python3 -B -m unittest discover -s tests`, `python3 .claude/gw/scripts/config.py validate`: verde (21 pruebas, unos 5 min) |
 
 ## Decisiones de la persona (2026-12-22)
