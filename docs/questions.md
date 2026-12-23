@@ -51,10 +51,12 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-7
 - Refs: GVV-6
-- Status: open
+- Status: answered
 - Asked: 2026-12-23
 - Question: Primer vídeo del canal: a) sigue la historia del icono de Tarkor b) primero una presentación de Galivelop
 - Recommendation: a: es el guion aprobado y ya hay pruebas; la presentación puede ser el segundo vídeo
+- Answer: b
+- Answered: 2026-12-23
 
 ## Q-8
 - Refs: GVV-15
