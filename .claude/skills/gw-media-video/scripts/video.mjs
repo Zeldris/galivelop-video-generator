@@ -2,7 +2,8 @@
 // Renders the video of a piece: <piece>/video/index.html (picture) + <piece>/video/score.mjs (music)
 // + <piece>/video/voice.wav, .flac, .ogg or .mp3 (optional narration, mixed over the music from second 0).
 //
-//   node video.mjs check  <piece>              reading time, frame limits and overlaps of every [data-read] text
+//   node video.mjs check  <piece>              reading time, frame limits and overlaps of every [data-read] text;
+//                                             nothing painted over an <img> without data-over
 //   node video.mjs stills <piece> 1.2,4,9.5    <piece>/video/work/stills.jpg, a contact sheet of those seconds
 //   node video.mjs render <piece>              check, then media/video.mp4 and media/poster.jpg
 //
@@ -156,6 +157,242 @@ async function check(page) {
   }, { width, height });
 }
 
+// Nothing may paint over a visible <img> unless it, or an ancestor that does not hold that image, says data-over.
+// Real stacking order: points of whatever paints are looked up with elementsFromPoint, which follows z-index, clips and shapes.
+async function covers(page) {
+  // A file:// image taints the canvas; the same bytes as a data: URL do not.
+  const types = { png: 'png', jpg: 'jpeg', jpeg: 'jpeg', webp: 'webp', gif: 'gif', avif: 'avif', svg: 'svg+xml' };
+  await page.exposeFunction('gwImage', (src) => {
+    if (!src.startsWith('file:')) return src;
+    const file = fileURLToPath(src.split(/[?#]/)[0]);
+    return `data:image/${types[file.split('.').pop().toLowerCase()] ?? 'png'};base64,${readFileSync(file).toString('base64')}`;
+  });
+  return page.evaluate(async ({ width, height }) => {
+    const STEP = 0.1;
+    const FAINT = 0.05;
+    const css = (e, pseudo) => getComputedStyle(e, pseudo);
+    const opacity = (e) => { let o = 1; for (let n = e; n; n = n.parentElement) o *= Number(css(n).opacity); return o; };
+    const alpha = (c) => {
+      if (c === 'none' || c === 'transparent') return 0;
+      const m = /^rgba\(.*,\s*([\d.]+)\)$|\/\s*([\d.]+)\)$/.exec(c);
+      return m ? Number(m[1] ?? m[2]) : 1;
+    };
+    // Alpha of each image file; null (not readable) counts as opaque.
+    const files = new Map();
+    const read = async (src) => {
+      try {
+        const i = new Image();
+        i.src = await window.gwImage(src);
+        await i.decode();
+        const k = Math.min(1, 1024 / Math.max(i.naturalWidth, i.naturalHeight));
+        const c = document.createElement('canvas');
+        [c.width, c.height] = [i.naturalWidth, i.naturalHeight].map((n) => Math.max(1, Math.round(n * k)));
+        const g = c.getContext('2d', { willReadFrequently: true });
+        g.drawImage(i, 0, 0, c.width, c.height);
+        return { w: c.width, h: c.height, data: g.getImageData(0, 0, c.width, c.height).data };
+      } catch { return null; }
+    };
+    // Screen <-> local matrix of an HTML box: offsetX/Y of an event undo every transform. Far points hide their rounding.
+    const matrix = (e) => {
+      const at = (clientX, clientY) => {
+        const v = new MouseEvent('gw-probe', { clientX, clientY });
+        e.dispatchEvent(v);
+        return [v.offsetX, v.offsetY];
+      };
+      const F = 1e5;
+      const [o, x, y, z] = [at(0, 0), at(F, 0), at(0, F), at(-F, -F)];
+      const [a, b, c, d] = [(x[0] - o[0]) / F, (x[1] - o[1]) / F, (y[0] - o[0]) / F, (y[1] - o[1]) / F];
+      return new DOMMatrix([a, b, c, d, (x[0] + y[0] + z[0]) / 3, (x[1] + y[1] + z[1]) / 3]);
+    };
+    const move = (m, x, y) => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f];
+    // Alpha (0 to 1) of the image at a point of the screen, following object-fit and object-position.
+    const pixel = (i, x, y) => {
+      if (!i.file) return 1;
+      const [px, py] = move(i.local, x, y);
+      const s = i.style;
+      const n = (k) => parseFloat(s[k]) || 0;
+      const [w, h] = [i.e.clientWidth - n('paddingLeft') - n('paddingRight'), i.e.clientHeight - n('paddingTop') - n('paddingBottom')];
+      let [dw, dh] = [w, h];
+      if (s.objectFit !== 'fill' && i.e.naturalWidth) {
+        const [kx, ky] = [w / i.e.naturalWidth, h / i.e.naturalHeight];
+        const k = { cover: Math.max(kx, ky), contain: Math.min(kx, ky), none: 1 }[s.objectFit] ?? Math.min(1, kx, ky);
+        [dw, dh] = [i.e.naturalWidth * k, i.e.naturalHeight * k];
+      }
+      const [ox, oy] = s.objectPosition.split(' ').map((v, k) => (v.endsWith('%') ? ([w - dw, h - dh][k] * parseFloat(v)) / 100 : parseFloat(v) || 0));
+      const [u, v] = [(px - n('paddingLeft') - ox) / dw, (py - n('paddingTop') - oy) / dh];
+      if (u < 0 || v < 0 || u >= 1 || v >= 1) return 0;
+      return i.file.data[(Math.floor(v * i.file.h) * i.file.w + Math.floor(u * i.file.w)) * 4 + 3] / 255;
+    };
+    const steps = (a, b, gap, most) => {
+      const n = Math.max(2, Math.min(most, Math.ceil((b - a) / gap)));
+      return Array.from({ length: n + 1 }, (_, i) => a + (b - a) * Math.min(0.99, Math.max(0.01, i / n)));
+    };
+    const grid = (r) => {
+      const xs = steps(Math.max(0, r.left), Math.min(width, r.right), 12, 40);
+      return steps(Math.max(0, r.top), Math.min(height, r.bottom), 12, 40).flatMap((y) => xs.map((x) => [x, y]));
+    };
+    const meet = (a, b) => ({ left: Math.max(a.left, b.left), top: Math.max(a.top, b.top), right: Math.min(a.right, b.right), bottom: Math.min(a.bottom, b.bottom) });
+    const some = (r) => r.right > r.left && r.bottom > r.top;
+    const pseudo = new Map();
+    const hasPseudo = (e) => {
+      if (!pseudo.has(e)) pseudo.set(e, ['::before', '::after'].some((k) => !['none', 'normal'].includes(css(e, k).content)));
+      return pseudo.get(e);
+    };
+    const REPLACED = 'canvas,video,iframe,object,embed,input,textarea,select,meter,progress,image,use,foreignObject';
+
+    // What an element paints: one function per kind, which gives the points of the screen to look at over an image box.
+    const paints = (e, s) => {
+      const list = [];
+      if (e instanceof SVGGeometryElement) {
+        const stroke = alpha(s.stroke) * Number(s.strokeOpacity) > FAINT && parseFloat(s.strokeWidth) > 0;
+        const fill = alpha(s.fill) * Number(s.fillOpacity) > FAINT;
+        if (!stroke && !fill) return list;
+        const m = e.getScreenCTM();
+        if (!m) return list;
+        if (stroke) {
+          let points;
+          list.push((box) => {
+            if (!points) {
+              const total = e.getTotalLength();
+              const scale = Math.sqrt(Math.abs(m.a * m.d - m.b * m.c)) || 1;
+              const n = Math.min(1500, Math.ceil((total * scale) / 6) + 1);
+              // Dashes: the hit test ignores them, so gaps are skipped here.
+              const unit = e.pathLength.baseVal > 0 ? total / e.pathLength.baseVal : 1;
+              let dash = s.strokeDasharray === 'none' ? [] : s.strokeDasharray.split(/[\s,]+/).map((v) => parseFloat(v) * unit);
+              if (dash.length % 2) dash = [...dash, ...dash];
+              const round = dash.reduce((a, b) => a + b, 0);
+              const drawn = (at) => {
+                if (!(round > 0)) return true;
+                let r = (((at + parseFloat(s.strokeDashoffset) * unit) % round) + round) % round;
+                for (let k = 0; k < dash.length; k++) { if (r < dash[k]) return k % 2 === 0; r -= dash[k]; }
+                return false;
+              };
+              points = [];
+              for (let k = 0; k < n; k++) {
+                const at = (total * (k + 0.5)) / n;
+                if (!drawn(at)) continue;
+                const q = e.getPointAtLength(at);
+                points.push(move(m, q.x, q.y));
+              }
+            }
+            return points.filter(([x, y]) => x >= box.left && x <= box.right && y >= box.top && y <= box.bottom);
+          });
+        }
+        if (fill) {
+          const back = m.inverse();
+          list.push((box) => grid(meet(e.getBoundingClientRect(), box)).filter(([x, y]) => e.isPointInFill(new DOMPoint(...move(back, x, y)))));
+        }
+        return list;
+      }
+      const texts = [...e.childNodes].filter((n) => n.nodeType === 3 && n.data.trim());
+      const ink = e instanceof SVGElement ? Math.max(alpha(s.fill) * Number(s.fillOpacity), alpha(s.stroke) * Number(s.strokeOpacity))
+        : Math.max(alpha(s.webkitTextFillColor), parseFloat(s.webkitTextStrokeWidth) > 0 ? alpha(s.webkitTextStrokeColor) : 0);
+      if (texts.length && ink > FAINT) {
+        list.push((box) => texts.flatMap((n) => {
+          const range = document.createRange();
+          range.selectNodeContents(n);
+          return [...range.getClientRects()].map((r) => meet(r, box)).filter(some).flatMap(grid);
+        }));
+      }
+      if (e.matches(REPLACED) || alpha(s.backgroundColor) > FAINT || s.backgroundImage !== 'none') {
+        list.push((box) => [...e.getClientRects()].map((r) => meet(r, box)).filter(some).flatMap(grid));
+      } else if (!(e instanceof SVGElement) || e.matches('svg')) {
+        const [t, r, b, l] = ['Top', 'Right', 'Bottom', 'Left'].map((k) => (alpha(s[`border${k}Color`]) > FAINT ? parseFloat(s[`border${k}Width`]) : 0));
+        if (t || r || b || l) {
+          list.push((box) => {
+            const m = matrix(e).inverse(); // local 0,0 is the inner corner of the border
+            const [L, T] = [-e.clientLeft, -e.clientTop];
+            const [R, B] = [L + (e.offsetWidth || e.clientWidth), T + (e.offsetHeight || e.clientHeight)];
+            const [xs, ys] = [steps(L, R, 6, 300), steps(T, B, 6, 300)];
+            const points = [];
+            if (t) points.push(...xs.map((x) => [x, T + t / 2]));
+            if (b) points.push(...xs.map((x) => [x, B - b / 2]));
+            if (l) points.push(...ys.map((y) => [L + l / 2, y]));
+            if (r) points.push(...ys.map((y) => [R - r / 2, y]));
+            return points.map(([x, y]) => move(m, x, y)).filter(([x, y]) => x >= box.left && x <= box.right && y >= box.top && y <= box.bottom);
+          });
+        }
+      }
+      // Where a ::before or ::after is cannot be asked: its element is looked up over the whole image.
+      if (hasPseudo(e)) list.push((box) => grid(box));
+      return list;
+    };
+    const declared = (e, img) => { for (let n = e; n && !n.contains(img); n = n.parentElement) if (n.hasAttribute('data-over')) return true; return false; };
+    const file = (e) => (e.currentSrc || e.src).startsWith('data:') ? 'data: image' : decodeURIComponent((e.currentSrc || e.src).split(/[?#]/)[0].split('/').pop());
+    const label = (e) => {
+      const own = e.closest('[id]');
+      const tag = e.tagName.toLowerCase();
+      const text = [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) ? ` "${e.textContent.trim().replace(/\s+/g, ' ').slice(0, 40)}"` : '';
+      const kind = e.classList.length ? `${tag}.${[...e.classList].join('.')}` : tag;
+      return own === e ? `${tag}#${e.id}` : (own ? `#${own.id} ${kind}` : kind) + text;
+    };
+
+    const found = new Map(); // what covers -> image -> steps
+    const hittable = document.head.appendChild(document.createElement('style'));
+    hittable.textContent = '*{pointer-events:auto!important}';
+    for (let step = 0; step * STEP < window.video.duration; step++) {
+      window.video.seek(step * STEP);
+      const images = [];
+      for (const e of document.querySelectorAll('img')) {
+        const box = meet(e.getBoundingClientRect(), { left: 0, top: 0, right: width, bottom: height });
+        const style = css(e);
+        if (!some(box) || style.visibility === 'hidden' || opacity(e) <= FAINT) continue;
+        const src = e.currentSrc || e.src;
+        if (!files.has(src)) files.set(src, await read(src));
+        images.push({ e, box, style, file: files.get(src), local: matrix(e), solid: opacity(e) > 0.99 });
+      }
+      if (!images.length) continue;
+      const shown = new Map(images.map((i) => [i.e, i]));
+      const opaque = new Map();
+      const solid = (e, x, y) => {
+        if (shown.has(e)) return shown.get(e).solid && pixel(shown.get(e), x, y) > 0.99;
+        if (!opaque.has(e)) opaque.set(e, !(e instanceof SVGElement) && alpha(css(e).backgroundColor) === 1 && opacity(e) > 0.99);
+        return opaque.get(e);
+      };
+      for (const e of document.body.querySelectorAll('*')) {
+        if (e.matches('img,script,style,template')) continue;
+        const targets = images.filter((i) => !declared(e, i.e));
+        if (!targets.length) continue;
+        const s = css(e);
+        if (s.visibility === 'hidden' || s.display === 'none') continue;
+        const kinds = paints(e, s);
+        if (!kinds.length || opacity(e) <= FAINT) continue;
+        for (const i of targets) {
+          let hit = false;
+          for (const points of kinds) {
+            for (const [x, y] of points(i.box)) {
+              if (pixel(i, x, y) < 0.2) continue;
+              const stack = document.elementsFromPoint(x, y);
+              const [top, under] = [stack.indexOf(e), stack.indexOf(i.e)];
+              if (top < 0 || under < 0) continue;
+              if (top > under) break; // the order of two elements is the same at every point
+              if (stack.slice(top + 1, under).some((n) => solid(n, x, y))) continue; // the image is already hidden there
+              hit = true;
+              break;
+            }
+            if (hit) break;
+          }
+          if (!hit) continue;
+          const [over, img] = [label(e), file(i.e)];
+          if (!found.has(over)) found.set(over, new Map());
+          const by = found.get(over);
+          if (!by.has(img)) by.set(img, new Set());
+          by.get(img).add(step);
+        }
+      }
+    }
+    hittable.remove();
+    const spans = (set) => {
+      const out = [];
+      for (const n of [...set].sort((a, b) => a - b)) {
+        if (out.length && n === out.at(-1)[1] + 1) out.at(-1)[1] = n; else out.push([n, n]);
+      }
+      return out.map(([a, b]) => (a === b ? `${(a * STEP).toFixed(1)}` : `${(a * STEP).toFixed(1)}-${(b * STEP).toFixed(1)}`)).join(', ');
+    };
+    return [...found].map(([over, by]) => `${over} paints over ${[...by].map(([img, set]) => `${img} at ${spans(set)} s`).join('; ')}: put it behind, or declare it with data-over`);
+  }, { width, height });
+}
+
 const frame = async (page, t) => {
   await page.evaluate((s) => window.video.seek(s), t);
   return page.screenshot({ type: 'jpeg', quality: 95 });
@@ -239,7 +476,7 @@ async function main() {
 
   const total = Math.round(duration * FPS);
   const voice = ['wav', 'flac', 'ogg', 'mp3'].map((x) => join(piece, 'video', `voice.${x}`)).find(existsSync);
-  const issues = await check(page);
+  const issues = [...await check(page), ...await covers(page)];
   await settled();
   if (voice) {
     const spoken = Number(probe('-show_entries', 'format=duration', '-of', 'csv=p=0', voice));

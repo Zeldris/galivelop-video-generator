@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+import zlib
 from pathlib import Path
 
 from media_tools import playwright_dir, requires
@@ -141,6 +142,63 @@ class Check(Case):
     def test_wipe_with_an_unknown_side(self):
         self.write(CARD, "kit.wipe(t,'#a',0,1,{side:'up'})")
         self.fails('wipe: side "up" is not left, right, top or bottom', "check")
+
+
+    def drawing(self):
+        """d.png: 100x100, la mitad izquierda transparente y la derecha opaca."""
+        def chunk(kind, data):
+            return len(data).to_bytes(4, "big") + kind + data + zlib.crc32(kind + data).to_bytes(4, "big")
+        rows = (b"\0" + b"\0\0\0\0" * 50 + b"\x20\x60\xa0\xff" * 50) * 100
+        (self.piece / "video" / "d.png").write_bytes(
+            b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", bytes([0, 0, 0, 100, 0, 0, 0, 100, 8, 6, 0, 0, 0]))
+            + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b""))
+
+    def scene(self, before="", after="", *, box="", seek=""):
+        """El dibujo ocupa x 100-200 (opaco desde 150) e y 60-160, entre lo que va detrás y lo que va delante."""
+        self.drawing()
+        img = '<img src="d.png" style="position:absolute;left:100px;top:60px">'
+        self.write(f"{CARD}{before}<div {box}>{img}</div>{after}", seek)
+
+    def line(self, d, extra=""):
+        return ('<svg width="320" height="180" style="position:absolute;left:0;top:0">'
+                f'<path id="l" {extra} d="{d}" fill="none" stroke="#c90" stroke-width="4"/></svg>')
+
+    def test_a_line_over_a_drawing_is_an_error(self):
+        self.scene(after=self.line("M0 100H320"), seek="document.getElementById('l').style.visibility=t>.35&&t<.75?'':'hidden'")
+        self.fails("- path#l paints over d.png at 0.4-0.7 s: put it behind, or declare it with data-over", "check")
+
+    def test_whatever_paints_over_a_drawing_is_an_error(self):
+        at = "position:absolute;left:160px;top:80px"
+        cases = {"text": (f'<div id="o" style="{at}">Hola</div>', "div#o"),
+                 "background": (f'<div id="o" style="{at};width:9px;height:9px;background:#c90"></div>', "div#o"),
+                 "border": ('<div id="o" style="position:absolute;inset:5px;top:100px;border-top:2px solid #c90"></div>', "div#o"),
+                 "moved line": (f'<div style="position:absolute;transform:translate(150px) scale(.5)">{self.line("M0 160H320")}</div>',
+                                "path#l"),
+                 "before": ('<style>#o::before{content:"";position:absolute;inset:0;background:#c90}</style>'
+                            f'<div id="o" style="{at};width:30px;height:30px"></div>', "div#o")}
+        for name, (after, who) in cases.items():
+            with self.subTest(name):
+                self.scene(after=after)
+                self.fails(f"{who} paints over d.png at 0.0-1.1 s", "check")
+
+    def test_data_over_around_the_drawing_itself_does_not_declare(self):
+        self.drawing()
+        self.write(f'{CARD}<div data-over><img src="d.png" style="position:absolute;left:100px;top:60px">'
+                   f'{self.line("M0 100H320")}</div>')
+        self.fails("path#l paints over d.png", "check")
+
+    def test_what_does_not_cover_a_drawing_is_fine(self):
+        cases = {"behind": {"before": self.line("M0 100H320")},
+                 "declared": {"after": self.line("M0 100H320", "data-over")},
+                 "declared by an ancestor": {"after": f'<div data-over>{self.line("M0 100H320")}</div>'},
+                 "transparent pixels": {"after": self.line("M0 100H140")},
+                 "gap of a dash": {"after": self.line("M0 100H320", 'stroke-dasharray="140 70"')},
+                 "faint": {"after": f'<div style="opacity:.01">{self.line("M0 100H320")}</div>'},
+                 "empty container": {"after": '<div style="position:absolute;inset:0"></div>'}}
+        for name, parts in cases.items():
+            with self.subTest(name):
+                self.scene(**parts)
+                self.assertIn("check OK", self.passes("check"))
 
 
 @requires(MISSING or NO_FFMPEG)

@@ -10,6 +10,11 @@ Engine: `scripts/video.mjs check|stills|render <piece>`.
 - `poster` is the second used as cover, and also as frame 0, so a feed never shows an empty first frame. Choose one
   where the main sentence is fully visible.
 - Mark each text the viewer must read with `data-read`: `check` demands about 0.3 s per word of stillness.
+- **Nothing paints over a visible `<img>` unless it is declared.** `check` looks every 0.1 s at the real stacking order and
+  rejects shapes, text, backgrounds and borders on top of an image, saying what covers which image and when. If it is on
+  purpose, write `data-over` on the element or on an ancestor that does not hold that image; if not, put it behind.
+  Transparent pixels do not count. Not checked: an `<img>` over another, an image covering something else, shadows and
+  outlines, and drawings that are not `<img>` (CSS backgrounds, canvas, SVG).
 - The network is blocked: fonts and images are local files with relative paths, inside `video/`. Copy each font to
   `video/fonts/` with its licence next to it, and version both: a path into another repo breaks the piece on another machine.
 - `window.kit` (`scripts/kit.js`): `scenes` (which scene is laid out), `show` (enter and leave), `p` (eased progress),
