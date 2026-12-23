@@ -11,7 +11,7 @@
 | **Rama** | `claude/0.1.0-ddd` (sale de `v/0.1.0`) |
 | **Fase / tarea** | 0.1.0: GVV-3, revisar el DDD |
 | **Último punto estable** | El commit «Fuentes dentro de cada pieza y pruebas de vídeo en CI»: 4 hallazgos de la revisión arreglados, check en verde; los menores, en `docs/records/pending.md` |
-| **Siguiente paso** | GVV-6 (`P-k242e3`, hilo del 2026-12-23 12:16): cambia el texto de la escena 5 (las tres balanzas con mancha); se puede rehacer ya la versión sin voz con la música `prueba-5-7/B-5-7-sin-golpes.wav`. Con voz: esperar la `escena-05` nueva; las 6 y 7 valen. Falta que la persona diga aquí que se monte. Al terminar, las rutas en el hilo. GVV-7: 3 piezas viejas no pasan la regla de capas. GVV-3 en pausa en Q-3 |
+| **Siguiente paso** | GVV-6 (`P-k242e3`): la persona juzga la versión sin voz de las escenas 5-7 rehecha (texto nuevo, música B hasta el s. 35; `content/proyectos/tarkor/2026-12-23/02-simetria-prueba-5-7/`, solo en local; ruta ya en el hilo). Versión con voz: esperar la `escena-05` nueva; las 6 y 7 valen. Música ajustada, pendiente de music-generator. GVV-7: 3 piezas viejas no pasan la regla de capas. GVV-3 en pausa en Q-3 |
 | **Check** | `python3 -B -m unittest discover -s tests`, `python3 .claude/gw/scripts/config.py validate`: verde (21 pruebas, unos 5 min) |
 
 ## Decisiones de la persona (2026-12-22)
