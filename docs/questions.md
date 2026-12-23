@@ -127,10 +127,12 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-15
 - Refs: GVV-9
-- Status: open
+- Status: answered
 - Asked: 2026-12-23
 - Question: La captura de Tarkor es pequeña y solo está en español. ¿Pido a World-Maker-Fantasy una grande en es y en, solo con el narrador? a) sí, por gvsd; b) no
 - Recommendation: a: pedirla por gvsd
+- Answer: a
+- Answered: 2026-12-23
 
 ## Q-16
 - Refs: GVV-28
