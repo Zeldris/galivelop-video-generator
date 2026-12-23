@@ -60,10 +60,12 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-8
 - Refs: GVV-15
-- Status: open
+- Status: answered
 - Asked: 2026-12-23
 - Question: Guion de sonido de las escenas 5 a 7 (docs/plans/sonido-y-montaje.md): a) vale b) cambios
 - Recommendation: a: vals lento y limpio, sin golpes, con silencio en «detrás» y antes de la cita
+- Answer: a
+- Answered: 2026-12-23
 
 ## Q-9
 - Refs: GVV-5, GVV-15
@@ -74,7 +76,9 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-10
 - Refs: GVV-15
-- Status: open
+- Status: answered
 - Asked: 2026-12-23
 - Question: Orden: a) pedir ya la música con ese guion y construir el montaje mientras tanto b) construir primero y pedir después
 - Recommendation: a: así no se espera
+- Answer: a
+- Answered: 2026-12-23
