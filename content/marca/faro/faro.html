@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Entrada y cierre de Galivelop: el faro</title>
+<style>
+@font-face{font-family:T;src:url(fonts/BigShouldersDisplay.woff2);font-weight:100 900}
+*{box-sizing:border-box;margin:0}body{position:relative;width:1920px;height:1080px;overflow:hidden}
+.full{position:absolute;left:0;top:0;width:1920px;height:1080px}.abs{position:absolute}
+.n{font:800 300px/1 T;text-transform:uppercase;white-space:nowrap}.u{font:700 100px/1.1 T;letter-spacing:2px;white-space:nowrap}
+</style></head><body>
+<!-- #video es el hueco del vídeo: transparente, el vídeo va debajo de la captura -->
+<div class="full" id="video"></div>
+<div class="full" id="in"><div class="full" id="cam1"><img class="full" src="img/faro-noche.webp" alt="">
+ <svg class="full" id="haz1" width="1920" height="1080"><defs><radialGradient id="g1" gradientUnits="userSpaceOnUse" cx="321" cy="270" r="1900"><stop offset="0" stop-color="#eaf7ff" stop-opacity=".95"/><stop offset=".25" stop-color="#7fd0f3" stop-opacity=".5"/><stop offset="1" stop-color="#1aa6df" stop-opacity=".06"/></radialGradient></defs><path fill="url(#g1)"/></svg></div>
+ <div class="full" id="n1"><img class="abs" src="img/gv-logo.svg" alt="" style="left:690px;top:300px;width:120px"><div class="abs n" style="left:684px;top:430px;color:#fff">Galivelop</div><div class="abs u" style="left:692px;top:738px;color:#8fa9b6">galivelop.com</div></div></div>
+<div class="full" id="out"><img class="full" id="dia" src="img/cierre.webp" alt=""><svg class="full" id="gav" width="1920" height="1080"></svg>
+ <div class="full" id="noche" style="background:#0d171e"><img class="full" src="img/faro-noche.webp" alt="" style="left:-153px;top:-34px;transform:scaleX(-1);mask-image:linear-gradient(90deg,#0000 0,#000 190px),linear-gradient(0deg,#0000 0,#000 50px);mask-composite:intersect"></div>
+ <svg class="full" id="haz2" width="1920" height="1080"><defs><radialGradient id="g2" gradientUnits="userSpaceOnUse" cx="1446" cy="236" r="1700"><stop offset="0" stop-color="#eaf7ff" stop-opacity=".95"/><stop offset=".25" stop-color="#7fd0f3" stop-opacity=".5"/><stop offset="1" stop-color="#1aa6df" stop-opacity=".05"/></radialGradient></defs><path fill="url(#g2)"/></svg>
+ <div class="full" id="n2"><img class="abs" src="img/gv-logo.svg" alt="" style="left:110px;top:180px;width:170px"><div class="abs u" id="url" style="left:106px;top:372px;font-size:124px;color:#fff"></div></div></div>
+<svg class="full" id="borde" width="1920" height="1080"><path fill="none" stroke-width="34" stroke-linejoin="round"/><path fill="none" stroke="#fbfcfd" stroke-width="12" stroke-linejoin="round"/></svg>
+<script>
+const $=(i)=>document.getElementById(i);
+const cl=(x)=>Math.max(0,Math.min(1,x)),io=(x)=>x<.5?4*x*x*x:1-(-2*x+2)**3/2,p=(t,a,d,e=io)=>e(cl((t-a)/d)),li=(x)=>x;
+const orilla=(t,y)=>[...Array(81)].map((_,i)=>{const x=i*24;return[x,y+24*Math.sin(x/170+t*4)+13*Math.sin(x/67-t*6)+5*Math.sin(x/23+t*9)]});
+const pol=(b,f)=>`polygon(${b.map(([x,y])=>`${x}px ${y.toFixed(1)}px`).join(',')},1920px ${f}px,0 ${f}px)`;
+const cono=(el,x,y,a,w)=>{const q=(g)=>{const r=g*Math.PI/180;return`${(x+2400*Math.cos(r)).toFixed(1)} ${(y+2400*Math.sin(r)).toFixed(1)}`};el.querySelector('path').setAttribute('d',`M${x} ${y}L${q(a-w)}L${q(a+w)}Z`)};
+// lo que el haz ya ha barrido, desde el ángulo a0 hasta a (grados, en sentido horario; 0 = derecha)
+const barrido=(el,x,y,a0,a)=>{const g=Math.max(0,a-a0);el.style.maskImage=`conic-gradient(from ${a0+90}deg at ${x}px ${y}px,#000 ${g}deg,#0000 ${g+5}deg)`};
+// lo que ya ha iluminado un haz que baja por la izquierda del faro; a: su borde delantero, en grados
+const alumbra=(el,x,y,a)=>{el.style.maskImage=`conic-gradient(from ${a+90}deg at ${x}px ${y}px,#0000 0deg,#000 5deg 150deg,#0000 150deg)`};
+const gaviota=(x,y,s,f)=>{const u=14*Math.sin(f);return`<path transform="translate(${x} ${y}) scale(${s})" fill="#13212b" d="M-62 ${-16-u}C-44 ${-30-u} -20 -22 -3 -3Q0 -6 3 -3C20 -22 44 ${-30-u} 62 ${-16-u}C40 ${-20-u} 22 -10 8 6Q0 12 -8 6C-22 -10 -40 ${-20-u} -62 ${-16-u}Z"/>`};
+const E=3.2; // entrada 0-3,2 s; cierre 3,2-9,2 s
+// El color del proyecto va solo en el trazo de fuera del borde de la ola; los haces no cambian.
+window.setup=(color,lang)=>{$('borde').firstElementChild.setAttribute('stroke',color);$('url').textContent={es:'galivelop.com/es/taller',en:'galivelop.com/workshop'}[lang]};
+window.draw=(t)=>{
+  const en=t<E,u=t-E;$('video').style.background=u>2?'#0d171e':'transparent';
+  $('in').style.display=en?'':'none';$('out').style.display=en?'none':'';
+  let b=null;$('in').style.clipPath=$('out').style.clipPath='none';
+  if(en){
+    const a=-62+134*p(t,.3,1.35);cono($('haz1'),321,270,a,7);$('haz1').style.opacity=p(t,.1,.25,li);barrido($('n1'),321,270,-75,a);
+    $('cam1').style.transform=`scale(${1+.03*t/E})`;$('cam1').style.transformOrigin='321px 270px';
+    if(t>=2.4){b=orilla(t,1180-1280*p(t,2.4,.8));$('in').style.clipPath=pol(b,-99)}
+  }else{
+    if(u<.8){b=orilla(t,-90+1290*p(u,0,.8));$('out').style.clipPath=pol(b,-99)}
+    const n=p(u,2.6,1.1,li);$('noche').style.opacity=n;
+    $('haz2').style.opacity=n*(1-p(u,4.9,.7,li))*.9;{const h=205-75*p(u,2.9,1.4);cono($('haz2'),1446,236,h,6);$('n2').style.visibility=u<2.9?'hidden':'';alumbra($('n2'),1446,236,h-6)}
+    $('gav').innerHTML=gaviota(560+110*u,190-14*u,.95,u*7)+gaviota(700+100*u,232-16*u,.62,u*8+1)+gaviota(470+104*u,226-12*u,.5,u*9+2);
+    $('out').style.opacity=1-p(u,5.3,.6,li);
+  }
+  if(b){$('borde').style.display='';const d='M'+b.map(([x,y])=>`${x} ${y.toFixed(1)}`).join('L');for(const c of $('borde').children)c.setAttribute('d',d)}else $('borde').style.display='none';
+};
+</script></body></html>

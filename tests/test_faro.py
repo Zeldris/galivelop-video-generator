@@ -1,0 +1,160 @@
+"""La entrada y el cierre del faro sobre un vídeo ya hecho (`content/marca/faro`, GVV-29): montaje y rechazos."""
+
+import json
+import os
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+from media_tools import requires
+from test_cartela import MISSING, NO_TOOLS, NODE, PLAYWRIGHT
+
+ROOT = Path(__file__).resolve().parent.parent
+SCRIPT = ROOT / "content" / "marca" / "faro" / "faro.mjs"
+TONE = "sine=frequency=440:sample_rate=48000"
+SRT = "1\n00:00:00,100 --> 00:00:01,000\nHola\n"
+
+
+def run(*args, **kwargs):
+    return subprocess.run(args, capture_output=True, check=True, timeout=120, **kwargs)
+
+
+@requires(NO_TOOLS)
+class Faro(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.tmp = Path(tmp.name)
+        self.piece = self.tmp / "piece"
+        (self.piece / "media").mkdir(parents=True)
+        self.work = self.tmp / "work"
+        self.work.mkdir()
+        self.out = self.tmp / "salida.mp4"
+
+    def video(self, size="1920x1080", fps=30, frames=40, sound=TONE):
+        """Rojo, con el fotograma 0 (la portada) azul."""
+        audio = ["-f", "lavfi", "-i", sound] if sound else []
+        run("ffmpeg", "-loglevel", "error", "-f", "lavfi", "-i", f"color=c=red:s={size}:r={fps}", *audio,
+            "-vf", "drawbox=color=blue:t=fill:enable='eq(n,0)'", "-frames:v", str(frames), "-t", str(frames / fps),
+            "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", str(self.piece / "media" / "video.mp4"))
+
+    def run_faro(self, *extra, color="#00FF00", lang="es", out=None, **env):
+        env = {**os.environ, "GW_PLAYWRIGHT_DIR": PLAYWRIGHT, "TMPDIR": str(self.work), **env}
+        return subprocess.run([NODE, str(SCRIPT), str(self.piece), str(out or self.out), color, lang, *map(str, extra)],
+                              capture_output=True, text=True, timeout=600, cwd=self.tmp, env=env)
+
+    def fails(self, needle, *extra, **args):
+        done = self.run_faro(*extra, **args)
+        self.assertIn(needle, done.stderr)
+        self.assertEqual(done.returncode, 1, done.stderr)
+        self.assertEqual(list(self.work.glob("faro-*")), [])
+
+    def rejects(self, needle, *extra, **args):
+        self.fails(needle, *extra, **args)
+        self.assertFalse(Path(args.get("out") or self.out).exists())
+
+    def pixels(self, frame):
+        """El fotograma, reducido a 192x108 en RGB."""
+        raw = run("ffmpeg", "-loglevel", "error", "-i", str(self.out), "-vf",
+                  f"select=eq(n\\,{frame}),scale=192:108:in_color_matrix=bt709:flags=neighbor+accurate_rnd+full_chroma_int", "-frames:v", "1",
+                  "-pix_fmt", "rgb24", "-f", "rawvideo", "-").stdout
+        self.assertEqual(len(raw), 192 * 108 * 3)
+        return [tuple(raw[i:i + 3]) for i in range(0, len(raw), 3)]
+
+    @requires(MISSING)
+    def test_the_whole_mount(self):
+        self.video()
+        srt = self.tmp / "piece.srt"
+        srt.write_text(SRT, encoding="utf-8")
+        done = self.run_faro(srt)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        info = json.loads(run("ffprobe", "-v", "error", "-count_packets", "-show_entries",
+                              "stream=codec_type,nb_read_packets,width,height,color_space", "-of", "json",
+                              str(self.out)).stdout)
+        picture, sound = info["streams"]
+        self.assertEqual((picture["width"], picture["height"], picture["nb_read_packets"], picture["color_space"]),
+                         (1920, 1080, str(96 + 40 + 180), "bt709"))
+        self.assertEqual(sound["codec_type"], "audio")
+        log = run("ffmpeg", "-hide_banner", "-nostats", "-i", str(self.out), "-map", "0:a", "-af",
+                  "ebur128=peak=true:framelog=quiet", "-f", "null", "-", text=True).stderr
+        summary = log[log.rindex("Summary:"):]
+        self.assertAlmostEqual(float(summary.split("I:")[1].split()[0]), -14, delta=1)
+        self.assertLessEqual(float(summary.split("Peak:")[1].split()[0]), -1)
+        self.assertIn("00:00:03,300 --> 00:00:04,200", (self.tmp / "salida.srt").read_text(encoding="utf-8"))
+        # El primer fotograma de la pieza es el 1 (rojo), no su portada (azul); el último sigue siendo suyo.
+        centre = 108 // 2 * 192 + 96
+        for frame in (96, 135):
+            red, _, blue = self.pixels(frame)[centre]
+            self.assertGreater(red, 200, frame)
+            self.assertLess(blue, 60, frame)
+        # A 2,8 s la ola va por la mitad, con el color del proyecto en su borde y la pieza destapada debajo.
+        wave = self.pixels(84)
+        self.assertTrue(any(g > 180 and r < 90 and b < 90 for r, g, b in wave), "no se ve el color del proyecto")
+        self.assertTrue(any(r > 200 and g < 60 and b < 60 for r, g, b in wave), "la ola no destapa la pieza")
+        # El cierre acaba en el oscuro de la marca, #0d171e.
+        for got, want in zip(self.pixels(315)[centre], (13, 23, 30)):
+            self.assertAlmostEqual(got, want, delta=4)
+        self.assertEqual(list(self.work.glob("faro-*")), [])
+
+    def test_bad_arguments(self):
+        for args in ({"color": "violeta"}, {"lang": "fr"}, {"out": self.tmp / "salida.mov"}):
+            with self.subTest(args):
+                self.rejects("uso: node faro.mjs", **args)
+
+    def test_an_existing_output_is_left_as_it_was(self):
+        self.out.write_bytes(b"mio")
+        self.fails("ya existe; usa otro nombre")
+        self.assertEqual(self.out.read_bytes(), b"mio")
+
+    def test_an_output_folder_that_does_not_exist(self):
+        self.rejects("la carpeta de salida no existe", out=self.tmp / "no" / "salida.mp4")
+
+    def test_a_piece_without_video(self):
+        self.rejects("la pieza no tiene media/video.mp4")
+
+    def test_another_size(self):
+        self.video(size="1280x720")
+        self.rejects("mide 1280x720 y el faro solo se dibuja sobre 1920x1080")
+
+    def test_another_frame_rate(self):
+        self.video(fps=25)
+        self.rejects("va a 25/1 imágenes por segundo")
+
+    def test_too_few_frames(self):
+        self.video(frames=1)
+        self.rejects("es demasiado corto")
+
+    def test_a_video_without_sound(self):
+        self.video(sound=None)
+        self.rejects("no tiene sonido")
+
+    def test_a_silent_video(self):
+        self.video(sound="anullsrc=r=48000:cl=stereo")
+        self.rejects("está en silencio")
+
+    def test_subtitles_that_do_not_exist(self):
+        self.rejects("no existen los subtítulos", self.tmp / "no.srt")
+
+    def test_existing_subtitles_are_left_as_they_were(self):
+        srt = self.tmp / "piece.srt"
+        srt.write_text(SRT, encoding="utf-8")
+        (self.tmp / "salida.srt").write_text("mio", encoding="utf-8")
+        self.rejects("salida.srt ya existe", srt)
+        self.assertEqual((self.tmp / "salida.srt").read_text(encoding="utf-8"), "mio")
+
+    @requires(MISSING)
+    def test_unreadable_subtitles(self):
+        self.video()
+        srt = self.tmp / "piece.srt"
+        srt.write_text("no son subtítulos\n", encoding="utf-8")
+        self.rejects("piece.srt", srt)
+        self.assertFalse((self.tmp / "salida.srt").exists())
+
+    def test_without_playwright(self):
+        self.video()
+        self.rejects("GW_PLAYWRIGHT_DIR", GW_PLAYWRIGHT_DIR=str(self.work))
+
+
+if __name__ == "__main__":
+    unittest.main()

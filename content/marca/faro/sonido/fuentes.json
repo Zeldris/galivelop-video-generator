@@ -1,0 +1,108 @@
+{
+ "que_es": "El sonido de la entrada y del cierre del faro, sin pérdida desde los WAV aprobados. Solo se listan las fuentes que usan estos dos sonidos.",
+ "melodia": "propia del taller (Q-19)",
+ "instrumentos": [
+  {
+   "que": "arpa de concierto",
+   "fuente": "Versilian Community Sample Library",
+   "url": "https://github.com/sgossner/VCSL",
+   "commit": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+   "licencia": "CC0 1.0",
+   "autor": "Versilian Studios (sgossner)"
+  },
+  {
+   "que": "contrabajo pizz.",
+   "fuente": "VSCO 2 Community Edition",
+   "url": "https://github.com/sgossner/VSCO-2-CE",
+   "commit": "440300901dfe9275fd84e0b7763af1f8443ae62e",
+   "licencia": "CC0 1.0",
+   "autor": "Versilian Studios (sgossner)"
+  }
+ ],
+ "ambiente": [
+  {
+   "que": "Waves at Praia de Seaia (Malpica, A Coruña)",
+   "fuente": "radio aporee (archive.org)",
+   "url": "https://archive.org/details/aporee_45977_52245",
+   "archivo": "aporee_45977_52245.wav",
+   "sha256": "ed0aedbeafa3437e64b11134bf47c3de4283ce9cc67becc52a0b6c087c81381e",
+   "licencia": "Public Domain Mark 1.0",
+   "autor": "Nicolas Germain"
+  },
+  {
+   "que": "Gulls, 2am King St (Aldeburgh, Reino Unido)",
+   "fuente": "radio aporee (archive.org)",
+   "url": "https://archive.org/details/aporee_53971_61695",
+   "archivo": "aporee_53971_61695.mp3",
+   "sha256": "a36c6c5ad3e7c584e9d53610454a6c4006301d210030e44c0bfcb9e189bf8e44",
+   "licencia": "Public Domain Mark 1.0",
+   "autor": "david.j.pitt"
+  }
+ ],
+ "sonidos": {
+  "entrada.flac": {
+   "wav_de_origen": "entrada-1.wav",
+   "sha256_wav": "cc900aafe5b2fa208e1d2ba4aaffc47b249386ec8accf3ac2a22ba4d2acd6a05",
+   "sha256": "dab5a3a01af177f79e6e10a5edc8a4ada5f44c3f3709108f8dc7b2cf096989cb",
+   "muestras": {
+    "arpa": [
+     "vcsl/Chordophones/Composite Chordophones/Concert Harp/KSHarp_A4_f1.wav",
+     "vcsl/Chordophones/Composite Chordophones/Concert Harp/KSHarp_A4_mf1.wav",
+     "vcsl/Chordophones/Composite Chordophones/Concert Harp/KSHarp_B3_f1.wav",
+     "vcsl/Chordophones/Composite Chordophones/Concert Harp/KSHarp_B3_mf1.wav",
+     "vcsl/Chordophones/Composite Chordophones/Concert Harp/KSHarp_C5_f1.wav",
+     "vcsl/Chordophones/Composite Chordophones/Concert Harp/KSHarp_C5_mf1.wav",
+     "vcsl/Chordophones/Composite Chordophones/Concert Harp/KSHarp_D4_f1.wav",
+     "vcsl/Chordophones/Composite Chordophones/Concert Harp/KSHarp_D4_mf1.wav",
+     "vcsl/Chordophones/Composite Chordophones/Concert Harp/KSHarp_E3_f1.wav",
+     "vcsl/Chordophones/Composite Chordophones/Concert Harp/KSHarp_E3_mf1.wav",
+     "vcsl/Chordophones/Composite Chordophones/Concert Harp/KSHarp_E5_f1.wav",
+     "vcsl/Chordophones/Composite Chordophones/Concert Harp/KSHarp_E5_mf1.wav",
+     "vcsl/Chordophones/Composite Chordophones/Concert Harp/KSHarp_F4_f1.wav",
+     "vcsl/Chordophones/Composite Chordophones/Concert Harp/KSHarp_F4_mf1.wav",
+     "vcsl/Chordophones/Composite Chordophones/Concert Harp/KSHarp_G3_f1.wav",
+     "vcsl/Chordophones/Composite Chordophones/Concert Harp/KSHarp_G3_mf1.wav",
+     "vcsl/Chordophones/Composite Chordophones/Concert Harp/KSHarp_G5_f1.wav",
+     "vcsl/Chordophones/Composite Chordophones/Concert Harp/KSHarp_G5_mf1.wav"
+    ],
+    "contrabajo pizz.": [
+     "vsco2/Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_C1_v1_rr1.wav",
+     "vsco2/Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_C1_v1_rr2.wav"
+    ]
+   }
+  },
+  "cierre.flac": {
+   "wav_de_origen": "cierre-6.wav",
+   "sha256_wav": "41684b6116a76abb59954863d3951a5d41b6664a56f49e8284ba36603246107f",
+   "sha256": "bd2b4ab1ac9fb9621c51d507cceacf71939f3477e33e55128c24932f65b3794a",
+   "muestras": {
+    "arpa": [
+     "vcsl/Chordophones/Composite Chordophones/Concert Harp/KSHarp_A4_f1.wav",
+     "vcsl/Chordophones/Composite Chordophones/Concert Harp/KSHarp_A4_mf1.wav",
+     "vcsl/Chordophones/Composite Chordophones/Concert Harp/KSHarp_B3_f1.wav",
+     "vcsl/Chordophones/Composite Chordophones/Concert Harp/KSHarp_B3_mf1.wav",
+     "vcsl/Chordophones/Composite Chordophones/Concert Harp/KSHarp_C5_f1.wav",
+     "vcsl/Chordophones/Composite Chordophones/Concert Harp/KSHarp_C5_mf1.wav",
+     "vcsl/Chordophones/Composite Chordophones/Concert Harp/KSHarp_D4_f1.wav",
+     "vcsl/Chordophones/Composite Chordophones/Concert Harp/KSHarp_D4_mf1.wav",
+     "vcsl/Chordophones/Composite Chordophones/Concert Harp/KSHarp_E3_f1.wav",
+     "vcsl/Chordophones/Composite Chordophones/Concert Harp/KSHarp_E3_mf1.wav",
+     "vcsl/Chordophones/Composite Chordophones/Concert Harp/KSHarp_E5_f1.wav",
+     "vcsl/Chordophones/Composite Chordophones/Concert Harp/KSHarp_E5_mf1.wav",
+     "vcsl/Chordophones/Composite Chordophones/Concert Harp/KSHarp_F4_f1.wav",
+     "vcsl/Chordophones/Composite Chordophones/Concert Harp/KSHarp_F4_mf1.wav",
+     "vcsl/Chordophones/Composite Chordophones/Concert Harp/KSHarp_G3_f1.wav",
+     "vcsl/Chordophones/Composite Chordophones/Concert Harp/KSHarp_G3_mf1.wav",
+     "vcsl/Chordophones/Composite Chordophones/Concert Harp/KSHarp_G5_f1.wav",
+     "vcsl/Chordophones/Composite Chordophones/Concert Harp/KSHarp_G5_mf1.wav"
+    ],
+    "contrabajo pizz.": [
+     "vsco2/Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_C1_v1_rr1.wav",
+     "vsco2/Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_C1_v1_rr2.wav",
+     "vsco2/Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_F#1_v1_rr1.wav",
+     "vsco2/Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_F#1_v1_rr2.wav"
+    ]
+   }
+  }
+ }
+}

@@ -33,13 +33,14 @@ una línea según el tipo), que se retira con un solo movimiento y destapa el pr
 
 ## Entrada y cierre nuevos del taller (GVV-29, en curso)
 
+La herramienta que los pone sobre un vídeo terminado es [`content/marca/faro/`](../content/marca/faro/README.md).
+
 La persona, el 2026-12-24, viendo la presentación: la cartela actual es «algo cutre» y quiere una entrada y un cierre mejores, con un
 sonido corporativo, «por ejemplo gaviotas y el sonido del mar».
 
 Decidido por la persona: el mar y el faro (Q-34), con la entrada al principio, también en la presentación (Q-33). La pareja vista vale
 **para los vídeos del taller y para la presentación** (Q-35): «cada tipo de vídeo tendrá su intro». Los demás tipos siguen con la
-cartela hasta que tengan la suya. La versión muda está solo en local: `content/proyectos/galivelop/2026-12-23/marca/`. Falta el
-sonido: `P-afnkdj`.
+cartela hasta que tengan la suya. La imagen y el sonido aprobados están en `content/marca/faro/`.
 
 Cómo es:
 

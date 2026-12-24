@@ -35,7 +35,8 @@ Un vídeo 16:9 de 3 minutos o menos sigue siendo normal; cuadrado o vertical, Yo
 5. **Cierre, 10-20 s:** el resultado y un solo sitio adonde ir. Los últimos 5-20 s quedan sin texto importante, por si lleva pantalla final.
 
 Ritmo: algo cambia en pantalla cada 5-10 s; las esperas (instalar, generar) se cortan y se dice cuánto duraron. La
-[cartela](../content/marca/cartela/README.md) de entrada y cierre se mantiene.
+[cartela](../content/marca/cartela/README.md) de entrada y cierre se mantiene, salvo en `taller`, que lleva la del
+[faro](../content/marca/faro/README.md).
 
 ## Medidas
 

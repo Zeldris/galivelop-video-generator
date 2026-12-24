@@ -24,7 +24,7 @@ skill, que cierran con ella. La tabla es para los que no la dan:
 |---|---|
 | comercial | `Hablemos · galivelop.com` |
 | presentación | `Conócelo en el Portal` |
-| taller | `El diario, en el Portal` |
+| taller | no lleva cartela: la entrada y el cierre del [faro](../faro/README.md) |
 | novedad | `<proyecto> <versión> · <dónde conseguirla>` |
 | demo | `Pruébalo · <dirección del repo o de la guía>` |
 | dato | `Cómo se midió · <dónde está la medida>` |
