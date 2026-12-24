@@ -32,7 +32,7 @@ música, sonidos, voces, imágenes ni 3D: los pide. Sus diez funciones, con lo q
 ## 3. Recorrido
 
 Encargo con su guion → Hoja con datos comprobados → Guion gráfico → visto bueno de la persona → contenidos (imagen, voz, música, sonidos y Planos 3D de sus
-generadores) → Escenas → comprobación → render y mezcla → Cartela → visto bueno de la persona → Entrega por `gvsd`
+generadores) → Escenas → comprobación → render y mezcla → Cartela o faro → visto bueno de la persona → Entrega por `gvsd`
 
 ## 4. Invariantes
 
@@ -75,7 +75,7 @@ Mismas rutas que en `galivelop-social-manage`.
 | `.claude/skills/gw-media-video/` | La skill y su motor (`video.mjs`, `kit.js`, `synth.mjs`), con los créditos y la licencia de brag |
 | `.claude/gw/gw-media-video.md` | La nota del proyecto: destinos, marca común, rutas y qué no sale nunca |
 | `content/marca/cartela/` | La Cartela aprobada. Solo 1920×1080 y sin voz |
-| `content/marca/faro/` | La entrada y el cierre del faro (GVV-29), para `taller` y la presentación. Solo 1920×1080 a 30 imágenes por segundo |
+| `content/marca/faro/` | La entrada y el cierre del faro (GVV-29); qué tipos los llevan, en [`video-guide.md`](video-guide.md#entrada-y-cierre-por-tipo). Solo 1920×1080 a 30 imágenes por segundo |
 | `content/proyectos/**` | Cuatro piezas de prueba sin publicar. La de estilo aprobado: `galivelop-terminal/2026-12-22/02-demo-barras` |
 | `docs/video-guide.md`, `docs/entradas-y-cierres.md` | Tipos, medidas y reglas; qué entrada y cierre lleva cada tipo |
 | `docs/research/video-*.md` | Herramientas, marca por repo, motor de movimiento y tipos |

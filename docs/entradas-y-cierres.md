@@ -3,8 +3,9 @@
 Pedido por la persona el 2026-12-22: todo vídeo lleva una entrada y un cierre de Galivelop, **una pareja por tipo**, según a dónde
 lleva el vídeo. Se hacen y se montan **solo en este repo**, que es el que publica; los demás repos entregan la parte central.
 
-**Hecho:** una cartela fija, igual para todos los tipos; cambian el color del borde y la línea del cierre. Cómo se pone y qué línea
-lleva cada tipo: [`content/marca/cartela/`](../content/marca/cartela/README.md).
+**Hecho:** una cartela fija; cambian el color del borde y la línea del cierre. Cómo se pone y qué línea
+lleva cada tipo: [`content/marca/cartela/`](../content/marca/cartela/README.md). Qué tipos la llevan y cuáles el faro:
+[guía de vídeo](video-guide.md#entrada-y-cierre-por-tipo).
 
 **Tabla aprobada por la persona el 2026-12-22** («me vale»); el aspecto distinto por tipo que también traía se descartó después:
 
@@ -39,8 +40,8 @@ La persona, el 2026-12-24, viendo la presentación: la cartela actual es «algo 
 sonido corporativo, «por ejemplo gaviotas y el sonido del mar».
 
 Decidido por la persona: el mar y el faro (Q-34), con la entrada al principio, también en la presentación (Q-33). La pareja vista vale
-**para los vídeos del taller y para la presentación** (Q-35): «cada tipo de vídeo tendrá su intro». Los demás tipos siguen con la
-cartela hasta que tengan la suya. La imagen y el sonido aprobados están en `content/marca/faro/`.
+**para los vídeos del taller y para la presentación** (Q-35): «cada tipo de vídeo tendrá su intro». El reparto por tipo está en la
+[guía de vídeo](video-guide.md#entrada-y-cierre-por-tipo). La imagen y el sonido aprobados están en `content/marca/faro/`.
 
 Cómo es:
 

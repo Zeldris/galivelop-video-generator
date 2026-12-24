@@ -34,9 +34,17 @@ Un vídeo 16:9 de 3 minutos o menos sigue siendo normal; cuadrado o vertical, Yo
 4. **Lo que suele fallar**, y cómo se arregla. En un devlog, lo que falló de verdad.
 5. **Cierre, 10-20 s:** el resultado y un solo sitio adonde ir. Los últimos 5-20 s quedan sin texto importante, por si lleva pantalla final.
 
-Ritmo: algo cambia en pantalla cada 5-10 s; las esperas (instalar, generar) se cortan y se dice cuánto duraron. La
-[cartela](../content/marca/cartela/README.md) de entrada y cierre se mantiene, salvo en `taller`, que lleva la del
-[faro](../content/marca/faro/README.md).
+Ritmo: algo cambia en pantalla cada 5-10 s; las esperas (instalar, generar) se cortan y se dice cuánto duraron.
+
+## Entrada y cierre por tipo
+
+Este es el único sitio donde se reparten (la decisión, Q-35 en [`questions.md`](questions.md)):
+
+| Tipo | Entrada | Cierre |
+|---|---|---|
+| `taller` | [faro](../content/marca/faro/README.md) | faro |
+| presentación | faro, delante | el suyo, dentro de la pieza |
+| los demás | [cartela](../content/marca/cartela/README.md) | cartela |
 
 ## Medidas
 
@@ -62,7 +70,7 @@ nada de notificaciones, correos, rutas personales, claves ni otros proyectos.
 - **Descripción:** tope 5.000. Dos líneas con lo que se consigue, enlace a la aplicación, versión usada, capítulos y, si la hay, voz generada.
 - **Capítulos:** desde 00:00, tres o más, en orden y de 10 s o más cada uno. Obligatorios en todo largo de más de 3 minutos.
 - **Miniatura:** captura real más 2-4 palabras, distintas del título; se tiene que leer en un móvil. La saca y la comprueba `node scripts/miniatura.mjs <pieza>` ([`miniatura.md`](miniatura.md)). Las imágenes se piden y se montan con `scripts/imagenes.py` ([`imagenes.md`](imagenes.md)).
-- **Subtítulos:** siempre, `.srt` en español sacado del guion y corregido con lo que se oye. En inglés, solo si el tema tiene público fuera. Los hace `python3 scripts/subtitulos.py <guion.txt> <tiempos.tsv> <voz.wav> <salida.srt>` (`--desde 3.2` si la entrada va delante). La locución se pide y se monta con `scripts/voz.py` ([`voz.md`](voz.md)).
+- **Subtítulos:** siempre, `.srt` en español sacado del guion y corregido con lo que se oye. En inglés, solo si el tema tiene público fuera. Los hace `python3 scripts/subtitulos.py <guion.txt> <tiempos.tsv> <voz.wav> <salida.srt>` (el que se da a [`faro.mjs`](../content/marca/faro/README.md) se hace sin `--desde`, porque ya suma los 3,2 s; `--desde 3.2`, solo si la entrada va delante y no la pone él, como en la presentación). La locución se pide y se monta con `scripts/voz.py` ([`voz.md`](voz.md)).
 - **Etiquetas:** pocas; YouTube dice que casi no cuentan, y meter muchas en la descripción es spam.
 - **Contenido sintético:** se declara lo que parezca real. Pantalla real con voz generada: se dice en la descripción aunque no lo exija.
 - **Pantalla final:** no se ha visto cómo ponerla por la API. Sin ella por defecto; si se quiere, la pone la persona en Studio.
