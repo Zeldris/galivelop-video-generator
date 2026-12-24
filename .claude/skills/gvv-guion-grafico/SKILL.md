@@ -47,7 +47,7 @@ Hecho cuando cada imagen del plan existe, la has mirado y es la que dice su orig
 ## 5. El guion gráfico montado
 
 1. Monta los fotogramas fijos con `gw-media-video` (`stills`) y repite `scripts/plan.py`, que ahora compara el plan con los archivos.
-2. Pasa los fotogramas, sin guion, por un lector **sin sonido**; si hay dudas, añade otros. Arregla lo que falle.
+2. Pasa los fotogramas, sin guion, por un lector **sin sonido**, que dice también qué le ofrece el vídeo; si hay dudas, añade otros. Arregla lo que falle.
 3. Repasa los casos de `docs/guion-grafico.md` uno a uno, y di también qué se puede quitar.
 4. Enseña a la persona el guion gráfico, la miniatura, lo que dijeron los lectores y lo que te has saltado, con su porqué.
 

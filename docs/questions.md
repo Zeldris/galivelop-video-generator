@@ -239,3 +239,17 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: a: el programa a 512×512 y 8 pasos, con el texto y la semilla de la toma-2, debería dar el faro liso del cierre; lo demás se acepta
 - Answer: a
 - Answered: 2026-12-24
+
+## Q-28
+- Refs: GVV-9
+- Status: open
+- Asked: 2026-12-24
+- Question: Guion gráfico nuevo de la presentación (enfoque B, es y en, en media/guion-grafico.jpg de cada pieza): a) aprobado, se anima b) cambiar escenas, decir cuáles c) rechazado
+- Recommendation: a: los lectores entendieron el vídeo sin sonido; las dos capturas provisionales se cambian al llegar, sin tocar las escenas
+
+## Q-29
+- Refs: GVV-9
+- Status: open
+- Asked: 2026-12-24
+- Question: Rótulos sin aprobar: «Voz hecha aquí dentro» / «Voice made in here», «Vale la décima» / «The tenth stays», «Pruébalo gratis» / «Try it free», y en la miniatura «Y también dibuja» / «It draws too»: a) valen todos b) cambiar alguno, decir cuál
+- Recommendation: a: los tres rótulos nuevos dicen lo mismo que la voz; en la miniatura, el lector entendió que algo de la consola dibuja, y el título dirá quién

@@ -52,5 +52,6 @@ un `source` en `pending` y un `file` que aún no existe.
 | 2026-12-23 | Sin sonido no se sabía de qué iba hasta la mitad del vídeo | un lector | lector sin sonido (paso 5) |
 | 2026-12-23 | Una escena era solo texto sobre algo que nadie había presentado | el agente, un lector | `plan.py`: aviso de escena solo de texto; lector sin sonido |
 | 2026-12-23 | «Habla y dibuja» se leía como una orden: tres lectores creyeron que hablas tú y la consola dibuja | tres lectores | lector de vistazo, con el título después: si el malentendido sigue, se cambia el texto |
+| 2026-12-24 | La voz invitaba a probar el programa, pero en pantalla solo salían su nombre y sus requisitos: sin sonido no se sabía qué hacer | un lector | lector sin sonido: también dice qué le ofrece el vídeo |
 
 **Cada cinco vídeos** se mira qué caso no ha vuelto a salir o ya lo cubre otro, y se quita. Próxima vez: al quinto vídeo hecho con el método.
