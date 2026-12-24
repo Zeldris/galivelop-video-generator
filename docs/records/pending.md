@@ -24,3 +24,7 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - Imágenes: con calidad 90, `#fbfcfd` sale `#f9fafd` y `#13212b` sale `#12202c`: podría notarse la costura contra un fondo del color exacto. Mirarlo en la próxima ilustración con zona lisa.
 - El check toma Playwright de `../galivelop/node_modules`: si otra sesión reinstala allí los paquetes a mitad de la tanda, fallan de golpe las pruebas de vídeo con «Playwright not found» (pasó el 2026-12-24). Se evita con una copia de `playwright` y `playwright-core` en otra carpeta y `GW_PLAYWRIGHT_DIR`.
 - Llevar a la SD lo generado y pesado de este repo (renders, `entrega/`, muestras), con ruta configurable y comprobando que está montada: aviso A-ft2drk, 2026-12-24. Mover solo tras copiar y comparar huellas
+- Revisión del faro, leve: `faro.mjs`: dos subtítulos idénticos seguidos se rechazan diciendo que hay alguno vacío o mal escrito, que no es la causa; y un texto que empieza por un rango de tiempos completo también se rechaza.
+- Ningún documento dice con qué se monta la entrada sola de la presentación, sin su cierre (GVV-29).
+- `ffmpeg` abortó una vez (código 134) al crear los vídeos de prueba con la máquina cargada (2026-12-24); no se ha repetido.
+- Flujo: `ci-status.py --failed` no pudo leer un registro con secuencias de escape, y el `pre-commit` mete el ledger en el commit y lo deja otra vez modificado.

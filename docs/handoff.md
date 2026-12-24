@@ -10,9 +10,9 @@
 |---|---|
 | **Rama** | `claude/0.1.0-ddd` (sale de `v/0.1.0`) |
 | **Fase / tarea** | 0.1.0: faltan GVV-29 y GVV-40. Roadmap hasta la 1.0.0, aprobado (GVV-30, `docs/roadmap.md`) |
-| **Último punto estable** | La fusión de las imágenes y la miniatura (GVV-14), `537b579`, revisada |
-| **Siguiente paso** | Cerrar la 0.1.0. **GVV-29:** arreglos del faro en `agent/GVV-29-faro-revision` (`812dfce`), en segunda revisión: fusionarlos y pasar el check. El vídeo del taller espera su música (`P-rcq2hn`): al llegar, render y faro. **GVV-40:** quitar la música por código, tras esa fusión. Después, llevar `v/0.1.0` a `main` con sus tres fases y el sí de la persona. Luego la 0.2.0; con fecha, GVV-41 (montaje mudo antes del 5 de enero). `galivelop-anime-generator` lo trabaja la persona en su sesión: aquí no se toca; pedida allí la pareja en 3D (`P-m0jhh7`). No borrar `entrega/` (Q-14) ni `marca/` (`P-m0jhh7`) de `content/proyectos/galivelop/2026-12-23/`. `P-aaxqv7`: `gvsd close` cuando su repo entregue. |
-| **Check** | `python3 -B -m unittest discover -s tests`, `python3 .claude/gw/scripts/config.py validate`: verde (207 pruebas, unos 12 min con el equipo cargado) |
+| **Último punto estable** | La fusión de los arreglos del faro (GVV-29), `0527303`, revisada y con el check completo en verde |
+| **Siguiente paso** | Cerrar la 0.1.0. **GVV-29:** la herramienta del faro, terminada; el vídeo del taller espera su música (`P-rcq2hn`): al llegar, render y faro. **GVV-40:** hecho en `agent/GVV-40-sin-partitura` (`a3f1874`, solo local), en revisión: arreglar lo que salga, rechazar en la cartela una pieza muda con música, y fusionar. Después, llevar `v/0.1.0` a `main` con sus tres fases y el sí de la persona. Luego la 0.2.0; con fecha, GVV-41 (montaje mudo antes del 5 de enero). `galivelop-anime-generator` lo trabaja la persona en su sesión: aquí no se toca; pedida allí la pareja en 3D (`P-m0jhh7`). No borrar `entrega/` (Q-14) ni `marca/` (`P-m0jhh7`) de `content/proyectos/galivelop/2026-12-23/`. `P-aaxqv7`: `gvsd close` cuando su repo entregue. |
+| **Check** | `python3 -B -m unittest discover -s tests`, `python3 .claude/gw/scripts/config.py validate`: verde sobre `0527303` |
 
 ## Decisiones de la persona (2026-12-22)
 
