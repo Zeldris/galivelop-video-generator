@@ -35,11 +35,11 @@ El primer commit: flujo, skill de vídeo, piezas de prueba y licencias.
 
 ## Hecho (5 últimas)
 
-1. 2026-12-24 — GVV-9: música de la presentación (P-h7jkhy, cerrada) montada y aprobada por la persona el 2026-12-24. Va 15 LU bajo la voz. El crédito del piano, en los dos share.md, es obligatorio al publicar. El audio no se sube a git ni se publica suelto. Para cambiar solo el sonido basta mix sobre media/video.mp4, que es el vídeo sin la entrada.
-2. 2026-12-23 — GVV-7: `check` rechaza lo que pinta sobre un `<img>` sin `data-over`; `02-demo-barras` y `01-video-taller` (image-generator) no lo pasan hasta declararlo.
-3. 2026-12-22 — 4 hallazgos de la revisión: fuentes y licencias dentro de cada pieza, `ciInstall` con ffmpeg y Playwright, las pruebas de vídeo fallan en CI si falta una herramienta y encuentran Playwright desde un worktree.
-4. 2026-12-22 — investigación de campo en `docs/research/video-campo-2026-12.md`; `gvsd` dado de alta.
-5. 2026-12-22 — instalado Galivelop-workflow v0.11.0 con licencia dual.
+1. 2026-12-24 — GVV-3: Q-4 y Q-5 respondidas por la persona (D-9 y D-10 de docs/ddd.md): los vídeos se piden solo por gvsd y los terminados van fuera de git.
+2. 2026-12-24 — GVV-9: música de la presentación (P-h7jkhy, cerrada) montada y aprobada por la persona el 2026-12-24. Va 15 LU bajo la voz. El crédito del piano, en los dos share.md, es obligatorio al publicar. El audio no se sube a git ni se publica suelto. Para cambiar solo el sonido basta mix sobre media/video.mp4, que es el vídeo sin la entrada.
+3. 2026-12-23 — GVV-7: `check` rechaza lo que pinta sobre un `<img>` sin `data-over`; `02-demo-barras` y `01-video-taller` (image-generator) no lo pasan hasta declararlo.
+4. 2026-12-22 — 4 hallazgos de la revisión: fuentes y licencias dentro de cada pieza, `ciInstall` con ffmpeg y Playwright, las pruebas de vídeo fallan en CI si falta una herramienta y encuentran Playwright desde un worktree.
+5. 2026-12-22 — investigación de campo en `docs/research/video-campo-2026-12.md`; `gvsd` dado de alta.
 
 ## Pendiente
 

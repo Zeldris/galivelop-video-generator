@@ -32,17 +32,21 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-4
 - Refs: GVV-3
-- Status: open
+- Status: answered
 - Asked: 2026-12-23
 - Question: DDD: ¿cómo piden los demás repos un vídeo? a) solo por gvsd b) también con su copia de la skill
 - Recommendation: a: solo por gvsd; la copia de la skill en otros repos queda para piezas propias sencillas, sin Entrega de este repo
+- Answer: a
+- Answered: 2026-12-24
 
 ## Q-5
 - Refs: GVV-3
-- Status: open
+- Status: answered
 - Asked: 2026-12-23
 - Question: DDD: ¿los vídeos terminados van fuera de git? a) fuera b) en git
 - Recommendation: a: fuera de git como hoy; en git, las fuentes y la hoja
+- Answer: a
+- Answered: 2026-12-24
 
 ## Q-6
 - Refs: GVV-3

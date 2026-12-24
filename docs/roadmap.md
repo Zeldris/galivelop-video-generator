@@ -17,7 +17,7 @@ Toda la línea `0.x` es **beta**: puede romper contratos. `1.0.0` es la primera 
 
 | Id | Tarea | Estado |
 |---|---|---|
-| GVV-3 | Revisar `docs/ddd.md` con la persona | en curso: faltan Q-4 y Q-5 |
+| GVV-3 | Revisar `docs/ddd.md` con la persona | hecho el 2026-12-24: sin preguntas abiertas |
 | GVV-15 | Montar música y sonidos de `galivelop-music-generator` | motor hecho (`sound.json`, `brief`, `mix`); la primera, pedida para la presentación (`P-h7jkhy`) |
 | GVV-5 | Igualar el volumen del motor y de la guía (-14 LUFS) | hecho, con GVV-15 |
 | GVV-4 | Formato cerrado del Encargo, que otro repo rellena al pedir por `gvsd` (`docs/encargo.md`) | hecho |

@@ -85,9 +85,9 @@ En `docs/roadmap.md`. Primero, la **presentación de Galivelop**; después, el p
 ## 9. Preguntas abiertas
 
 1. Cerrada por D-4.
-2. ¿Los vídeos terminados se guardan en git o fuera? Hoy, fuera.
+2. Cerrada por D-10.
 3. Cerrada por D-7.
-4. ¿Cómo piden los demás repos un vídeo: solo por `gvsd`, o siguen teniendo su copia de la skill?
+4. Cerrada por D-9.
 
 ## Decisiones
 
@@ -99,3 +99,6 @@ En `docs/roadmap.md`. Primero, la **presentación de Galivelop**; después, el p
 - **D-6** (persona, 2026-12-23): música y sonidos, voces e imágenes se piden siempre a sus generadores.
 - **D-7** (persona, 2026-12-23): la Partitura por código deja de usarse en vídeos nuevos; las piezas hechas no se tocan.
 - **D-8** (persona, 2026-12-23): el primer vídeo del canal es la presentación de Galivelop, con guion nuevo; la historia de Tarkor va después.
+- **D-9** (persona, 2026-12-24, Q-4): los demás repos piden los vídeos solo por `gvsd`. Su copia de la skill queda para piezas propias sencillas, sin Entrega de
+  este repo.
+- **D-10** (persona, 2026-12-24, Q-5): los vídeos terminados van fuera de git; en git, las fuentes y la hoja.
