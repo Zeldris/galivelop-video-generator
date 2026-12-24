@@ -331,3 +331,17 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Asked: 2026-12-24
 - Question: ¿Retiramos P-ghffwg, la música de 70,4 s que pedimos a galivelop-music-generator para la prueba de Tarkor sin voz? a) sí b) no
 - Recommendation: a: la prueba con voz ya tiene su música (B-5-7-sin-golpes, 46,5 s) y la versión sin voz deja de hacer falta
+
+## Q-38
+- Refs: GVV-6
+- Status: open
+- Asked: 2026-12-24
+- Question: Vídeo de Tarkor «Soy fan de la simetría»: ¿qué no te convence? (varias) a) la historia: un icono da para poco b) el ritmo: largo o tarda en arrancar c) el tono o la voz d) cómo se ve e) otra cosa
+- Recommendation: Ninguna: es el gusto de la persona. Pista de los lectores en frío: lo mejor es la moneda (escena 7) y la parte de las notas suena a manual
+
+## Q-39
+- Refs: GVV-6
+- Status: open
+- Asked: 2026-12-24
+- Question: ¿Cuánto cambiamos del vídeo de Tarkor? a) la misma historia contada de otra forma, con la moneda en el centro y más corta b) otra historia sobre Tarkor c) empezar de cero, sin dar nada por fijo
+- Recommendation: a: la historia es real, tiene sorpresa y ya están los diez dibujos; si lo que falla es la propia historia, b
