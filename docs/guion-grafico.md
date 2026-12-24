@@ -21,9 +21,10 @@ Uno por vídeo, en la carpeta de la pieza; las versiones en otros idiomas compar
 | Campo | Qué es |
 |---|---|
 | `promise` | Qué entiende o hace quien acaba el vídeo, en una frase |
-| `thumbnail` | `text` (lo que se lee en ella) y `shows` (ids de imágenes) |
+| `thumbnail` | `text` (lo que se lee en ella; o por idioma, `{"es": "…", "en": "…"}`) y `shows` (ids de imágenes) |
+| `look` | Opcional: lista de textos con lo común a todas las ilustraciones (estilo, colores, qué no puede salir) |
 | `scenes[]` | `id`, `from` y `to` en segundos, `adds` (qué aporta que no estaba) y `shows` (ids de imágenes; vacío si es solo texto, con `why`: el motivo) |
-| `images.<id>` | `origin`, `source`, y, según el caso, `file`, `why` y `repeat` |
+| `images.<id>` | `origin`, `source`, y, según el caso, `file`, `why`, `repeat` y `ask` |
 
 | `origin` | Para qué | `source` | Además |
 |---|---|---|---|
@@ -33,12 +34,17 @@ Uno por vídeo, en la carpeta de la pieza; las versiones en otros idiomas compar
 
 - `file`: ruta dentro de la pieza, o de otra pieza del mismo día (`../NN-…/`), cuando la imagen es un archivo. Mientras no exista, es un aviso.
 - `repeat`: por qué sale en más de una escena a propósito.
+- `ask`: lo que se pide a `gvig` (una ilustración o una captura de su programa), con [`imagenes.py`](imagenes.md): `what`,
+  `size` (`"1344x756"`), `first` (opcional: se hace antes) y `flat` (opcional: zonas lisas, `{"box": [x0, y0, x1, y1], "color": "#fbfcfd"}`, de 0 a 1).
+  Con `ask`, `file` acaba en `.webp` o `.png` y el id lleva minúsculas, cifras, `.`, `_` y `-` (64 como mucho, sin empezar por punto).
 
-**Son fallo:** un campo que falta o vacío, una imagen citada y no definida, un origen desconocido, un `montage` sin `why`, escenas
+**Son fallo:** un campo que falta o vacío, una imagen citada y no definida, un origen desconocido, un `montage` sin `why`, un `ask` mal escrito o en un `montage`, escenas
 que se pisan y un archivo de `video/img/` que ninguna imagen del plan declara.
 
 **Son aviso:** una imagen en más de una escena sin `repeat`, una escena solo de texto sin `why`, un hueco entre escenas, una imagen definida que nadie usa,
-un `source` en `pending` y un `file` que aún no existe.
+un `source` en `pending`, una ilustración de `gvig` pendiente sin `ask` (no saldrá en la petición) o que pide más de
+1.048.576 píxeles (el tope de gvig, perfil `steam-deck-libre`, visto el 2026-12-24: la entregará menor; se puede pedir) y un
+`file` que aún no existe.
 
 ## Casos
 
