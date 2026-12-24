@@ -57,7 +57,7 @@ class Faro(unittest.TestCase):
     def pixels(self, frame):
         """El fotograma, reducido a 192x108 en RGB."""
         raw = run("ffmpeg", "-loglevel", "error", "-i", str(self.out), "-vf",
-                  f"select=eq(n\\,{frame}),scale=192:108:in_color_matrix=bt709:flags=neighbor+accurate_rnd+full_chroma_int", "-frames:v", "1",
+                  f"select=eq(n\\,{frame}),scale=192:108:in_color_matrix=bt709:flags=neighbor", "-frames:v", "1",
                   "-pix_fmt", "rgb24", "-f", "rawvideo", "-").stdout
         self.assertEqual(len(raw), 192 * 108 * 3)
         return [tuple(raw[i:i + 3]) for i in range(0, len(raw), 3)]
@@ -93,8 +93,11 @@ class Faro(unittest.TestCase):
         self.assertTrue(any(g > 180 and r < 90 and b < 90 for r, g, b in wave), "no se ve el color del proyecto")
         self.assertTrue(any(r > 200 and g < 60 and b < 60 for r, g, b in wave), "la ola no destapa la pieza")
         # El cierre acaba en el oscuro de la marca, #0d171e.
-        for got, want in zip(self.pixels(315)[centre], (13, 23, 30)):
-            self.assertAlmostEqual(got, want, delta=4)
+        # En YUV bt709, tal como se guarda: la vuelta a RGB redondea distinto según la versión de ffmpeg.
+        raw = run("ffmpeg", "-loglevel", "error", "-i", str(self.out), "-vf", "select=eq(n\\,315),crop=2:2:960:540",
+                  "-frames:v", "1", "-pix_fmt", "yuv420p", "-f", "rawvideo", "-").stdout
+        for got, want in zip((raw[0], raw[4], raw[5]), (34, 132, 123)):
+            self.assertAlmostEqual(got, want, delta=1)
         self.assertEqual(list(self.work.glob("faro-*")), [])
 
     def test_bad_arguments(self):
