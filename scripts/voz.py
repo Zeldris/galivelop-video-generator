@@ -27,6 +27,7 @@ WORDS_PER_SECOND = 2.3   # para estimar, no para prometer
 RATE = (1.5, 4.5)        # palabras por segundo de una frase fuera de las cuales se avisa
 EDGE_ERROR = 250         # lo que un inicio o un fin declarado puede alejarse del sonido
 PAUSE_ERROR = 300        # lo que una pausa puede apartarse de la pedida
+SHORTEST_PAUSE = 100     # la de `silencedetect` en subtitulos.listen (d=0.1)
 AUDIBLE = 100            # con menos sonido que esto, la frase está en silencio
 HZ = 25                  # valores de la onda por segundo
 OURS = ("libre", "fin")  # las marcas que ponemos nosotros
@@ -70,7 +71,17 @@ def fields(value, where, required, optional=()):
 def text_of(value, where):
     if not isinstance(value, str) or not spoken(value):
         raise Failure(f"voz.json: {where} tiene que ser un texto, y no vacío.")
+    if any("\ud800" <= char <= "\udfff" for char in value):
+        raise Failure(f"voz.json: {where} lleva un sustituto suelto (\\ud800 a \\udfff), que no es texto.")
     return " ".join(value.split())
+
+
+def phrase_of(value, where):
+    """El texto de una frase: un `|` separa dos trozos, así que no va en un extremo ni repetido."""
+    text = text_of(value, where)
+    if not all(part.strip() for part in text.split("|")):
+        raise Failure(f"voz.json: {where} tiene un `|` sin texto a uno de sus lados.")
+    return text
 
 
 def milliseconds(value, where):
@@ -114,8 +125,12 @@ def load(path):
             raise Failure("voz.json: la primera frase lleva siempre «mark».")
         phrases.append({"mark": mark,
                         "pause": milliseconds(phrase["pause"], f"«pause» de {where}") if "pause" in phrase else general,
-                        "text": {language: text_of(phrase[language], f"«{language}» de {where}")
+                        "text": {language: phrase_of(phrase[language], f"«{language}» de {where}")
                                  for language in voice}})
+    for n, phrase in enumerate(phrases[:-1], 1):  # la última no separa nada
+        if phrase["pause"] < SHORTEST_PAUSE:
+            raise Failure(f"voz.json: tras la frase {n} se piden {seconds(phrase['pause'])} s y una pausa de menos de "
+                          f"{seconds(SHORTEST_PAUSE)} s no se oye como silencio.")
     return {"title": text_of(data["title"], "«title»"), "voice": voice, "tone": text_of(data["tone"], "«tone»"),
             "pause": general, "tail": milliseconds(data["tail"], "«tail»"), "phrases": phrases}
 
@@ -180,7 +195,8 @@ def check(language, phrases, times, duration, silences):
             errors.append(f"{language}, frase {n}: de {seconds(start)} a {seconds(end)} s no suena nada.")
     if errors:
         return errors, []
-    # Dónde suena de verdad cada frase: el principio y el final del audio y, entre dos, su silencio más largo.
+    # Dónde suena de verdad cada frase: el principio y el final del audio y, entre dos, el silencio que más cubre el
+    # hueco declarado (o el más cercano a él); solo a igualdad, el más largo.
     starts = [next((last for first, last in silences if first <= SPLINTER), 0)]
     ends = []
     for n in range(1, len(times)):
@@ -193,7 +209,9 @@ def check(language, phrases, times, duration, silences):
                           "no hay silencio.")
             first, last = before, after
         else:
-            first, last = max(between, key=lambda pause: pause[1] - pause[0])
+            # Lo que comparten con el hueco; negativo, lo que los separa de él.
+            first, last = max(between, key=lambda pause: (min(pause[1], after) - max(pause[0], before),
+                                                          pause[1] - pause[0]))
         ends.append(first)
         starts.append(last)
     ends.append(next((first for first, last in silences if last >= duration - SPLINTER), duration))
@@ -289,6 +307,17 @@ def delivery(folder, languages):
     return found
 
 
+def check_outputs(outputs, inputs):
+    """Ninguna salida es una entrada ni el mismo archivo que otra, aunque se llegue por un enlace."""
+    real = {}
+    for path in outputs:
+        other = real.setdefault(os.path.realpath(path), path)
+        if other != path:
+            raise Failure(f"{other} y {path} son el mismo archivo: cada salida necesita el suyo.")
+        if os.path.exists(path) and any(os.path.samefile(path, source) for source in inputs):
+            raise Failure(f"La salida {path} es una de las entradas.")
+
+
 def write_all(outputs, replace):
     """Escribe todos los {ruta: datos} o ninguno; sin `replace`, no pisa nada."""
     for path in outputs:
@@ -296,10 +325,11 @@ def write_all(outputs, replace):
             raise Failure(f"no se puede escribir {path}: es una carpeta.")
         if not replace and os.path.lexists(path):
             raise Failure(f"{path} ya existe: con --rehacer se escribe encima.")
-    made, staged, done, finished = [], {}, [], False
+    made, temporaries, staged, done, finished = [], [], {}, [], False
 
     def beside(path):
         handle, name = tempfile.mkstemp(dir=os.path.dirname(path) or ".", suffix=".voz.tmp")
+        temporaries.append(name)
         os.close(handle)
         return name
 
@@ -328,7 +358,7 @@ def write_all(outputs, replace):
                     os.replace(old, path)
                 elif os.path.lexists(path):
                     os.remove(path)
-        for leftover in [*staged.values(), *(old for _, old in done if old)]:
+        for leftover in temporaries:
             if os.path.lexists(leftover):
                 os.remove(leftover)
         if not finished:
@@ -376,8 +406,13 @@ def mount(path, folder, arguments_, replace):
         failed, told = check(language, phrases, times, duration, silences)
         errors += failed
         warnings += told
-        if not failed:
-            marks[language], lengths[language] = cuts(phrases, times, data["tail"]), duration
+        if failed:
+            continue
+        marks[language], lengths[language] = cuts(phrases, times, data["tail"]), duration
+        if duration > marks[language]["fin"]:
+            enough = -(-(duration - marks[language]["libre"]) // 100) * 100
+            errors.append(f"{language}: el audio dura {seconds(duration)} s y el vídeo acabaría en "
+                          f"{seconds(marks[language]['fin'])} s: pon «tail» en {seconds(enough)} o más.")
     if errors:
         raise Failure("\n".join(errors))
     outputs = {}
@@ -395,6 +430,7 @@ def mount(path, folder, arguments_, replace):
     scripts = {language: os.path.join(beside, f"guion-{language}.txt") for language in languages}
     for language, script in scripts.items():
         outputs[script] = "".join(phrase["text"][language] + "\n" for phrase in phrases)
+    check_outputs(outputs, [path, *(name for pair in files.values() for name in pair)])
     write_all(outputs, replace)
     lines = [f"{language}: la voz dura {seconds(lengths[language])} s y el vídeo acaba en {seconds(marks[language]['fin'])} s."
              for language in languages]
@@ -403,7 +439,7 @@ def mount(path, folder, arguments_, replace):
     for language, piece in pieces.items():
         command = ["python3", "scripts/subtitulos.py", scripts[language], files[language][1],
                    os.path.join(piece, "video", "voice.wav"), os.path.join(piece, f"subtitulos-{language}.srt")]
-        lines.append("  " + shlex.join(command))
+        lines.append("  " + shlex.join(command + ["--rehacer"] * replace))
     return lines
 
 

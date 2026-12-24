@@ -9,12 +9,16 @@ De la orden: idioma que falta, que sobra, repetido o sin `=`; dos idiomas en una
 De la entrega: cero o dos WAV o TSV; un idioma de más; filas de más o de menos; TSV pisado; un tiempo fuera del audio;
 una frase o todo el audio en silencio; inicio o fin lejos del sonido; dos frases sin silencio; sonido sin declarar al
 final; pausa o ritmo raros (avisos).
+De la revisión: una frase de menos de 0,25 s o con una pausa larga junto a un borde; audio más largo que el vídeo; pausa
+de menos de 0,1 s; `|` en un extremo o doble; salida que es una entrada u otra salida por un enlace; `--rehacer` en la
+orden de subtítulos; temporal que sobra si no se puede apartar lo viejo; sustituto suelto en un texto.
 De la salida: no pisa nada sin `--rehacer` y no escribe a medias; un fallo al escribir deja todo como estaba; la voz,
 byte a byte; un idioma, sin `IDIOMA`; WAV estéreo, de 44,1 kHz y de 24 bits; el motor acepta cuts.js.
 """
 
 import array
 import contextlib
+import functools
 import io
 import json
 import math
@@ -52,15 +56,22 @@ def table(times):
 
 def make_wav(path, sounds, total=8000, rate=24000, channels=1, width=2):
     """Un tono de 440 Hz en cada tramo (ms) de `sounds`, y silencio en lo demás."""
+    Path(path).write_bytes(wav_bytes(tuple(sounds), total, rate, channels, width))
+
+
+@functools.cache  # cada audio sintético se hace una vez para todas las pruebas
+def wav_bytes(sounds, total, rate, channels, width):
     frames = bytearray()
     for i in range(total * rate // 1000):
         ms = i * 1000 / rate
         level = 0.3 * math.sin(2 * math.pi * 440 * i / rate) if any(a <= ms < b for a, b in sounds) else 0
         sample_ = round(level * (2 ** (8 * width - 1) - 1)).to_bytes(width, "little", signed=True)
         frames += sample_ * channels
-    with wave.open(str(path), "wb") as file:
+    data = io.BytesIO()
+    with wave.open(data, "wb") as file:
         file.setparams((channels, width, rate, 0, "NONE", ""))
         file.writeframes(bytes(frames))
+    return data.getvalue()
 
 
 class Folder(unittest.TestCase):
@@ -139,6 +150,35 @@ class Request(Folder):
                 code, out, err = self.run_main("pide", self.json)
                 self.assertEqual((code, out), (1, ""))
                 self.assertIn(expected, err)
+
+    def test_what_would_fail_later_is_refused_at_once(self):
+        def phrase(n, **changes):
+            return lambda data: data["phrases"][n].update(changes)
+
+        cases = [
+            (phrase(0, pause=0.09), "tras la frase 1 se piden 0.09 s"),
+            (lambda d: d.update(pause=0), "tras la frase 1 se piden 0 s"),
+            (phrase(0, es="| Hola."), "«es» de la frase 1 tiene un `|` sin texto"),
+            (phrase(1, en="Bye. |"), "«en» de la frase 2 tiene un `|` sin texto"),
+            (phrase(2, es="Uno || dos"), "«es» de la frase 3 tiene un `|` sin texto"),
+            (phrase(1, es="Hola \ud800"), "«es» de la frase 2 lleva un sustituto suelto"),
+            (lambda d: d.update(title="\udfff"), "«title» lleva un sustituto suelto"),
+        ]
+        for change, expected in cases:
+            data = sample()
+            change(data)
+            self.save(data)
+            with self.subTest(expected):
+                code, out, err = self.run_main("pide", self.json)
+                self.assertEqual((code, out), (1, ""))
+                self.assertIn(expected, err)
+
+    def test_the_pause_after_the_last_phrase_does_not_count(self):
+        data = sample()
+        data["phrases"][2]["pause"] = 0
+        data["phrases"][0]["pause"] = 0.1
+        self.save(data)
+        self.assertEqual(self.run_main("pide", self.json)[0], 0)
 
     def test_repeated_and_unreadable(self):
         self.json.write_text('{"title": "a", "title": "b"}', encoding="utf-8")
@@ -352,6 +392,72 @@ class Mount(Folder):
         self.assertEqual(code, 1)
         self.assertIn("disco lleno", err)
         self.assertTrue(calls)
+        self.assertEqual((self.written(), guion.read_text()), (["guion-es.txt"], "mío"))
+
+    def test_a_short_phrase_or_a_long_pause_inside_one_are_not_taken_for_the_gap(self):
+        cases = {
+            "frase de 0,22 s antes de una pausa larga": ([(0, 1500), (2500, 2720), (4220, 6000)],) * 2,
+            "pausa interna larga junto al borde": ([(0, 1500), (1700, 1900), (2600, 4000), (4400, 6000)],
+                                                   [(0, 1500), (1700, 4000), (4400, 6000)]),
+        }
+        for name, (sounds, times) in cases.items():
+            with self.subTest(name):
+                for language in ("es", "en"):
+                    self.deliver(language, sounds=sounds, times=times)
+                code, _, err = self.mount("--rehacer")
+                self.assertEqual((code, err), (0, ""))
+
+    def test_audio_longer_than_the_video_is_refused_with_the_tail_it_needs(self):
+        data = sample()
+        data["tail"] = 0
+        self.save(data)
+        self.deliver("es", sounds=[(0, 1000), (2000, 3000), (3500, 4000)],
+                     times=[(0, 1000), (2000, 3000), (3500, 4000)], total=5500)
+        self.fails(1, "es: el audio dura 5.5 s y el vídeo acabaría en 4 s: pon «tail» en 1.5 o más")
+
+    def test_an_output_is_never_an_input(self):
+        for name, source in (("guion-es.txt", self.json), ("guion-en.txt", self.delivery / "x-en.tiempos.tsv")):
+            with self.subTest(source.name):
+                link = self.folder / name
+                link.symlink_to(source)
+                before = source.read_bytes()
+                code, _, err = self.mount("--rehacer")
+                self.assertEqual(code, 1, err)
+                self.assertIn(f"{link} es una de las entradas", err)
+                self.assertEqual((link.is_symlink(), source.read_bytes()), (True, before))
+                link.unlink()
+
+    def test_two_outputs_are_never_the_same_file(self):
+        (self.pieces["es"] / "video").mkdir()
+        (self.pieces["en"] / "video").symlink_to(self.pieces["es"] / "video")
+        code, _, err = self.mount()
+        self.assertEqual(code, 1, err)
+        self.assertIn("son el mismo archivo", err)
+        self.assertEqual(list((self.pieces["es"] / "video").iterdir()), [])
+
+    def test_the_subtitles_order_redoes_when_this_one_did(self):
+        def orders(out):
+            return [line for line in out.splitlines() if "subtitulos.py" in line]
+
+        first = orders(self.mount()[1])
+        again = orders(self.mount("--rehacer")[1])
+        self.assertEqual(([line.endswith(" --rehacer") for line in first], again),
+                         ([False, False], [f"{line} --rehacer" for line in first]))
+
+    def test_no_temporary_is_left_if_the_old_file_cannot_be_set_aside(self):
+        guion = self.folder / "guion-es.txt"
+        guion.write_text("mío")
+        real = os.replace
+
+        def replace(source, target):
+            if str(source) == str(guion):
+                raise OSError("no se deja")
+            real(source, target)
+
+        with mock.patch.object(voz.os, "replace", replace):
+            code, _, err = self.mount("--rehacer")
+        self.assertEqual(code, 1)
+        self.assertIn("no se deja", err)
         self.assertEqual((self.written(), guion.read_text()), (["guion-es.txt"], "mío"))
 
     @media_tools.requires("" if shutil.which("node") else "no hay node")

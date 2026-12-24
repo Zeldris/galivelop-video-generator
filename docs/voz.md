@@ -9,12 +9,12 @@ Lo escribe quien monta, uno por vídeo, con uno o más idiomas. Ejemplo: [`examp
 
 - `title`, `tone`: título y tono de la petición.
 - `voice`: la voz de cada idioma (`es`, `en`…). Dice qué idiomas hay.
-- `pause`: segundos de silencio entre frases. `tail`: segundos de vídeo tras la voz.
+- `pause`: segundos de silencio entre frases, 0,1 o más. `tail`: segundos de vídeo tras la voz.
 - `phrases`: en orden, cada una con el texto en cada idioma y, si hace falta:
   - `mark`: la escena que empieza con esa frase. La primera la lleva siempre; sin ella, la frase sigue en la escena
     anterior. Vale como nombre de JavaScript, no se repite y no es `libre` ni `fin`.
   - `pause`: el silencio que va detrás de esa frase, si no es el general.
-  - Un `|` en el texto marca dónde cortar el subtítulo; no sale en la petición.
+  - Un `|` en el texto marca dónde cortar el subtítulo; no sale en la petición. No va al principio, al final ni doble.
 
 Un campo desconocido, repetido o que falta es un fallo.
 
@@ -41,7 +41,8 @@ más `tail`, redondeado hacia arriba a 0,1 s.
 ## Qué se comprueba
 
 Falla (con la frase y los segundos) si las filas no son tantas como las frases, un tiempo sale del audio, una frase está
-en silencio, su inicio o su fin se alejan más de 0,25 s de donde suena, o no hay silencio entre dos frases. Avisa, sin
+en silencio, su inicio o su fin se alejan más de 0,25 s de donde suena, o no hay silencio entre dos frases; si el audio
+dura más que el vídeo (`fin`), diciendo el `tail` que hace falta; y si una salida es una entrada u otra salida. Avisa, sin
 fallar, si una pausa se aparta más de 0,3 s de la pedida o el ritmo de una frase sale de 1,5 a 4,5 palabras por segundo.
 
 **Lo que ningún script comprueba:** si suena bien, si dice el texto y si la voz y el tono son los pedidos. Eso lo juzga
