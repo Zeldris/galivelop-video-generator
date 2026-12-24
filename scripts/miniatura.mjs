@@ -10,12 +10,13 @@ import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const MOBILE = 336;      // ancho de la miniatura en un móvil
+const MOBILE = 336;      // ancho de la miniatura en un móvil (criterio nuestro)
 const SMALLEST = 12;     // cuerpo mínimo, en px, a ese ancho
 const CONTRAST = 3;      // contraste mínimo
 const WORST = 0.05;      // el contraste es el del percentil 5: el ruido de unos pocos píxeles no decide
 const WORDS = 4;
-const CORNER = [0.15, 0.12]; // la esquina de la duración: ancho y alto, en tanto por uno
+const CORNER = [0.15, 0.12]; // la esquina de la duración (criterio nuestro): ancho y alto, en tanto por uno
+const LIMIT = Number(process.env.GW_MINIATURA_PLAZO) || 30; // segundos que se espera a la página en cada paso
 const USAGE = 'Uso: node scripts/miniatura.mjs <pieza> [--vertical]\n     node scripts/miniatura.mjs es=<pieza> [en=<pieza>…] [--vertical]';
 
 class Unreadable extends Error {}
@@ -95,13 +96,61 @@ function playwright() {
 
 const plain = (text) => text.normalize('NFC').replace(/[\s\u00AD\u200B]/g, '').toUpperCase().toLowerCase();
 
+// En la página: las animaciones, donde las deja la foto (las que acaban, al final; las demás, quitadas).
+function settle() {
+  for (const animation of document.getAnimations()) {
+    try {
+      if (animation.effect?.getComputedTiming().endTime === Infinity) animation.cancel();
+      else animation.finish();
+    } catch { animation.cancel(); }
+  }
+}
+
+// En la página: espera las fuentes y las imágenes (las de la página, las de fondo y las de SVG) y dice cuáles no cargan.
+async function load(limit) {
+  const bad = [];
+  const within = (promise, failure) => new Promise((done) => {
+    const timer = setTimeout(() => { bad.push(failure); done(); }, limit);
+    promise.then(done, () => { bad.push(failure); done(); }).finally(() => clearTimeout(timer));
+  });
+  const name = (url) => url.split('/').pop().slice(0, 80);
+  await within(document.fonts.ready, 'no acaban de cargar las fuentes');
+  await Promise.all([...document.fonts].map((f) => within(f.load(), `no carga la fuente «${f.family}»`)));
+  const images = [...document.images].filter((i) => i.getAttribute('src') !== null);
+  // Una imagen «lazy» que no se ve no se pediría nunca.
+  images.forEach((i) => { i.loading = 'eager'; });
+  const waits = images.map((i) => within(i.decode(), `no carga la imagen «${i.getAttribute('src').slice(0, 80)}»`));
+  const urls = new Set();
+  for (const el of document.querySelectorAll('*')) {
+    for (const pseudo of [null, '::before', '::after']) {
+      for (const [, url] of getComputedStyle(el, pseudo).backgroundImage.matchAll(/url\("((?:\\.|[^"\\])*)"\)/g)) urls.add(url.replace(/\\(.)/g, '$1'));
+    }
+    const href = el instanceof SVGImageElement && el.href.baseVal;
+    if (href) urls.add(new URL(href, document.baseURI).href);
+  }
+  for (const url of urls) {
+    const image = new Image();
+    image.src = url;
+    waits.push(within(image.decode(), `no carga la imagen de fondo «${name(url)}»`));
+  }
+  await Promise.all(waits);
+  await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+  return bad;
+}
+
 // En la página: cada trozo de texto que puede verse, con las cajas de sus líneas y su cuerpo efectivo.
 function textsOfPage() {
-  // Lo que un transform (y `scale`, `zoom`) encoge o agranda una letra, medido en el centro del elemento.
+  const up = function* (el) { for (; el; el = el.parentElement) yield el; };
+  // Lo que un transform (y `scale`, `zoom`) encoge o agranda una letra, medido en el centro del elemento. De un SVG
+  // para arriba lo dice su matriz de pantalla, que ya cuenta los `viewBox` y lo de sus antepasados.
   const factor = (el) => {
     let f = 1;
-    for (; el; el = el.parentElement) {
-      const s = getComputedStyle(el);
+    for (const e of up(el)) {
+      if (e instanceof SVGGraphicsElement) {
+        const m = e.getScreenCTM();
+        return f * (m ? Math.min(Math.hypot(m.a, m.b), Math.hypot(m.c, m.d)) : 1);
+      }
+      const s = getComputedStyle(e);
       f *= Number(s.zoom) || 1;
       if (s.scale !== 'none') {
         const [x, y = x] = s.scale.split(' ').map((v) => Math.abs(parseFloat(v) / (v.endsWith('%') ? 100 : 1)));
@@ -109,15 +158,32 @@ function textsOfPage() {
       }
       if (s.transform === 'none') continue;
       const m = new DOMMatrix(s.transform);
-      const [ox, oy] = s.transformOrigin.split(' ').map(parseFloat);
-      const at = (dx, dy) => {
-        const p = m.transformPoint(new DOMPoint((el.offsetWidth || 0) / 2 - ox + dx, (el.offsetHeight || 0) / 2 - oy + dy));
-        return [p.x / p.w, p.y / p.w];
-      };
-      const [a, b, c] = [at(0, 0), at(1, 0), at(0, 1)];
-      f *= Math.min(Math.hypot(b[0] - a[0], b[1] - a[1]), Math.hypot(c[0] - a[0], c[1] - a[1]));
+      f *= Math.min(Math.hypot(m.a, m.b), Math.hypot(m.c, m.d));
     }
     return f;
+  };
+  const solid = (e) => {
+    const s = getComputedStyle(e);
+    return s.perspective !== 'none' || (s.transform !== 'none' && !new DOMMatrix(s.transform).is2D)
+      || (s.rotate !== 'none' && s.rotate.includes(' '));
+  };
+  const transparent = (colour) => colour === 'none' || /^rgba\(.*, 0\)$|\/ 0\)$/.test(colour);
+  // La primera familia que pide el texto, si no está ni en la página ni en el equipo.
+  const generic = /^(serif|sans-serif|monospace|cursive|fantasy|system-ui|ui-[a-z-]+|math|emoji|fangsong|-apple-system)$/i;
+  const context = document.createElement('canvas').getContext('2d');
+  const wide = (font) => { context.font = `72px ${font}`; return context.measureText('mmmmmmmmmmlli1WQ@&').width; };
+  const declared = new Set([...document.fonts].map((f) => f.family.replace(/^["']|["']$/g, '').toLowerCase()));
+  // La letra que pone el navegador a quien no pide ninguna no es una falta.
+  const probe = document.body.appendChild(document.createElement('span'));
+  probe.style.setProperty('font-family', 'initial', 'important');
+  const unasked = getComputedStyle(probe).fontFamily;
+  probe.remove();
+  const missing = (list) => {
+    if (list === unasked) return null;
+    const [first] = /^\s*("(?:\\.|[^"])*"|[^,]+)/.exec(list).slice(1);
+    const family = first.trim().replace(/^"|"$/g, '');
+    if (generic.test(family) || declared.has(family.toLowerCase())) return null;
+    return ['monospace', 'serif'].every((fallback) => wide(`${first}, ${fallback}`) === wide(fallback)) ? family : null;
   };
   const found = [];
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -127,16 +193,16 @@ function textsOfPage() {
     if (!text || el.closest('script,style,noscript,template,title,desc')) continue;
     const style = getComputedStyle(el);
     const svg = el instanceof SVGElement;
-    const paint = svg ? style.fill : style.webkitTextFillColor;
-    const clear = paint === 'none' || /^rgba\(.*, 0\)$|\/ 0\)$/.test(paint);
-    if (clear && !/text/.test(style.backgroundClip)) {
+    let edge = false;
+    if (transparent(svg ? style.fill : style.webkitTextFillColor) && ![...up(el)].some((e) => /text/.test(getComputedStyle(e).backgroundClip))) {
       // Que las fotos de la máscara no la pinten: taparía a la letra que sí se ve.
       el.setAttribute('data-gw-clear', '');
-      continue;
+      const stroke = svg ? [style.stroke, style.strokeWidth] : [style.webkitTextStrokeColor, style.webkitTextStrokeWidth];
+      const shadows = style.textShadow === 'none' ? [] : style.textShadow.match(/[a-z]+\([^)]*\)/g) ?? [];
+      edge = (parseFloat(stroke[1]) > 0 && !transparent(stroke[0])) || shadows.some((c) => !transparent(c));
+      if (!edge) continue;
     }
-    let shows = style.visibility === 'visible';
-    for (let e = el; e && shows; e = e.parentElement) shows = getComputedStyle(e).opacity !== '0';
-    if (!shows) continue;
+    if (style.visibility !== 'visible' || [...up(el)].some((e) => getComputedStyle(e).opacity === '0')) continue;
     const range = document.createRange();
     range.setStart(node, node.data.indexOf(text));
     range.setEnd(node, node.data.indexOf(text) + text.length);
@@ -144,16 +210,42 @@ function textsOfPage() {
       .map((r) => ({ left: r.left, top: r.top, right: r.right, bottom: r.bottom }));
     // Fuera del cuadro por completo no se ve.
     if (!boxes.some((r) => r.right > 0 && r.bottom > 0 && r.left < innerWidth && r.top < innerHeight)) continue;
-    let size = parseFloat(style.fontSize);
-    if (svg) {
-      const m = el.getCTM();
-      let outer = el;
-      while (outer.parentElement instanceof SVGElement) outer = outer.parentElement;
-      size *= (m ? Math.min(Math.hypot(m.a, m.b), Math.hypot(m.c, m.d)) : 1) * factor(outer);
-    } else size *= factor(el);
-    found.push({ text, boxes, size });
+    const size = [...up(el)].some(solid) ? null : parseFloat(style.fontSize) * factor(el);
+    found.push({ text, boxes, size, edge, font: missing(style.fontFamily) });
   }
   return found;
+}
+
+// En la página: cambia en línea, que manda sobre cualquier `!important` de la hoja, lo que una foto no quiere ver: el
+// borde y la sombra siempre y, con `colour`, el relleno de las letras. `colour` indefinido lo deja como estaba.
+function paint(colour) {
+  for (const [el, style] of window.gwStyles ?? []) {
+    if (style === null) el.removeAttribute('style');
+    else el.setAttribute('style', style);
+  }
+  window.gwStyles = [];
+  if (colour === undefined) return;
+  const all = [...document.querySelectorAll('*')].filter((el) => el.style);
+  // Primero se lee todo: lo que se cambia en un padre se hereda.
+  const clips = new Set(all.filter((el) => /text/.test(getComputedStyle(el).backgroundClip)));
+  for (const el of all) {
+    window.gwStyles.push([el, el.getAttribute('style')]);
+    const set = (name, value) => el.style.setProperty(name, value, 'important');
+    const fill = el.hasAttribute('data-gw-clear') ? 'transparent' : colour;
+    const svgText = el instanceof SVGElement && el.closest('text');
+    set('transition', 'none');
+    set('-webkit-text-stroke-width', '0');
+    set('text-shadow', 'none');
+    if (svgText) set('stroke', 'none');
+    if (!fill) continue;
+    set('-webkit-text-fill-color', fill);
+    set('text-decoration-color', 'transparent');
+    if (svgText) set('fill', fill);
+    if (clips.has(el)) {
+      set('background-image', 'none');
+      set('background-color', 'transparent');
+    }
+  }
 }
 
 // En una página en blanco: con las cuatro fotos, qué trozos se ven y qué contraste tienen.
@@ -169,23 +261,37 @@ async function measure({ shots, texts, worst }) {
   }));
   const linear = Array.from({ length: 256 }, (_, v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
   const light = (d, i) => 0.2126 * linear[d[i]] + 0.7152 * linear[d[i + 1]] + 0.0722 * linear[d[i + 2]];
-  return texts.map(({ boxes }) => {
-    const pixels = [];
+  const cover = (x, y) => {
+    if (x < 0 || y < 0 || x >= real.width || y >= real.height) return 0;
+    const i = (y * real.width + x) * 4;
+    // Lo que cambia al pintar la letra de negro o de blanco es lo que la letra cubre.
+    return Math.max(Math.abs(white.data[i] - black.data[i]), Math.abs(white.data[i + 1] - black.data[i + 1]),
+      Math.abs(white.data[i + 2] - black.data[i + 2]));
+  };
+  return texts.map(({ boxes, edge }) => {
+    if (edge) return null;
+    const inside = [];
+    const touched = [];
     let most = 0;
     for (const box of boxes) {
       for (let y = Math.max(0, Math.floor(box.top)); y < Math.min(real.height, box.bottom); y++) {
         for (let x = Math.max(0, Math.floor(box.left)); x < Math.min(real.width, box.right); x++) {
+          const c = cover(x, y);
+          if (c < 6) continue;
           const i = (y * real.width + x) * 4;
-          // Lo que cambia al pintar la letra de negro o de blanco es lo que la letra cubre.
-          const cover = Math.max(...[0, 1, 2].map((c) => Math.abs(white.data[i + c] - black.data[i + c])));
-          if (cover < 8) continue;
-          most = Math.max(most, cover);
-          pixels.push([i, cover]);
+          most = Math.max(most, c);
+          touched.push([i, c]);
+          // Dentro de la letra, atenuada o no, los vecinos cubren parecido; en el borde suavizado cambian de golpe.
+          const near = Math.max(4, c * 0.1);
+          const like = (a, b) => Math.abs(cover(a, b) - c) <= near;
+          if (like(x - 1, y) && like(x + 1, y) && like(x, y - 1) && like(x, y + 1)) inside.push(i);
         }
       }
     }
-    if (!pixels.length) return null;
-    const ratios = pixels.filter(([, cover]) => cover >= most * 0.9).map(([i]) => {
+    if (!touched.length) return null;
+    // Una letra tan fina que no tiene interior: lo más cubierto.
+    const chosen = inside.length ? inside : touched.filter(([, c]) => c >= most * 0.9).map(([i]) => i);
+    const ratios = chosen.map((i) => {
       const a = light(real.data, i);
       const b = light(behind.data, i);
       return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
@@ -212,10 +318,17 @@ async function shrink({ data, width, height }) {
   }
 }
 
-const paintText = (colour) => `*,*::before,*::after{color:${colour}!important;-webkit-text-fill-color:${colour}!important;`
-  + '-webkit-text-stroke-width:0!important;text-shadow:none!important;text-decoration-color:transparent!important;transition:none!important}'
-  + `svg text,svg text *{fill:${colour}!important;stroke:none!important}`
-  + '[data-gw-clear][data-gw-clear]{color:transparent!important;-webkit-text-fill-color:transparent!important;fill:transparent!important}';
+// Lo que no se puede cambiar en línea: los pseudoelementos.
+const paintPseudo = (colour) => '*::before,*::after{-webkit-text-stroke-width:0!important;text-shadow:none!important;transition:none!important'
+  + `${colour ? `;color:${colour}!important;-webkit-text-fill-color:${colour}!important` : ''}}`;
+
+class Late extends Error {}
+
+function within(promise, seconds, what) {
+  let timer;
+  const late = new Promise((_, fail) => { timer = setTimeout(() => fail(new Late(what)), seconds * 1000); });
+  return Promise.race([promise, late]).finally(() => clearTimeout(timer));
+}
 
 // Abre la página en un idioma, la comprueba y la fotografía.
 async function shoot(browser, source, { language, text }, named, width, height) {
@@ -223,7 +336,9 @@ async function shoot(browser, source, { language, text }, named, width, height) 
   const warnings = [];
   const problems = new Set();
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, serviceWorkers: 'block' });
-  context.setDefaultTimeout(60000);
+  context.setDefaultTimeout(LIMIT * 1000);
+  // Cada paso, con su plazo: una página que no responde no deja la orden colgada.
+  const step = (what, promise) => within(promise, LIMIT, what);
   try {
     await context.route(/^(https?|wss?|ftp):/i, (route) => { problems.add(`pide algo a la red: ${route.request().url()}`); return route.abort(); });
     await context.routeWebSocket(/.*/, (socket) => { problems.add(`pide algo a la red: ${socket.url()}`); socket.close(); });
@@ -233,37 +348,41 @@ async function shoot(browser, source, { language, text }, named, width, height) 
       // ERR_ABORTED: la página quitó el elemento antes de que llegara su archivo.
       if (/^(file|data|blob):/.test(r.url()) && r.failure()?.errorText !== 'net::ERR_ABORTED') problems.add(`no carga: ${r.url()}`);
     });
-    await page.goto(pathToFileURL(source).href + (named ? `#${language}` : ''));
-    const broken = await page.evaluate(async () => {
-      const bad = [];
-      await document.fonts.ready;
-      await Promise.all([...document.fonts].map((f) => f.load().catch(() => bad.push(`no carga la fuente «${f.family}»`))));
-      await Promise.all([...document.images].filter((i) => i.getAttribute('src') !== null)
-        .map((i) => i.decode().catch(() => bad.push(`no carga la imagen «${i.getAttribute('src').slice(0, 80)}»`))));
-      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
-      return bad;
-    });
+    await step('cargarla', page.goto(pathToFileURL(source).href + (named ? `#${language}` : '')));
+    const broken = await step('esperar sus fuentes e imágenes', page.evaluate(load, LIMIT * 700));
     broken.forEach((b) => problems.add(b));
     if (problems.size) return { failures: [...problems], warnings };
 
-    const texts = await page.evaluate(textsOfPage);
-    const jpeg = await page.screenshot({ type: 'jpeg', quality: 92, animations: 'disabled' });
-    const shot = async (colour) => (await page.screenshot({ scale: 'css', animations: 'disabled', ...(colour && { style: paintText(colour) }) })).toString('base64');
-    const shots = [await shot(), await shot('#000'), await shot('#fff'), await shot('transparent')];
+    await step('parar sus animaciones', page.evaluate(settle));
+    const texts = await step('leer su texto', page.evaluate(textsOfPage));
+    const jpeg = await step('fotografiarla', page.screenshot({ type: 'jpeg', quality: 92, animations: 'disabled' }));
+    const shots = [];
+    for (const colour of [null, '#000', '#fff', 'transparent']) {
+      await step('pintarla', page.evaluate(paint, colour));
+      const shot = await step('fotografiarla', page.screenshot({ scale: 'css', animations: 'disabled', style: paintPseudo(colour) }));
+      shots.push(shot.toString('base64'));
+    }
+    await step('dejarla como estaba', page.evaluate(paint));
     const blank = await context.newPage();
-    const ratios = await blank.evaluate(measure, { shots, texts, worst: WORST });
-    const mobile = await blank.evaluate(shrink, { data: jpeg.toString('base64'), width: MOBILE, height: Math.round((MOBILE * height) / width) });
+    const ratios = await step('medir el contraste', blank.evaluate(measure, { shots, texts, worst: WORST }));
+    const mobile = await step('reducirla', blank.evaluate(shrink, { data: jpeg.toString('base64'), width: MOBILE, height: Math.round((MOBILE * height) / width) }));
     failures.push(...problems);
 
-    const seen = texts.map((t, i) => ({ ...t, ratio: ratios[i] })).filter((t) => t.ratio !== null);
+    const seen = texts.map((t, i) => ({ ...t, ratio: ratios[i] })).filter((t) => t.edge || t.ratio !== null);
     const shown = seen.map((t) => t.text).join(' ').replace(/\s+/g, ' ');
     if (plain(shown) !== plain(text)) failures.push(`el texto que se ve es «${shown}» y el plan dice «${text}»`);
     for (const t of seen) {
       const out = Math.max(...t.boxes.map((r) => Math.max(-r.left, -r.top, r.right - width, r.bottom - height)));
       if (out > 0.5) failures.push(`«${t.text}» se sale del cuadro ${Math.ceil(out)} px`);
-      const small = (t.size * MOBILE) / width;
-      if (small < SMALLEST - 0.01) failures.push(`«${t.text}» queda en ${small.toFixed(1)} px de cuerpo a ${MOBILE} px de ancho; el mínimo es ${SMALLEST}`);
-      if (t.ratio < CONTRAST) failures.push(`«${t.text}» tiene un contraste de ${(Math.floor(t.ratio * 100) / 100).toFixed(2)}:1 con su fondo; el mínimo es ${CONTRAST}:1`);
+      if (t.size === null) warnings.push(`no sé medir el tamaño de «${t.text}» (está en 3D): míralo en miniatura-movil.jpg`);
+      else if ((t.size * MOBILE) / width < SMALLEST - 0.01) {
+        failures.push(`«${t.text}» queda en ${((t.size * MOBILE) / width).toFixed(1)} px de cuerpo a ${MOBILE} px de ancho; el mínimo es ${SMALLEST}`);
+      }
+      if (t.edge) failures.push(`«${t.text}» solo se ve por su borde o su sombra: dale relleno`);
+      else if (t.ratio < CONTRAST) failures.push(`«${t.text}» tiene un contraste de ${(Math.floor(t.ratio * 100) / 100).toFixed(2)}:1 con su fondo; el mínimo es ${CONTRAST}:1`);
+    }
+    for (const font of new Set(seen.map((t) => t.font).filter(Boolean))) {
+      warnings.push(`no existe la fuente «${font}» y sale otra: míralo en miniatura-movil.jpg`);
     }
     const words = text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
     if (words > WORDS) warnings.push(`${words} palabras; más de ${WORDS} no se leen de un vistazo`);
@@ -272,8 +391,12 @@ async function shoot(browser, source, { language, text }, named, width, height) 
       warnings.push('hay texto en la esquina inferior derecha, donde YouTube pone la duración');
     }
     return { failures, warnings, jpeg, mobile: Buffer.from(mobile, 'base64') };
+  } catch (e) {
+    if (!(e instanceof Late) && e.name !== 'TimeoutError') throw e;
+    const what = e instanceof Late ? e.message : 'cargarla';
+    return { failures: [...problems, `la página no responde: han pasado ${LIMIT} s al ${what}`], warnings };
   } finally {
-    await context.close();
+    await within(context.close(), 5).catch(() => {});
   }
 }
 
@@ -323,7 +446,8 @@ async function main(argv) {
   try {
     for (const w of wanted) results.push({ ...w, ...await shoot(browser, source, w, Boolean(w.language), width, height) });
   } finally {
-    await browser.close();
+    // Si no se cierra, se sale a la fuerza: al salir, Playwright mata su navegador.
+    await within(browser.close(), 10).catch(() => { setTimeout(() => process.exit(process.exitCode), 1000); });
   }
   const label = (r) => (r.language ? `${r.language}: ` : '');
   for (const r of results) r.warnings.forEach((w) => console.log(`aviso: ${label(r)}${w}`));

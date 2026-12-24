@@ -4,6 +4,8 @@ Casos límite de la orden: sin pieza, opción desconocida, varias piezas sin idi
 carpeta, carpeta que no existe, rutas con espacios, tildes y `#`, sin Playwright.
 Del plan: no es JSON, campo repetido, texto de tipo equivocado o vacío, falta un idioma, varios idiomas sin pedirlos;
 BOM y NFD.
+De la revisión: animaciones; atenuado en parte; página que no responde e imagen `lazy`; 3D; `viewBox`; texto solo con
+borde o sombra; `!important`; fondos corruptos; fuente que no existe; degradado; borde grueso; restauración al fallar.
 De la página: falta, error de JavaScript, imagen o fuente que no carga, red y WebSocket, texto distinto o que no se ve,
 fuera del cuadro, letra pequeña (también por transform), poco contraste; avisos de palabras y esquina.
 De la salida: tamaños, con `--vertical`; todo o nada entre idiomas y al escribir.
@@ -169,7 +171,7 @@ class Browser(Case):
         self.assertNotIn("aviso", out)
         self.assertEqual([jpeg_size(p) for p in self.outputs(self.es)], [(2160, 3840), (336, 597)])
 
-    def cases(self, cases):
+    def cases(self, cases, warnings=(), **env):
         """Varios casos en un solo navegador: cada uno es un «idioma» de la misma página. (fallo, cuerpo[, texto])"""
         names = [f"{a}{b}" for a in "abc" for b in "abcdefghij"][:len(cases)]
         bodies = json.dumps({name: case[1] for name, case in zip(names, cases)}).replace("</", "<\\/")
@@ -180,7 +182,7 @@ class Browser(Case):
         for name in names:
             (self.tmp / name).mkdir(exist_ok=True)
             args.append(f"{name}={self.es if name == 'aa' else self.tmp / name}")
-        done = self.run_it(*args)
+        done = self.run_it(*args, **env)
         for name, case in zip(names, cases):
             lines = [line for line in done.stderr.splitlines() if line.startswith(f"fallo: {name}: ")]
             with self.subTest(case[0], body=case[1][-160:]):
@@ -188,8 +190,82 @@ class Browser(Case):
                     self.assertIn(case[0], "\n".join(lines), done.stderr)
                 else:
                     self.assertEqual(lines, [])
+        for needle in warnings:
+            with self.subTest(needle):
+                self.assertIn(needle, done.stdout)
         self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
         self.assertFalse((self.es / "media").exists())
+
+    def test_restores_what_was_there(self):
+        self.piece(page("<p>Hola mundo</p>"))
+        full, mobile = self.outputs(self.es)
+        for path in (full, mobile):
+            path.parent.mkdir(parents=True)
+            path.write_bytes(b"antes")
+        # La grande ya está cambiada cuando falla apartar la pequeña.
+        Path(f"{mobile}.miniatura.old", "ocupado").mkdir(parents=True)
+        self.check(2, ["todo queda como estaba"], self.es)
+        self.assertEqual((full.read_bytes(), mobile.read_bytes()), (b"antes", b"antes"))
+        self.assertEqual(os.listdir(full.parent), ["miniatura.jpg"])
+
+    def test_what_the_photo_shows(self):
+        animated = ('<style>@keyframes a{%s}p{%s}</style><p>Hola mundo</p>')
+        half = '<div style="position:absolute;left:600px;top:80px;width:700px;height:260px;background:rgba(17,34,51,.93)"></div>'
+        gradient = ('<p style="background:linear-gradient(90deg,#fff,#ffd34d);-webkit-background-clip:text;'
+                    'background-clip:text;color:transparent">%s</p>')
+        self.cases([
+            ("queda en 5.3 px", animated % ("to{transform:scale(.15)}", "animation:a 9s forwards;transform-origin:0 0")),
+            ("se sale del cuadro", animated % ("from{left:100px}to{left:1500px}", "animation:a 9s forwards")),
+            (None, animated % ("from{transform:scale(.1)}to{transform:scale(1)}", "animation:a 9s infinite")),
+            ("contraste de 1.", '<p style="-webkit-mask-image:linear-gradient(90deg,#000 50%,rgba(0,0,0,.06) 50%)">'
+                                "Hola mundo</p>"),
+            ("contraste de 1.", "<p>Hola mundo</p>" + half),
+            (None, gradient % "Hola mundo"),
+            (None, gradient % "Hola <span>mundo</span>"),
+            (None, '<p style="-webkit-text-stroke:12px #000">Hola mundo</p>'),
+            (None, '<p style="-webkit-text-stroke:6px #000;text-shadow:0 0 9px #000">Hola mundo</p>'),
+            ("«GRATIS» solo se ve por su borde o su sombra", '<p>Hola mundo</p><p style="top:600px;color:transparent;'
+                                                            '-webkit-text-stroke:4px #fff">GRATIS</p>'),
+            ("«GRATIS» solo se ve por su borde o su sombra", '<p>Hola mundo</p><p style="top:600px;color:transparent;'
+                                                            'text-shadow:0 0 4px #fff">GRATIS</p>'),
+            ("«GRATIS» solo se ve por su borde o su sombra", '<p>Hola mundo</p><svg style="position:absolute;top:500px" '
+                                                            'width="900" height="400"><text x="0" y="200" font-size="200" '
+                                                            'fill="none" stroke="#fff" stroke-width="4">GRATIS</text></svg>'),
+            ("el texto que se ve es «Hola mundo GRATIS»", '<style>p.t{-webkit-text-fill-color:#fff!important}</style>'
+                                                          '<p>Hola mundo</p><p class="t" style="top:600px">GRATIS</p>'),
+            (None, '<style>svg .t{fill:#fff!important}</style><svg width="1920" height="1080"><text class="t" x="100" '
+                   'y="300" font-size="200">Hola mundo</text></svg>'),
+        ])
+
+    def test_size_and_fonts(self):
+        nested = ('<svg width="1920" height="1080" viewBox="0 0 {0} {1}"><svg width="{0}" height="{1}">'
+                  '<text x="20" y="150" fill="#fff" font-size="{2}">Hola mundo</text></svg></svg>')
+        foreign = ('<svg width="1920" height="1080" viewBox="0 0 {} {}"><foreignObject width="1920" height="1080">'
+                   '<p style="left:20px;top:20px;font-size:{}px">Hola mundo</p></foreignObject></svg>')
+        self.cases([
+            (None, '<div style="perspective:500px"><p style="transform:translateZ(-2500px)">Hola mundo</p></div>'),
+            (None, '<p style="rotate:x 80deg">Hola mundo</p>'),
+            (None, nested.format(960, 540, 45)),
+            ("queda en 7.0 px", nested.format(3840, 2160, 80)),
+            ("queda en 7.0 px", foreign.format(3840, 2160, 80)),
+            (None, foreign.format(960, 540, 45)),
+            (None, '<p style="font-family:NoExisteEstaFuente,sans-serif">Hola mundo</p>'),
+        ], warnings=["aviso: aa: no sé medir el tamaño de «Hola mundo» (está en 3D)",
+                     "aviso: ab: no sé medir el tamaño de «Hola mundo» (está en 3D)",
+                     "aviso: ag: no existe la fuente «NoExisteEstaFuente»"])
+
+    def test_images_and_a_page_that_hangs(self):
+        (self.es / "video").mkdir()
+        (self.es / "video" / "roto.png").write_bytes(b"no es una imagen")
+        pixel = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E")
+        ok = "<p>Hola mundo</p>"
+        self.cases([
+            (None, ok + f'<img loading="lazy" style="display:none" src="{pixel}">'),
+            ("no carga la imagen de fondo «roto.png»", ok + "<style>body{background-image:url(roto.png)}</style>"),
+            ("no carga la imagen de fondo «roto.png»", ok + "<style>p::after{content:'';background:url(roto.png)}</style>"),
+            ("no carga la imagen de fondo «roto.png»", ok + '<svg><image href="roto.png" width="9" height="9"/></svg>'),
+            ("la página no responde", ok + "<script>setTimeout(()=>{for(;;);},0)</script>"),
+        ], GW_MINIATURA_PLAZO="6")
 
     def test_failures_of_the_page(self):
         ok = "<p>Hola mundo</p>"
