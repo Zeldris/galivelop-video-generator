@@ -26,6 +26,9 @@ semilla (de `gimg`; si no, «no consta») y el principio del sha256 del archivo 
 Falla si un archivo no se lee como imagen, si su proporción se aparta más de un 1 % de la pedida, si hay dos archivos para
 una imagen o ninguno para todas, y si una salida es una entrada u otra salida. Avisa, sin fallar, si mide menos que lo
 pedido y si una zona `flat` no es lisa o no es de su color: más del 0,1 % de sus píxeles se aparta más de 8 niveles (de 255)
-en algún canal (medido el 2026-12-24 en láminas entregadas: lo liso venía con su color exacto). Lo transparente no se mira.
+en algún canal (medido el 2026-12-24 en láminas entregadas: lo liso venía con su color exacto); solo cuentan los píxeles
+enteros dentro de la caja, y en uno transparente se mira su color oculto. Avisa también si la entrega trae un perfil de
+color que no es sRGB: sale sin él y sin convertir. Ninguna imagen puede ir al `file` de otra del plan, y el de otra pieza
+pide que esa pieza exista.
 
 **Lo que ningún script comprueba:** si la imagen es buena y si es lo pedido. Hay que mirar cada una a su tamaño final.

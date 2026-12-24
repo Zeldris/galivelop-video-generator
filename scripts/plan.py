@@ -26,7 +26,7 @@ FLAT_KEYS = {"box", "color"}
 ASKED_EXTENSIONS = (".webp", ".png")
 SIZE = re.compile(r"([1-9][0-9]{0,4})x([1-9][0-9]{0,4})")
 COLOR = re.compile(r"#[0-9a-fA-F]{6}")
-KEY = re.compile(r"[a-z0-9_-][a-z0-9._-]{0,63}")  # la `key` de una pieza de gvsd, sin que dé un archivo oculto
+KEY = re.compile(r"[a-z0-9][a-z0-9._-]{0,63}")  # la `key` de una pieza de gvsd
 LANGUAGE = re.compile(r"[a-z]{2,3}")
 GVIG_PIXELS = 1048576  # tope de gvig en su perfil steam-deck-libre (visto el 2026-12-24); no es nuestro
 SIBLING = re.compile(r"^\.\./\d+-[^/]+/.")  # otra pieza: las versiones de idioma comparten imágenes
@@ -169,7 +169,7 @@ def check(plan, on_disk=(), exists=lambda path: False):
         if not latest or end > latest[0]:
             latest = (end, name)
 
-    declared = set()
+    declared = {}  # ruta -> la primera imagen que la declara
     if not (isinstance(images, dict) and images):
         out.append("Falta `images`: las imágenes, cada una con su id.")
         images = {}
@@ -212,11 +212,13 @@ def check(plan, on_disk=(), exists=lambda path: False):
             out.append(f"{where}`file` tiene que ser una ruta dentro de la pieza, o de otra pieza (`../NN-…/`), "
                        f"y es «{image['file']}».")
             continue
-        declared.add(path)
+        if path in declared:
+            warnings.append(f"{where}su `file`, «{path}», es el mismo que el de «{declared[path]}».")
+        declared.setdefault(path, name)
         if not exists(path):
             warnings.append(f"{where}el archivo «{path}» aún no existe.")
 
-    for path in sorted({unicodedata.normalize("NFC", path) for path in on_disk} - declared):
+    for path in sorted({unicodedata.normalize("NFC", path) for path in on_disk} - set(declared)):
         out.append(f"«{path}» no lo declara ninguna imagen del plan.")
     return out, warnings
 
@@ -230,7 +232,7 @@ def asked(name, image, out, warnings, unknown):
         out.append(f"{where}con `ask` necesita `file`, acabado en {' o '.join(ASKED_EXTENSIONS)}.")
     if not KEY.fullmatch(name):
         out.append(f"{where}con `ask` el id es el nombre de la pieza pedida: minúsculas, cifras, `.`, `_` y `-`, "
-                   "64 como mucho y sin empezar por punto.")
+                   "64 como mucho, empezando por minúscula o cifra.")
     if not isinstance(ask, dict):
         out.append(f"{where}`ask` tiene que ser un objeto, con `what` y `size`.")
         return

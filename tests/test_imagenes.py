@@ -25,10 +25,11 @@ import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "tests")]
 import imagenes  # noqa: E402
+import media_tools  # noqa: E402
 
-MISSING = next((f"no hay {tool}" for tool in ("ffmpeg", "ffprobe") if not shutil.which(tool)), "")
+MISSING = "" if shutil.which("ffmpeg") else "no hay ffmpeg"
 GIMG = {"prompt": "un encargo privado", "seed": 42, "model": "modelo-x", "width": 64, "height": 36}
 
 
@@ -155,7 +156,33 @@ class Request(Folder):
                 self.assertIn("python3 scripts/imagenes.py pide", err)
 
 
-@unittest.skipIf(MISSING, MISSING)
+def jpeg(width=64, height=36, color="fbfcfd", orientation=0, noise=False):
+    """Un JPG; con `orientation`, además, un EXIF con ella y un autor."""
+    source = f"testsrc2=s={width}x{height}" if noise else f"color=c=0x{color}:s={width}x{height}"
+    data = subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", source, "-frames:v", "1", "-f", "image2pipe",
+                           "-c:v", "mjpeg", "-"], capture_output=True, check=True).stdout
+    if not orientation:
+        return data
+    return data[:2] + segment(0xe1, b"Exif\0\0" + exif(orientation)) + data[2:]
+
+
+def exif(orientation):
+    author = b"PRIVADO-AUTOR\0"
+    return (b"MM\0*" + struct.pack(">IH", 8, 2) + struct.pack(">HHIHH", 0x112, 3, 1, orientation, 0)
+            + struct.pack(">HHII", 0x13b, 2, len(author), 38) + bytes(4) + author)
+
+
+def segment(marker, body):
+    return bytes([0xff, marker]) + struct.pack(">H", len(body) + 2) + body
+
+
+def icc(name):
+    """Lo justo de un perfil ICC: su tabla con la etiqueta `desc`."""
+    desc = b"desc" + bytes(4) + struct.pack(">I", len(name) + 1) + name.encode() + b"\0"
+    return bytes(128) + struct.pack(">I4sII", 1, b"desc", 144, len(desc)) + desc
+
+
+@media_tools.requires(MISSING)
 class Mount(Folder):
     def setUp(self):
         super().setUp()
@@ -286,7 +313,99 @@ class Mount(Folder):
         self.plan["images"]["b"]["file"] = "./video/img/a.webp"
         self.save()
         self.all_three()
-        self.fails("Dos imágenes van al mismo archivo")
+        self.fails("«a» y «b» van al mismo archivo")
+
+    def test_exif_does_not_reach_the_output(self):
+        self.plan["images"]["a"]["file"] = "video/img/a.png"
+        self.save()
+        for name, data in (("a.png", chunk(picture(), b"eXIf", exif(1))), ("a.jpg", jpeg(orientation=1))):
+            for target in ("a.png", "a.webp"):
+                with self.subTest(name=name, target=target):
+                    self.plan["images"]["a"]["file"] = f"video/img/{target}"
+                    self.save()
+                    self.give(name, data)
+                    code, _, err = self.mount("--rehacer")
+                    self.assertEqual(code, 0, err)
+                    result = (self.piece / "video/img" / target).read_bytes()
+                    for private in (b"PRIVADO-AUTOR", b"eXIf", b"EXIF"):
+                        self.assertNotIn(private, result)
+                    (self.piece / "video/img" / target).unlink()  # si no, el plan siguiente no la declara
+                    (self.delivery / name).unlink()
+
+    def test_the_file_of_another_image_is_not_overwritten(self):
+        self.plan["images"]["real"] = {"origin": "capture", "source": "la pantalla", "file": "./video/img/a.webp"}
+        self.save()
+        (self.piece / "video/img").mkdir()
+        (self.piece / "video/img/a.webp").write_bytes(b"la captura")
+        self.all_three()
+        self.fails("«a» y «real» van al mismo archivo", "--rehacer")
+        self.assertEqual((self.piece / "video/img/a.webp").read_bytes(), b"la captura")
+
+    def test_exif_rotation_both_ways(self):
+        for orientation in (6, 8):
+            with self.subTest(orientation=orientation):
+                self.give("a.jpg", jpeg(36, 64, orientation=orientation))  # se ve 64x36
+                code, out, err = self.mount("--rehacer")
+                self.assertEqual(code, 0, err)
+                self.assertIn("| 64x36 |", out)
+                self.assertNotIn("Avisos", out)
+                self.give("a.jpg", jpeg(64, 36, orientation=orientation))  # se ve 36x64
+                code, _, err = self.mount("--rehacer")
+                self.assertEqual(code, 1)
+                self.assertIn("mide 36x64 y se pidió 64x36", err)
+
+    def test_cut_jpeg(self):
+        whole = jpeg(noise=True)
+        thumbnail = segment(0xe1, jpeg())  # su fin de imagen no vale por el de la grande
+        for data in (whole, whole[:2] + thumbnail + whole[2:]):
+            for share in (0.3, 0.6, 0.9):
+                with self.subTest(share=share, size=len(data)):
+                    self.give("a.jpg", data[:len(data) - round(len(whole) * (1 - share))])
+                    self.fails("a.jpg no se puede leer como imagen")
+        self.give("a.jpg", whole + b"algo detras")
+        code, _, err = self.mount()
+        self.assertEqual(code, 0, err)
+
+    def test_flat_zone_only_counts_whole_pixels(self):
+        zone = self.plan["images"]["b"]["ask"]["flat"][0]
+        for box, draw in (([0.6, 0, 1, 1], "x=0:y=0:w=39:h=36"), ([0, 0.6, 1, 1], "x=0:y=0:w=64:h=22"),
+                          ([0, 0, 0.4, 1], "x=25:y=0:w=39:h=36"), ([0.501, 0, 0.502, 1], "x=0:y=0:w=32:h=36"),
+                          ([0.999, 0.999, 1, 1], "x=0:y=0:w=63:h=36")):
+            with self.subTest(box=box):
+                zone["box"] = box
+                self.save()
+                self.give("b.png", picture(box=draw))
+                code, out, err = self.mount("--rehacer")
+                self.assertEqual(code, 0, err)
+                self.assertNotIn("Avisos", out)
+
+    def test_file_of_another_piece(self):
+        self.plan["images"]["a"]["file"] = "../02-en/video/img/a.webp"
+        self.save()
+        self.all_three()
+        self.fails("«a»: su `file` es de otra pieza que no existe")
+        self.assertFalse((self.root / "02-en").exists())
+        (self.root / "02-en").mkdir()
+        code, _, err = self.mount()
+        self.assertEqual(code, 0, err)
+        self.assertTrue((self.root / "02-en/video/img/a.webp").is_file())
+
+    def test_color_profile(self):
+        def png(name):
+            return chunk(picture(), b"iCCP", b"icc\0\0" + zlib.compress(icc(name)))
+
+        def jpg(name):
+            return jpeg()[:2] + segment(0xe2, b"ICC_PROFILE\0\1\1" + icc(name)) + jpeg()[2:]
+
+        for make, file in ((png, "a.png"), (jpg, "a.jpg")):
+            for name, warns in (("Display P3", True), ("sRGB IEC61966-2.1", False)):
+                with self.subTest(file=file, name=name):
+                    self.give(file, make(name))
+                    code, out, err = self.mount("--rehacer")
+                    self.assertEqual(code, 0, err)
+                    self.assertEqual("perfil de color que no es sRGB (Display P3)" in out, warns, out)
+                    self.assertNotIn(b"ICCP", (self.piece / "video/img/a.webp").read_bytes())
+            (self.delivery / file).unlink()
 
     def test_output_that_is_an_input(self):
         self.plan["images"]["a"]["file"] = "video/img/a.png"
@@ -298,6 +417,15 @@ class Mount(Folder):
 
 
 class Recipe(unittest.TestCase):
+    def test_webp_profile_and_cicp(self):
+        profile = icc("Display P3")
+        webp = b"RIFF" + bytes(4) + b"WEBP" + b"ICCP" + struct.pack("<I", len(profile)) + profile
+        self.assertEqual(imagenes.foreign_colors(webp), "Display P3")
+        head = b"\x89PNG\r\n\x1a\n" + struct.pack(">I4s", 13, b"IHDR") + bytes(17)
+        self.assertEqual(imagenes.foreign_colors(chunk(head, b"cICP", bytes([12, 13, 0, 1]))), "cICP 12/13")
+        self.assertIsNone(imagenes.foreign_colors(chunk(head, b"cICP", bytes([1, 13, 0, 1]))))
+        self.assertEqual(imagenes.foreign_colors(chunk(head, b"iCCP", b"x\0\0roto")), "sin nombre")
+
     def test_text_chunks(self):
         head = b"\x89PNG\r\n\x1a\n" + struct.pack(">I4s", 13, b"IHDR") + bytes(17)
         body = json.dumps(GIMG).encode()

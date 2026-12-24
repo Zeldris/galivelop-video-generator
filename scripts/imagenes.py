@@ -5,12 +5,13 @@
     python3 scripts/imagenes.py monta <pieza> <P-id> <carpeta-entrega> [--rehacer]
 
 <pieza> es la carpeta de la pieza o su plan.json. `pide` imprime la petición en Markdown o, con `--piezas`, el JSON de
-las piezas; no envía nada. `monta` comprueba la entrega y escribe el `file` de cada imagen; pide ffmpeg y ffprobe. Sin
+las piezas; no envía nada. `monta` comprueba la entrega y escribe el `file` de cada imagen; pide ffmpeg. Sin
 `--rehacer` no pisa nada. Lo que se comprueba, en docs/imagenes.md.
 Sale en 0 si va bien, aunque haya avisos, 1 si hay fallos y 2 si no puede leer las entradas.
 """
 import hashlib
 import json
+import math
 import os
 import re
 import shutil
@@ -32,6 +33,7 @@ LEVELS = 8              # lo que un canal (de 0 a 255) puede apartarse del color
 OUTLIERS = 0.001        # la parte de la zona que puede apartarse más
 QUALITY = 90            # la del .webp de una ilustración; una captura va sin pérdidas, por su texto
 PNG = b"\x89PNG\r\n\x1a\n"
+PNG_KEPT = (b"IHDR", b"PLTE", b"tRNS", b"IDAT", b"IEND")  # lo que es imagen; lo demás son datos de quien la hizo
 
 
 def one_line(text):
@@ -135,28 +137,128 @@ def ffmpeg(*arguments):
     return run_tool("ffmpeg", "-hide_banner", "-nostdin", "-v", "error", "-xerror", "-y", *arguments)
 
 
-def pixels(path, folder):
-    """El ancho, el alto y los píxeles RGB de la imagen."""
-    source, raw = "file:" + os.path.abspath(path), os.path.join(folder, "imagen.rgb")
+def png_chunks(data):
+    """Los trozos de un PNG, (tipo, cuerpo, el trozo entero)."""
+    at = len(PNG)
+    while data.startswith(PNG) and at + 8 <= len(data):
+        length, kind = struct.unpack(">I4s", data[at:at + 8])
+        yield kind, data[at + 8:at + 8 + length], data[at:at + 12 + length]
+        at += 12 + length
+
+
+def jpeg_segments(data):
+    """Los segmentos de un JPG, (marca, cuerpo); el último es el de fin de imagen (0xD9) solo si está entero."""
+    at = 2
+    while at + 2 <= len(data) and data[at] == 0xff:
+        marker = data[at + 1]
+        if marker == 0xff:  # relleno
+            at += 1
+            continue
+        if marker == 0xd9:
+            yield marker, b""
+            return
+        if marker == 0x01 or 0xd0 <= marker <= 0xd7:  # marcas sin cuerpo
+            at += 2
+            continue
+        end = at + 2 + int.from_bytes(data[at + 2:at + 4], "big")
+        if end > len(data):
+            return
+        yield marker, data[at + 4:end]
+        at = end
+        if marker == 0xda:  # tras la cabecera van los datos, hasta la siguiente marca de verdad
+            found = re.compile(rb"\xff[^\x00\xd0-\xd7\xff]").search(data, at)
+            if not found:
+                return
+            at = found.start()
+
+
+def cut_short(data):
+    """Un JPG sin su fin de imagen: ffmpeg lo da por bueno y rellena lo que falta."""
+    return data.startswith(b"\xff\xd8") and all(marker != 0xd9 for marker, _ in jpeg_segments(data))
+
+
+def icc_profile(data):
+    """El perfil ICC de un PNG, JPG o WebP, o None."""
+    for kind, body, _ in png_chunks(data):
+        if kind == b"iCCP":
+            try:
+                return zlib.decompressobj().decompress(body.partition(b"\0")[2][1:], 1 << 22)
+            except zlib.error:
+                return b""
+    if data.startswith(b"\xff\xd8"):
+        parts = sorted(body[12:] for marker, body in jpeg_segments(data)
+                       if marker == 0xe2 and body.startswith(b"ICC_PROFILE\0"))
+        return b"".join(part[2:] for part in parts) or None
+    at = 12
+    while data[:4] == b"RIFF" and data[8:12] == b"WEBP" and at + 8 <= len(data):
+        kind, length = struct.unpack("<4sI", data[at:at + 8])
+        if kind == b"ICCP":
+            return data[at + 8:at + 8 + length]
+        at += 8 + length + length % 2
+    return None
+
+
+def profile_name(profile):
+    """El nombre que un perfil ICC se da a sí mismo."""
     try:
-        probe = run_tool("ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height",
-                         "-of", "csv=p=0", source)
-        width, height = map(int, probe.stdout.strip().split(",")[:2])
-        ffmpeg("-i", source, "-map", "0:v:0", "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "rgb24", raw)
-        with open(raw, "rb") as file:
-            data = file.read()
-    except (Unreadable, ValueError, OSError):
-        data = None
-    if data is None or len(data) != width * height * 3:
-        raise Failure(f"{path} no se puede leer como imagen: ¿está entero y es un png, webp o jpg?")
-    return width, height, data
+        for n in range(min(struct.unpack(">I", profile[128:132])[0], 1000)):
+            tag, at, length = struct.unpack(">4sII", profile[132 + 12 * n:144 + 12 * n])
+            if tag != b"desc":
+                continue
+            body = profile[at:at + length]
+            if body[:4] == b"desc":
+                return one_line(body[12:12 + struct.unpack(">I", body[8:12])[0]].split(b"\0")[0].decode("latin-1"))
+            if body[:4] == b"mluc":
+                size, start = struct.unpack(">II", body[20:28])
+                return one_line(body[start:start + size].decode("utf-16-be", "replace"))
+    except struct.error:
+        pass
+    return ""
+
+
+def foreign_colors(data):
+    """El perfil de color de la entrega si no es sRGB, o None."""
+    for kind, body, _ in png_chunks(data):
+        if kind == b"cICP":  # manda sobre el perfil ICC; 1 y 13 son las primarias y la curva de sRGB
+            return None if body[:2] == b"\x01\x0d" else f"cICP {'/'.join(map(str, body[:2]))}"
+    profile = icc_profile(data)
+    if profile is None:
+        return None
+    name = profile_name(profile)
+    return None if "srgb" in name.lower() else name or "sin nombre"
+
+
+def pixels(path, data, folder):
+    """El ancho, el alto y los píxeles RGB de la imagen, ya girada como pida su EXIF."""
+    frame = os.path.join(folder, "imagen.ppm")
+    try:
+        if cut_short(data):
+            raise Failure("cortado")
+        # El PPM lleva la medida del fotograma que sale, no la que guarda el archivo.
+        ffmpeg("-i", "file:" + os.path.abspath(path), "-map", "0:v:0", "-frames:v", "1", "-pix_fmt", "rgb24",
+               "-c:v", "ppm", "-f", "image2", "-update", "1", frame)
+        with open(frame, "rb") as file:
+            _, width, height, _, raw = re.split(rb"\s", file.read(), maxsplit=4)
+        os.remove(frame)
+        width, height = int(width), int(height)
+    except (Failure, Unreadable, ValueError, OSError):
+        raise Failure(f"{path} no se puede leer como imagen: ¿está entero y es un png, webp o jpg?") from None
+    return width, height, raw
+
+
+def span(start, end, size):
+    """Los píxeles que caen enteros dentro; si la caja no llega a uno, el de su principio."""
+    first, past = math.ceil(start * size - 1e-6), math.floor(end * size + 1e-6)
+    if past > first:
+        return first, past
+    first = min(int(start * size), size - 1)
+    return first, first + 1
 
 
 def flatness(data, width, height, zone):
     """Lo que se aparta una zona de su color, en una frase, o None si es lisa."""
     x0, y0, x1, y1 = zone["box"]
-    left, top = min(int(x0 * width), width - 1), min(int(y0 * height), height - 1)
-    right, bottom = max(round(x1 * width), left + 1), max(round(y1 * height), top + 1)
+    (left, right), (top, bottom) = span(x0, x1, width), span(y0, y1, height)
     color = bytes.fromhex(zone["color"][1:])
     rows = [data[(y * width + left) * 3:(y * width + right) * 3] for y in range(top, bottom)]
     channels = [b"".join(row[channel::3] for row in rows) for channel in range(3)]
@@ -180,11 +282,8 @@ def flatness(data, width, height, zone):
 
 def recipe(data):
     """El modelo y la semilla que gvig guarda en el texto `gimg` de un PNG; «no consta» si no están."""
-    found, at = {}, len(PNG)
-    while data.startswith(PNG) and at + 8 <= len(data):
-        length, kind = struct.unpack(">I4s", data[at:at + 8])
-        body = data[at + 8:at + 8 + length]
-        at += 12 + length
+    found = {}
+    for kind, body, _ in png_chunks(data):
         if kind not in (b"tEXt", b"zTXt", b"iTXt") or not body.startswith(b"gimg\0"):
             continue
         rest = body[5:]
@@ -221,27 +320,50 @@ def converted(source, target, lossless, folder):
                "metadata=mode=delete", "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:v", "+bitexact",
                *codec, output)
         with open(output, "rb") as file:
-            return file.read()
+            data = file.read()
+        if extension != ".png":
+            return data
+        # El EXIF pasa al PNG por más que se pida lo contrario: solo quedan los trozos de la imagen.
+        return PNG + b"".join(whole for kind, _, whole in png_chunks(data) if kind in PNG_KEPT)
     except (Unreadable, OSError) as error:
         raise Failure(f"no se puede convertir {source} a {extension}: {error}") from None
 
 
-def target_of(piece, file):
-    """Dónde se escribe un `file` del plan, con el nombre que ya tenga en el disco."""
-    path = plans.relative(file)
+def on_disk(folder, name):
+    """`folder/name`, con el nombre en la forma (NFC o NFD) que ya tenga en el disco."""
     for form in ("NFC", "NFD"):
-        found = os.path.join(piece, *unicodedata.normalize(form, path).split("/"))
+        found = os.path.join(folder, unicodedata.normalize(form, name))
         if os.path.lexists(found):
             return found
-    return os.path.join(piece, *path.split("/"))
+    return os.path.join(folder, name)
 
 
-def make_folders(piece, outputs):
-    """Crea las carpetas de la pieza que falten y las devuelve, para quitarlas si no se escribe."""
-    made, root = [], os.path.abspath(piece)
-    for path in outputs:
-        missing, folder = [], os.path.dirname(os.path.abspath(path))
-        while folder.startswith(root + os.sep) and not os.path.lexists(folder):
+def target_of(piece, file):
+    """La carpeta de la pieza donde cae un `file` del plan (esta u otra) y la ruta en que se escribe."""
+    parts = plans.relative(file).split("/")
+    root = piece
+    if parts[0] == "..":
+        root, parts = on_disk(os.path.join(piece, ".."), parts[1]), parts[2:]
+    path = os.path.join(root, *parts)
+    for form in ("NFC", "NFD"):
+        found = os.path.join(root, *unicodedata.normalize(form, "/".join(parts)).split("/"))
+        if os.path.lexists(found):
+            path = found
+            break
+    return root, path
+
+
+def same_file(one, other):
+    return os.path.realpath(one) == os.path.realpath(other) or (
+        os.path.exists(one) and os.path.exists(other) and os.path.samefile(one, other))
+
+
+def make_folders(targets):
+    """Crea las carpetas que falten dentro de cada pieza y las devuelve, para quitarlas si no se escribe."""
+    made = []
+    for root, path in targets:
+        missing, folder = [], os.path.dirname(path)
+        while len(folder) > len(root) and not os.path.lexists(folder):
             missing.append(folder)
             folder = os.path.dirname(folder)
         for folder in reversed(missing):
@@ -262,14 +384,13 @@ def mount(argument, request_id, folder, replace):
     if not wanted:
         raise Failure(f"Ninguna imagen del plan con `ask` tiene un `source` que empiece por {request_id}: cambia "
                       "`pending` por el id de la petición.")
-    for tool in ("ffmpeg", "ffprobe"):
-        if not shutil.which(tool):
-            raise Unreadable(f"{tool} no está instalado.")
+    if not shutil.which("ffmpeg"):
+        raise Unreadable("ffmpeg no está instalado.")
     files = delivered(folder, wanted)
     missing = [name for name in wanted if name not in files]
     if not files:
         raise Failure(f"En {folder} no está ninguna de las pedidas: {', '.join(f'{name}.png' for name in missing)}.")
-    errors, warnings, outputs = [], [], {}
+    errors, warnings, outputs, roots = [], [], {}, []
     rows = ["| imagen | petición | archivo | medida | modelo | semilla | sha256 |", "|---|---|---|---|---|---|---|"]
     with tempfile.TemporaryDirectory() as temporary:
         for name, path in files.items():
@@ -280,7 +401,7 @@ def mount(argument, request_id, folder, replace):
             except OSError as error:
                 raise Unreadable(f"no se puede leer {path}: {error}") from None
             try:
-                width, height, raw = pixels(path, temporary)
+                width, height, raw = pixels(path, original, temporary)
             except Failure as error:
                 errors.append(str(error))
                 continue
@@ -296,9 +417,18 @@ def mount(argument, request_id, folder, replace):
                 told = flatness(raw, width, height, zone)
                 if told:
                     warnings.append(f"«{name}»: {told}")
-            target = target_of(piece, image["file"])
-            if target in outputs:
-                raise Failure(f"Dos imágenes van al mismo archivo, {target}: cada una necesita su `file`.")
+            profile = foreign_colors(original)
+            if profile:
+                warnings.append(f"«{name}»: trae un perfil de color que no es sRGB ({profile}) y sale sin él, sin "
+                                "convertir los colores: se verá distinta. Pídela en sRGB.")
+            root, target = target_of(piece, image["file"])
+            if not os.path.isdir(root):
+                errors.append(f"«{name}»: su `file` es de otra pieza que no existe, {os.path.normpath(root)}.")
+                continue
+            for other, its in data["images"].items():
+                if other != name and "file" in its and same_file(target, target_of(piece, its["file"])[1]):
+                    raise Failure(f"«{name}» y «{other}» van al mismo archivo, {target}: cada una necesita su `file`.")
+            roots.append((root, target))
             outputs[target] = converted(path, target, image["origin"] == "capture", temporary)
             model, seed = recipe(original)
             rows.append(f"| {name} | {request_id} | `{plans.relative(image['file'])}` | {width}x{height} | {model} | "
@@ -306,7 +436,7 @@ def mount(argument, request_id, folder, replace):
     if errors:
         raise Failure("\n".join(errors))
     check_outputs(outputs, [source, *files.values()])
-    made, written = make_folders(piece, outputs), False
+    made, written = make_folders(roots), False
     try:
         write_all(outputs, replace)
         written = True

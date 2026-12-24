@@ -240,12 +240,16 @@ class Plan(unittest.TestCase):
         montage["images"]["reloj"]["why"] = "x"
         self.fails("lleva `ask` y es `montage`", montage)
         self.assertEqual(run(self.changed("images", "reloj", "origin", value="capture")), ([], []))
-        for name in ("Reloj", "reló", "re loj", ".reloj", "a" * 65, "reloj\n"):
+        for name in ("Reloj", "reló", "re loj", ".reloj", "_reloj", "-reloj", "a" * 65, "reloj\n"):
             with self.subTest(name=name):
                 order = clean()
                 order["images"][name] = order["images"].pop("reloj")
                 order["thumbnail"]["shows"] = [name, "historial"]
                 self.fails("con `ask` el id es el nombre de la pieza", order)
+
+    def test_two_images_with_one_file_only_warns(self):
+        self.warns("Imagen «historial»: su `file`, «video/img/editor.webp», es el mismo que el de «editor»",
+                   self.changed("images", "historial", "file", value="./video/img/editor.webp"), FILES[:1])
 
     def test_too_many_pixels(self):
         order = self.changed("images", "reloj", "ask", "size", value="1920x1080")
