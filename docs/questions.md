@@ -257,3 +257,17 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: a: los tres rótulos nuevos dicen lo mismo que la voz; en la miniatura, el lector entendió que algo de la consola dibuja, y el título dirá quién
 - Answer: a
 - Answered: 2026-12-24
+
+## Q-30
+- Refs: GVV-9
+- Status: open
+- Asked: 2026-12-24
+- Question: Animación de la presentación (media/borrador.mp4 de cada pieza, con voz y sin música): a) vale b) cambiar algo, decir qué y en qué segundo
+- Recommendation: a: el movimiento sigue el guion aprobado; faltan la música y las dos capturas
+
+## Q-31
+- Refs: GVV-9
+- Status: open
+- Asked: 2026-12-24
+- Question: Cierre en inglés: la voz dice «a small software studio» y el rótulo «A software workshop in Galicia»: a) rótulo «A software studio in Galicia» b) dejar «workshop»
+- Recommendation: a: que se lea lo que se oye
