@@ -9,9 +9,9 @@
 | Campo | Valor |
 |---|---|
 | **Rama** | `claude/0.1.0-ddd` (sale de `v/0.1.0`) |
-| **Fase / tarea** | 0.1.0: GVV-9, guion gráfico de la presentación con el método nuevo (GVV-28); plan general aprobado en `docs/plans/maquetador.md` |
+| **Fase / tarea** | 0.1.0: GVV-9, presentación del canal, animada sobre el guion gráfico aprobado (Q-28, Q-29); plan general aprobado en `docs/plans/maquetador.md` |
 | **Último punto estable** | La fusión del comprobador del plan por escena (GVV-28), revisado; los leves, en `docs/records/pending.md` |
-| **Siguiente paso** | GVV-9, skill `gvv-guion-grafico`, paso 5: **guion gráfico del enfoque B montado (es y en) y miniatura hecha; falta que la persona los apruebe (Q-28) y también los rótulos (Q-29)**. No se anima antes. Pasados `plan.py`, el `check` de las dos piezas (solo falta el sonido) y tres lectores. Provisionales, con marca amarilla: el programa (`P-wf1y7h`, devuelta a `gvig` el 2026-12-24, Q-27) y Tarkor (`P-aaxqv7`, sin entregar; falta la captura en inglés). Con el sí: animar, poner música y avisar a `gvsm` de los rótulos y de lo aprendido (Q-26). **La pieza, solo en local** (Q-14): `content/proyectos/galivelop/2026-12-23/`; lo rechazado, en `enfoques/rechazado/` |
+| **Siguiente paso** | GVV-9: **la presentación (es y en) está animada**; el `check` de las dos solo pide la música. 1) Que la persona vea los borradores con voz y sin música (`media/borrador.mp4` de cada pieza). 2) Al llegar la música (`P-h7jkhy`, a `galivelop-music-generator`): `video/music.wav`, huella en `musicMarks`, `render`, subtítulos y `share.md`. Si se mueve un corte, la huella cambia y hay que avisarles. Provisionales, con marca amarilla: el programa (`P-wf1y7h`, devuelta a `gvig`) y Tarkor (`P-aaxqv7`, sin entregar; falta la captura en inglés). `gvsm` ya sabe los rótulos (`P-k242e3`); al acabar, lo aprendido (Q-26). **La pieza, solo en local** (Q-14): `content/proyectos/galivelop/2026-12-23/`; el guion aprobado, en `enfoques/aprobado/` |
 | **Check** | `python3 -B -m unittest discover -s tests`, `python3 .claude/gw/scripts/config.py validate`: verde (98 pruebas, unos 3 min) |
 
 ## Decisiones de la persona (2026-12-22)
