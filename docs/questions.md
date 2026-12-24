@@ -318,10 +318,12 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-36
 - Refs: GVV-6
-- Status: open
+- Status: answered
 - Asked: 2026-12-24
 - Question: ¿Aceptamos P-d71x96 de gvsm (vídeo de Tarkor «Soy fan de la simetría»: prueba de las escenas 5 a 7 con voz y luego el vídeo entero en es y en, objetivo 2026-12-29) y va antes que lo que falta de GVV-29? a) sí b) sí, pero primero GVV-29 c) no
 - Recommendation: a: es lo más urgente y la prueba de las escenas 5 a 7 tiene todo su material; al 29 se llega solo si la voz y la música del resto llegan a tiempo, y así se le dice a gvsm
+- Answer: sin aceptar todavía: el vídeo no le convence y quiere rehacerlo (2026-12-24); avisado a gvsm en el hilo
+- Answered: 2026-12-24
 
 ## Q-37
 - Refs: GVV-6
