@@ -230,3 +230,10 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: a: al terminar la prueba, un aviso a gvsm con lo aprendido
 - Answer: a
 - Answered: 2026-12-23
+
+## Q-27
+- Refs: GVV-9
+- Status: open
+- Asked: 2026-12-24
+- Question: Entrega P-wf1y7h de gvig: las ocho láminas valen, pero el faro de las dos capturas (franjas y nubes) no es el del cierre (torre lisa), y en las escenas 8 y 9 tienen que ser el mismo. a) devolver solo las capturas, para repetirlas con la toma-2 b) aceptar todo, con dos faros distintos c) aceptar las capturas y pedir otro cierre con el faro de franjas
+- Recommendation: a: el programa a 512×512 y 8 pasos, con el texto y la semilla de la toma-2, debería dar el faro liso del cierre; lo demás se acepta
