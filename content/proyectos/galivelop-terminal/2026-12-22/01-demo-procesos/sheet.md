@@ -5,6 +5,8 @@ Prueba de `gw-media-video` (SM-124). `demo`, 25 s, 1920×1080, es. Sin publicar.
 - **Tema, tipo, duración y contenidos:** elegidos por la persona el 2026-12-22 (los cuatro, la opción recomendada).
 - **Contenidos:** pantallas copiadas por el agente de una captura real; sin voz ni imágenes generadas.
 
+Se hizo con música por código, retirada en GVV-40: para volver a renderizarla hay que pedir su música.
+
 ## Brand
 
 | Dato | Valor | Fuente (`galivelop-terminal` @ `adf1bed`) |

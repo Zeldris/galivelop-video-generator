@@ -23,7 +23,7 @@ música, sonidos, voces, imágenes ni 3D: los pide. Sus diez funciones, con lo q
 | **Pieza** | La carpeta de un vídeo: hoja, escenas, música, vídeo y portada |
 | **Hoja** (`sheet.md`) | Datos comprobados, con su fuente, y la marca usada |
 | **Escenas** (`video/index.html`) | Lo que se ve, animado y grabado con el navegador |
-| **Partitura** (`video/score.mjs`) | La música por código. Solo en piezas ya hechas; las nuevas llevan música de su generador |
+| **Partitura** (`video/score.mjs`) | La música por código, retirada (GVV-40): el motor y la Cartela rechazan la pieza que la tenga |
 | **Guion gráfico** | Fotogramas fijos con el plan de planos, ritmo y sonido; se aprueba antes de animar |
 | **Guion de sonido** (`video/sound.json`) | Qué suena en cada marca y qué silencios son a propósito |
 | **Cartela** | Entrada y cierre fijos de Galivelop, puestos sobre el vídeo terminado |
@@ -72,7 +72,7 @@ Mismas rutas que en `galivelop-social-manage`.
 
 | Ruta | Qué es |
 |---|---|
-| `.claude/skills/gw-media-video/` | La skill y su motor (`video.mjs`, `kit.js`, `synth.mjs`), con los créditos y la licencia de brag |
+| `.claude/skills/gw-media-video/` | La skill y su motor (`video.mjs`, `kit.js`, `sound.mjs`), con los créditos y la licencia de brag |
 | `.claude/gw/gw-media-video.md` | La nota del proyecto: destinos, marca común, rutas y qué no sale nunca |
 | `content/marca/cartela/` | La Cartela aprobada. Solo 1920×1080 y sin voz |
 | `content/marca/faro/` | La entrada y el cierre del faro (GVV-29); qué tipos los llevan, en [`video-guide.md`](video-guide.md#entrada-y-cierre-por-tipo). Solo 1920×1080 a 30 imágenes por segundo |
@@ -106,7 +106,8 @@ las horas de render. Una Clase es **fuerte** con 4 o más de media en dos vídeo
 - **D-4** (persona, 2026-12-22): repo público con la licencia dual del taller; `encargos/` queda fuera de git. Prefijo del repo: `gvv` (`gvvg` es el de voces).
 - **D-5** (persona, 2026-12-23): este repo maqueta y diseña; el guion, el título y la descripción los escribe `galivelop-social-manage`.
 - **D-6** (persona, 2026-12-23): música y sonidos, voces e imágenes se piden siempre a sus generadores.
-- **D-7** (persona, 2026-12-23): la Partitura por código deja de usarse en vídeos nuevos; las piezas hechas no se tocan.
+- **D-7** (persona, 2026-12-23): la Partitura por código deja de usarse en vídeos nuevos; las piezas hechas no se tocan. Retirada
+  del motor el 2026-12-24 (Q-6, GVV-40): la música la hace `galivelop-music-generator`.
 - **D-8** (persona, 2026-12-23): el primer vídeo del canal es la presentación de Galivelop, con guion nuevo; la historia de Tarkor va después.
 - **D-9** (persona, 2026-12-24, Q-4): los demás repos piden los vídeos solo por `gvsd`. Su copia de la skill queda para piezas propias sencillas, sin Entrega de
   este repo.

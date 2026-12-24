@@ -1,11 +1,14 @@
 """El motor de vídeo de la skill `gw-media-video` (SM-124): piezas mínimas en una carpeta temporal."""
 
+import io
 import json
+import math
 import os
 import shutil
 import subprocess
 import tempfile
 import unittest
+import wave
 import zlib
 from pathlib import Path
 
@@ -15,7 +18,6 @@ ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / ".claude" / "skills" / "gw-media-video" / "scripts"
 PLAYWRIGHT = playwright_dir()
 NODE = shutil.which("node")
-SCORE = "export default (track, d) => { track.pluck(0, 60); };\n"
 CARD = '<p id="a" data-read style="left:20px;top:20px">Hola mundo</p>'
 
 
@@ -35,7 +37,24 @@ MISSING = _missing()
 NO_FFMPEG = "" if shutil.which("ffmpeg") and shutil.which("ffprobe") else "no hay ffmpeg y ffprobe"
 
 
+def tone(seconds):
+    """Un WAV de prueba de `seconds` segundos, en bytes: la música de la pieza base."""
+    rate, out = 48000, io.BytesIO()
+    with wave.open(out, "wb") as wav:
+        wav.setnchannels(1)
+        wav.setsampwidth(2)
+        wav.setframerate(rate)
+        wav.writeframes(b"".join(int(3000 * math.sin(2 * math.pi * 330 * n / rate)).to_bytes(2, "little", signed=True)
+                                 for n in range(round(seconds * rate))))
+    return out.getvalue()
+
+
 class Case(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.music = tone(1.2)
+
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -43,13 +62,18 @@ class Case(unittest.TestCase):
         self.piece = self.tmp / "piece"
         (self.piece / "video").mkdir(parents=True)
 
-    def write(self, body=CARD, seek="", *, duration="1.2", poster="0.5", score=SCORE):
+    def write(self, body=CARD, seek="", *, duration="1.2", poster="0.5", score=None):
         (self.piece / "video" / "index.html").write_text(
             '<!doctype html><meta charset="utf-8"><meta name="gw-size" content="320x180"><style>*{margin:0}'
             "body{position:relative;width:320px;height:180px;overflow:hidden;background:#fff}"
             f"p{{position:absolute;font:24px/1 sans-serif}}</style><body>{body}"
             f"<script>window.video={{duration:{duration},poster:{poster},seek(t){{{seek}}}}}</script>", encoding="utf-8")
-        (self.piece / "video" / "score.mjs").write_text(score, encoding="utf-8")
+        (self.piece / "video" / "music.wav").write_bytes(self.music)
+        score_file = self.piece / "video" / "score.mjs"
+        if score is None:
+            score_file.unlink(missing_ok=True)
+        else:
+            score_file.write_text(score, encoding="utf-8")
 
     def run_video(self, mode, *args, cwd=None, **env):
         env = {**os.environ, "GW_PLAYWRIGHT_DIR": PLAYWRIGHT, "GW_VIDEO_WORKERS": "2", **env}
@@ -69,25 +93,6 @@ class Case(unittest.TestCase):
 
 @requires("" if NODE else "no hay node")
 class NoBrowser(Case):
-    def test_score_with_nan_is_an_error(self):
-        code = ("import(process.argv[1]).then(({track,wav})=>{const s=track(.2);s.pluck(0,Number(process.argv[2]));"
-                "console.log(wav(s).length)}).catch(e=>{console.error(e.message);process.exit(1)})")
-        run = [NODE, "-e", code, (SCRIPTS / "synth.mjs").as_uri()]
-        self.assertEqual(subprocess.run([*run, "60"], capture_output=True, text=True).stdout.strip(), "35324")
-        bad = subprocess.run([*run, "x"], capture_output=True, text=True)
-        self.assertIn("the score is not a finite sound", bad.stderr)
-        self.assertEqual(bad.returncode, 1)
-
-    def test_note_with_an_invalid_start_length_or_pan_is_an_error(self):
-        code = ("import(process.argv[1]).then(({track})=>{const s=track(.2);s.pluck(...JSON.parse(process.argv[2])"
-                ".map(Number))}).catch(e=>{console.error(e.message);process.exit(1)})")
-        run = [NODE, "-e", code, (SCRIPTS / "synth.mjs").as_uri()]
-        for field, note in (("start", ["x", 60]), ("length", [0, 60, 0.1, 0, "x"]), ("pan", [0, 60, 0.1, "x"])):
-            with self.subTest(field):
-                bad = subprocess.run([*run, json.dumps(note)], capture_output=True, text=True, timeout=60)
-                self.assertIn("a note has an invalid start, length or pan", bad.stderr)
-                self.assertEqual(bad.returncode, 1)
-
     def test_playwright_dir_wins_over_the_current_folder(self):
         for name in ("here", "there"):
             package = self.tmp / name / "node_modules" / "playwright"
@@ -232,7 +237,7 @@ class Render(Case):
         # El fotograma 1 no cae en los pasos de `check` y lo dibuja la segunda página.
         late = "if(Math.abs(t-1/30)<.005)document.getElementById('b').style.background='url(late.png)'"
         cases = (("late.png", {"seek": late}, {}),
-                 ("the score is not a finite sound", {"score": SCORE.replace("60", "NaN")}, {}),
+                 ("music by code was removed", {"score": "export default () => {};\n"}, {}),
                  ("ffmpeg not found", {}, {"PATH": self.fake_path()}),
                  ("ffmpeg ended with 3", {}, {"PATH": self.fake_path(ffmpeg="exit 3")}))
         for needle, page, env in cases:
