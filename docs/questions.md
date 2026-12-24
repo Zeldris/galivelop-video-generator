@@ -334,14 +334,18 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-38
 - Refs: GVV-6
-- Status: open
+- Status: answered
 - Asked: 2026-12-24
 - Question: Vídeo de Tarkor «Soy fan de la simetría»: ¿qué no te convence? (varias) a) la historia: un icono da para poco b) el ritmo: largo o tarda en arrancar c) el tono o la voz d) cómo se ve e) otra cosa
 - Recommendation: Ninguna: es el gusto de la persona. Pista de los lectores en frío: lo mejor es la moneda (escena 7) y la parte de las notas suena a manual
+- Answer: a: habla más de lo que hace gvig que de Tarkor en sí; se puede mejorar si la persona da pautas más claras
+- Answered: 2026-12-24
 
 ## Q-39
 - Refs: GVV-6
-- Status: open
+- Status: answered
 - Asked: 2026-12-24
 - Question: ¿Cuánto cambiamos del vídeo de Tarkor? a) la misma historia contada de otra forma, con la moneda en el centro y más corta b) otra historia sobre Tarkor c) empezar de cero, sin dar nada por fijo
 - Recommendation: a: la historia es real, tiene sorpresa y ya están los diez dibujos; si lo que falla es la propia historia, b
+- Answer: el vídeo tiene que hablar de Tarkor; el resto se decide con las pautas de la persona
+- Answered: 2026-12-24
