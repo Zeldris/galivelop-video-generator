@@ -1,7 +1,10 @@
 """La entrada y el cierre del faro sobre un vídeo ya hecho (`content/marca/faro`, GVV-29): montaje y rechazos."""
 
+import array
 import json
+import math
 import os
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -14,6 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "content" / "marca" / "faro" / "faro.mjs"
 TONE = "sine=frequency=440:sample_rate=48000"
 SRT = "1\n00:00:00,100 --> 00:00:01,000\nHola\n"
+HIGH = "sine=frequency=5000:sample_rate=48000"  # un tono que ni el arpa ni el mar llevan
 TAGS = ("color_space", "color_range", "color_primaries", "color_transfer")
 BT709 = {"color_space": "bt709", "color_range": "tv"}  # como las piezas de la skill
 
@@ -49,6 +53,19 @@ class Faro(unittest.TestCase):
         got = json.loads(run("ffprobe", "-v", "error", "-select_streams", "v", "-show_entries", "stream=" + ",".join(TAGS),
                              "-of", "json", str(self.piece / "media" / "video.mp4")).stdout)["streams"][0]
         self.assertEqual({k: v for k, v in got.items() if v != "unknown"}, tags)
+
+    def remux(self, *before, maps=("0:v", "0:a"), inputs=1):
+        """Rehace el video.mp4 sin recodificar. `before`: opciones de la primera entrada."""
+        video = self.piece / "media" / "video.mp4"
+        old = video.rename(self.tmp / "antes.mp4")
+        args = [*before, "-i", str(old), *(["-i", str(old)] if inputs == 2 else [])]
+        run("ffmpeg", "-loglevel", "error", *args, *[x for m in maps for x in ("-map", m)], "-c", "copy", str(video))
+        old.unlink()
+
+    def samples(self, file, rate):
+        raw = run("ffmpeg", "-loglevel", "error", "-i", str(file), "-map", "0:a", "-ac", "1", "-ar", str(rate),
+                  "-f", "s16le", "-").stdout
+        return array.array("h", raw)
 
     def run_faro(self, *extra, color="#00FF00", lang="es", out=None, **env):
         env = {**os.environ, "GW_PLAYWRIGHT_DIR": PLAYWRIGHT, "TMPDIR": str(self.work), **env}
@@ -178,13 +195,113 @@ class Faro(unittest.TestCase):
         self.rejects("salida.srt ya existe", srt)
         self.assertEqual((self.tmp / "salida.srt").read_text(encoding="utf-8"), "mio")
 
-    @requires(MISSING)
     def test_unreadable_subtitles(self):
+        """Se rechazan antes de abrir el navegador: con uno que no arranca, el que se cuele falla enseguida."""
         self.video()
+        stub = self.tmp / "pega" / "node_modules" / "playwright"
+        stub.mkdir(parents=True)
+        (stub / "index.js").write_text("module.exports = { chromium: { launch() { throw new Error('se ha colado'); } } };\n", encoding="utf-8")
         srt = self.tmp / "piece.srt"
         srt.write_text("no son subtítulos\n", encoding="utf-8")
-        self.rejects("piece.srt", srt)
-        self.assertFalse((self.tmp / "salida.srt").exists())
+        bad = {
+            "no tiene ningún subtítulo": [b"no son subt\xc3\xadtulos\n", b""],
+            "no está en UTF-8": [SRT.replace("Hola", "¡Cámara!").encode("latin-1")],
+            "no se pueden leer los subtítulos": [b"hola\n00:00:00,100 --> 00:00:01,000\nx\n"],
+            "solo se leen 1": [b"1\n00:00:00,100 --> 00:00:01,000\n\n2\n00:00:01,100 --> 00:00:02,000\nb\n"],
+            "mal escritos los tiempos": [SRT.encode() + f"\n9\n{times}\nb\n\n10\n00:00:05,000 --> 00:00:06,000\nc\n".encode() for times in (
+                "00:00:03 --> 00:00:04", "00:03,100 --> 00:03,900", "00:00:03:100 --> 00:00:03:900", "00:00:03,100 -> 00:00:03,900",
+                "00:00:03,100 --> 00:00:04", "00:00:03,100 –> 00:00:03,900", "00:03 --> 00:04")],
+            "se ha colado": [SRT.replace("Hola", text).encode() for text in ("0.1.0 -> 0.2.0", "10:30 -> 11:00", "a --> b")],  # valen
+        }
+        for reason, contents in bad.items():
+            for content in contents:
+                with self.subTest(content):
+                    srt.write_bytes(content)
+                    self.rejects(reason, srt, GW_PLAYWRIGHT_DIR=str(self.tmp / "pega"))
+                    self.assertFalse((self.tmp / "salida.srt").exists())
+
+    def test_a_broken_video(self):
+        (self.piece / "media" / "video.mp4").write_bytes(b"roto")
+        self.rejects("no se puede leer")
+
+    def test_a_missing_program_is_not_a_broken_video(self):
+        self.video()
+        for there, gone in (("ffmpeg", "ffprobe"), ("ffprobe", "ffmpeg")):
+            with self.subTest(gone):
+                only = self.tmp / f"sin-{gone}"
+                only.mkdir()
+                (only / there).symlink_to(shutil.which(there))
+                self.rejects(f"falta {gone}: instala ffmpeg", PATH=str(only))
+
+    def test_a_rotated_video(self):
+        self.video()
+        self.remux("-display_rotation", "90")
+        self.rejects("tiene un giro de 90")
+
+    def test_a_picture_that_starts_late(self):
+        self.video()
+        self.remux("-itsoffset", "0.4", maps=("0:v", "1:a"), inputs=2)
+        self.rejects("no empieza en el segundo 0")
+
+    @requires(MISSING)
+    def test_each_sound_in_its_place(self):
+        """La pieza, cuyo sonido empieza 0,4 s después que su imagen, y el cierre."""
+        self.video(sound=HIGH)
+        self.remux("-itsoffset", "0.4", maps=("1:v", "0:a"), inputs=2)
+        done = self.run_faro()
+        self.assertEqual(done.returncode, 0, done.stderr)
+        rate = 48000
+        out = self.samples(self.out, rate)
+
+        def tone(start, end):
+            """La amplitud de los 5000 Hz entre esos segundos."""
+            part = out[round(start * rate):round(end * rate)]
+            step = 2 * math.pi * 5000 / rate
+            return 2 / len(part) * math.hypot(sum(x * math.cos(step * i) for i, x in enumerate(part)),
+                                              sum(x * math.sin(step * i) for i, x in enumerate(part)))
+
+        loud = tone(3.8, 4.4)
+        self.assertGreater(loud, 1000)
+        for start, end in ((0.5, 3.1), (3.22, 3.55), (4.6, 5.5)):
+            self.assertLess(tone(start, end), loud / 20, (start, end))
+        self.assertGreater(tone(3.63, 3.73), loud / 2)
+        # El cierre suena desde el final de la pieza: se parece a su archivo ahí y no en otro sitio.
+        rate = 8000
+        want = self.samples(SCRIPT.parent / "sonido" / "cierre.flac", rate)[:3 * rate]
+        start = round((96 + 40) / 30 * rate)
+        got = self.samples(self.out, rate)[start:start + len(want)]
+        alike = sum(a * b for a, b in zip(want, got)) / math.sqrt(sum(a * a for a in want) * sum(b * b for b in got))
+        self.assertGreater(alike, 0.9)
+
+    @requires(MISSING)
+    def test_ffmpeg_does_not_read_the_standard_input(self):
+        """Sin `-nostdin`, ffmpeg se come las líneas del `while read` que llame a la herramienta."""
+        self.video()
+        shim = self.tmp / "bin" / "ffmpeg"
+        shim.parent.mkdir()
+        log = self.tmp / "ffmpeg.log"
+        shim.write_text(f'#!/bin/sh\nprintf \'%s\\n\' "$1 $2 $3 $4" >> \'{log}\'\nexec \'{shutil.which("ffmpeg")}\' "$@"\n')
+        shim.chmod(0o755)
+        srt = self.tmp / "piece.srt"
+        srt.write_text(SRT, encoding="utf-8")
+        # Con la salida de subtítulos ocupada por un enlace roto no llega a guardarse nada.
+        os.symlink(self.tmp / "no" / "hay.srt", self.tmp / "salida.srt")
+        self.rejects("no se pudieron guardar los subtítulos", srt, PATH=f"{shim.parent}{os.pathsep}{os.environ['PATH']}")
+        calls = log.read_text().splitlines()
+        self.assertTrue(calls)
+        self.assertEqual([c for c in calls if "-nostdin" not in c.split()], [])
+
+    @requires(MISSING)
+    def test_the_closing_link_in_each_language(self):
+        js = ("const {createRequire}=require('module');const {pathToFileURL}=require('url');"
+              "const {chromium}=createRequire(process.argv[1]+'/x.js')('playwright');"
+              "(async()=>{const b=await chromium.launch();const p=await b.newPage();"
+              "await p.goto(pathToFileURL(process.argv[2]).href);const out={};"
+              "for(const l of ['es','en'])out[l]=await p.evaluate((l)=>{window.setup('#00FF00',l);"
+              "return document.getElementById('url').textContent},l);"
+              "console.log(JSON.stringify(out));await b.close()})()")
+        done = run(NODE, "-e", js, PLAYWRIGHT, str(SCRIPT.parent / "faro.html"))
+        self.assertEqual(json.loads(done.stdout), {"es": "galivelop.com/es/taller", "en": "galivelop.com/workshop"})
 
     def test_without_playwright(self):
         self.video()

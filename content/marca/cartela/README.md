@@ -1,6 +1,7 @@
 # Cartela fija de Galivelop
 
-SM-124. Entrada y cierre de todos los vídeos, aprobada por la persona el 2026-12-22. Se pone **encima** de un vídeo ya hecho, sin tocarlo: fondo oscuro,
+SM-124. Entrada y cierre fijos, aprobados por la persona el 2026-12-22; qué tipos de vídeo la llevan, en la
+[guía de vídeo](../../../docs/video-guide.md#entrada-y-cierre-por-tipo). Se pone **encima** de un vídeo ya hecho, sin tocarlo: fondo oscuro,
 logo y nombre quietos; un borde inclinado con el color del proyecto lo destapa y, al final, lo vuelve a tapar.
 
     GW_PLAYWRIGHT_DIR=../galivelop node content/marca/cartela/cartela.mjs <pieza> <salida.mp4> "#6C5CE7" "línea del cierre"
@@ -23,8 +24,6 @@ skill, que cierran con ella. La tabla es para los que no la dan:
 | Tipo | Línea |
 |---|---|
 | comercial | `Hablemos · galivelop.com` |
-| presentación | `Conócelo en el Portal` |
-| taller | no lleva cartela: la entrada y el cierre del [faro](../faro/README.md) |
 | novedad | `<proyecto> <versión> · <dónde conseguirla>` |
 | demo | `Pruébalo · <dirección del repo o de la guía>` |
 | dato | `Cómo se midió · <dónde está la medida>` |
