@@ -30,3 +30,24 @@ con cualquier vídeo. Se quitó del repo; está en el historial (`7d1938b`).
 **Lo que vale, aprobado por la persona el 2026-12-22** («vale esta perfecto») tras verlo en la demo de GVTerm ([`content/marca/cartela/`](../content/marca/cartela/README.md)): una cartela fija, sin arte ni escena (fondo oscuro de empresa, logo y nombre; en el cierre,
 una línea según el tipo), que se retira con un solo movimiento y destapa el primer fotograma del vídeo, y vuelve igual sobre el
 último. El color del proyecto va solo en el borde de esa transición. Sin melodía propia: suena la música del vídeo.
+
+## Entrada y cierre nuevos (GVV-29, en curso)
+
+La persona, el 2026-12-24, viendo la presentación: la cartela actual es «algo cutre» y quiere una entrada y un cierre mejores, con un
+sonido corporativo, «por ejemplo gaviotas y el sonido del mar». La cartela sigue valiendo hasta que apruebe los nuevos.
+
+Decidido por la persona: el mar y el faro para todos los vídeos (Q-34) y la entrada al principio de todos, también de la presentación
+(Q-33). Primera versión muda, por aprobar (Q-35), solo en local: `content/proyectos/galivelop/2026-12-23/marca/`. Sonido: `P-afnkdj`.
+
+Propuesta:
+
+- El mundo de la presentación pasa a ser el de la casa: mar grabado y faro. Entrada de unos 3 s: ola, destello del faro, «Galivelop».
+  Cierre de unos 6 s: el faro barre, sale el nombre y la línea según el tipo; el mar se apaga.
+- Sonido: una ola, una gaviota lejos y tres o cuatro notas propias; el cierre es el mismo motivo, más largo. Lo hace
+  `galivelop-music-generator`; aquí no se fabrican efectos.
+- Lo que falló en la primera prueba (`7d1938b`): competían con el vídeo y sus imágenes no casaban con las del proyecto. Por eso son
+  cortos y se unen con una ola del color del proyecto.
+- Van delante y detrás del vídeo, sin mover sus tiempos: la huella de la música de cada pieza no cambia.
+- `gvsm` pidió para la presentación que los segundos 0 a 4 fueran algo nuestro funcionando, sin saludo ni logotipo (`P-k242e3`); la persona
+  prefirió la entrada delante: hay que decírselo al entregar.
+- Al montar la presentación, su final del faro pasa a ser el cierre nuevo, sin repetir el nombre dos veces.

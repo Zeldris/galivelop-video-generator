@@ -260,14 +260,52 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-30
 - Refs: GVV-9
-- Status: open
+- Status: answered
 - Asked: 2026-12-24
 - Question: Animación de la presentación (media/borrador.mp4 de cada pieza, con voz y sin música): a) vale b) cambiar algo, decir qué y en qué segundo
 - Recommendation: a: el movimiento sigue el guion aprobado; faltan la música y las dos capturas
+- Answer: b: genial; solo cambiar el segundo 36, donde las líneas claras del agua se mezclan con las letras blancas. Y pasar el vídeo a música para que valoren qué le va
+- Answered: 2026-12-24
 
 ## Q-31
 - Refs: GVV-9
-- Status: open
+- Status: answered
 - Asked: 2026-12-24
 - Question: Cierre en inglés: la voz dice «a small software studio» y el rótulo «A software workshop in Galicia»: a) rótulo «A software studio in Galicia» b) dejar «workshop»
 - Recommendation: a: que se lea lo que se oye
+- Answer: retirada por el agente, sin respuesta de la persona: la voz dice «workshop» (transcrita) y el rótulo ya coincide; el error era del subtítulo, corregido
+- Answered: 2026-12-24
+
+## Q-32
+- Refs: GVV-9
+- Status: answered
+- Asked: 2026-12-24
+- Question: En el vídeo inglés, el texto del juego Tarkor sale en español (no estará en inglés hasta su hito 0.7): a) añadir el rótulo «In Spanish for now» b) dejarlo sin aviso
+- Recommendation: a: quien no lea español sabrá que no es un error
+- Answer: a, y además una transición rápida que deja el texto traducido al inglés encima de la captura
+- Answered: 2026-12-24
+
+## Q-33
+- Refs: GVV-9
+- Status: answered
+- Asked: 2026-12-24
+- Question: Entrada nueva de Galivelop en la presentación: a) al principio de todo, unos 3 s b) la presentación empieza por el pitido y lleva solo el cierre nuevo; la entrada, en los demás vídeos c) tras la primera frase, moviendo los tiempos y la música ya pedida
+- Recommendation: b: gvsm pidió empezar por algo nuestro funcionando, sin logotipo, y así el pitido engancha antes de decir quiénes somos
+- Answer: a
+- Answered: 2026-12-24
+
+## Q-34
+- Refs: GVV-9
+- Status: answered
+- Asked: 2026-12-24
+- Question: Aspecto de la entrada y el cierre nuevos: a) el mar grabado y el faro de la presentación para todos los vídeos, con sonido de mar, gaviota y unas notas propias b) ver antes tres ideas distintas en imágenes fijas
+- Recommendation: a: una sola identidad que se reconoce; cada proyecto la tiñe con su color en la ola que une las dos partes
+- Answer: a
+- Answered: 2026-12-24
+
+## Q-35
+- Refs: GVV-29
+- Status: open
+- Asked: 2026-12-24
+- Question: Primera versión muda de la entrada (3,2 s) y el cierre (6 s) nuevos: a) vale así b) cambiar algo (qué)
+- Recommendation: a: con el sí se monta en la presentación y se fijan los tiempos del sonido (P-afnkdj)
