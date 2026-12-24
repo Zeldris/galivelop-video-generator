@@ -439,3 +439,21 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: a: así la 1.0.0 significa que el estudio cumple lo que ofrece, y una pieza que se resista no la bloquea
 - Answer: a
 - Answered: 2026-12-24
+
+## Q-50
+- Refs: GVV-29
+- Status: answered
+- Asked: 2026-12-24
+- Question: Las ilustraciones del faro (content/marca/faro/img, de P-wf1y7h) se subieron a este repo público sin preguntar, y su petición pedía no hacerlo hasta que saliera el vídeo. a) se quedan b) se quitan, también de la historia de la rama
+- Recommendation: a: la presentación ya está publicada y la herramienta las necesita
+- Answer: a
+- Answered: 2026-12-24
+
+## Q-51
+- Refs: GVV-29
+- Status: answered
+- Asked: 2026-12-24
+- Question: El vídeo del taller de Galivelop IG acaba con zeldris.github.io/Portal-Galivelop y el faro añade galivelop.com/es/taller. a) quitar la primera b) dejar las dos
+- Recommendation: a: una sola dirección, la del cierre
+- Answer: a
+- Answered: 2026-12-24

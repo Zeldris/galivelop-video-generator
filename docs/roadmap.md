@@ -29,14 +29,15 @@ Toda la línea `0.x` es **beta**: puede romper contratos. `1.0.0` es la primera 
 | GVV-4 | Formato cerrado del Encargo, que otro repo rellena al pedir por `gvsd` (`docs/encargo.md`) | hecho |
 | GVV-28 | Método para llegar de la idea al guion gráfico, que aprenda de cada fallo sin limitar | hecho: el método, con su comprobador, usado en la presentación; avisado a gvsm (`A-ychfsp`) |
 | GVV-9 | Guion gráfico con fotogramas fijos, para aprobar antes de animar | aprobado el 2026-12-24 (enfoque B); hecho el 2026-12-24 |
-| GVV-29 | Entrada y cierre nuevos para los vídeos del taller y la presentación, con sonido de casa (mar, gaviotas) pedido a `galivelop-music-generator`: `docs/entradas-y-cierres.md` | en curso: en la presentación, con su sonido, aprobada por la persona el 2026-12-24; falta en los vídeos del taller |
+| GVV-29 | Entrada y cierre nuevos para los vídeos del taller y la presentación, con sonido de casa (mar, gaviotas) pedido a `galivelop-music-generator`: `docs/entradas-y-cierres.md` | en curso: en la presentación, con su sonido, aprobada por la persona el 2026-12-24; en el vídeo del taller de Galivelop IG, a la espera de su música (`P-rcq2hn`) |
+| GVV-40 | Retirar la música por código (Q-6): ni el motor ni la cartela generan sonido; una pieza sin música de `galivelop-music-generator` se rechaza y se dice cómo pedirla | pendiente |
 | GVV-16 | Voz desde `galivelop-voice-generator`, con los tiempos de cada frase | hecho el 2026-12-24 (`scripts/voz.py`) |
 | GVV-12 | Subtítulos `.srt` | hecho el 2026-12-24 (`scripts/subtitulos.py`) |
 | GVV-14 | Imágenes desde `galivelop-image-generator`, y miniatura montada aquí | hecho (2026-12-24; `scripts/imagenes.py` y `scripts/miniatura.mjs`) |
 | GVV-6 | Presentación de Galivelop, es y en (`P-k242e3`) | hecho el 2026-12-24: publicada |
 | GVV-30 | Roadmap de la 0.0.0 a la 1.0.0 con la persona | hecho el 2026-12-24 |
 
-**Se cierra** con la pareja de GVV-29 puesta en los vídeos del taller (Q-46). No espera al 3D ni a Tarkor.
+**Se cierra** con la pareja de GVV-29 puesta en los vídeos del taller (Q-46) y con GVV-40. No espera al 3D ni a Tarkor.
 
 ## `0.2.0` «Movimiento» — esquemas que se mueven y ritmo de cine
 

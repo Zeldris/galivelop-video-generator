@@ -9,9 +9,9 @@
 | Campo | Valor |
 |---|---|
 | **Rama** | `claude/0.1.0-ddd` (sale de `v/0.1.0`) |
-| **Fase / tarea** | 0.1.0: falta GVV-29. Roadmap hasta la 1.0.0, aprobado (GVV-30, `docs/roadmap.md`) |
+| **Fase / tarea** | 0.1.0: faltan GVV-29 y GVV-40. Roadmap hasta la 1.0.0, aprobado (GVV-30, `docs/roadmap.md`) |
 | **Último punto estable** | La fusión de las imágenes y la miniatura (GVV-14), `537b579`, revisada |
-| **Siguiente paso** | Cerrar la 0.1.0. **GVV-29, en curso:** `content/marca/faro/faro.mjs`, en `0d92753` (WIP). Revisada: 12 hallazgos, 8 medios y 4 leves; los arregla un subagente en `agent/GVV-29-faro-revision`. Falta fusionarlos, el check y el CI en verde, rehacer la muestra del taller de Galivelop IG (`#7C5CD6`) y que la persona la vea y diga si `faro/img/` sigue en el repo público. Después, llevar `v/0.1.0` a `main` con sus tres fases y el sí de la persona. Luego la 0.2.0: GVV-31, GVV-32 y GVV-34; Tarkor (`P-d71x96`, sin aceptar) espera el guion de la persona y `gvsm`. `galivelop-anime-generator` lo trabaja la persona en su sesión: aquí no se toca; pedida allí la pareja en 3D (`P-m0jhh7`). Q-37, abierta. No borrar `entrega/` (Q-14) ni `marca/` (`P-m0jhh7`) de `content/proyectos/galivelop/2026-12-23/`. `P-aaxqv7`: `gvsd close` cuando su repo entregue. |
+| **Siguiente paso** | Cerrar la 0.1.0. **GVV-29:** arreglos del faro en `agent/GVV-29-faro-revision` (`812dfce`), en segunda revisión: fusionarlos y pasar el check. El vídeo del taller espera su música (`P-rcq2hn`): al llegar, render y faro. **GVV-40:** quitar la música por código, tras esa fusión. Después, llevar `v/0.1.0` a `main` con sus tres fases y el sí de la persona. Luego la 0.2.0: GVV-31, GVV-32 y GVV-34; Tarkor (`P-d71x96`, sin aceptar) espera el guion de la persona y `gvsm`. `galivelop-anime-generator` lo trabaja la persona en su sesión: aquí no se toca; pedida allí la pareja en 3D (`P-m0jhh7`). Q-37, abierta. No borrar `entrega/` (Q-14) ni `marca/` (`P-m0jhh7`) de `content/proyectos/galivelop/2026-12-23/`. `P-aaxqv7`: `gvsd close` cuando su repo entregue. |
 | **Check** | `python3 -B -m unittest discover -s tests`, `python3 .claude/gw/scripts/config.py validate`: verde (207 pruebas, unos 12 min con el equipo cargado) |
 
 ## Decisiones de la persona (2026-12-22)
@@ -27,6 +27,8 @@
 Enviados el 2026-12-22, sin respuesta aún: A-93ev87, A-xwfb4k, A-cc9kjv, A-akg0nq, A-zqcq88, A-w1g6v3, A-a6nkty, A-1vgrkf (social), A-brrnen (imagen), A-9z2d9s (música), A-ftk5n0 (voz).
 
 Enviado el 2026-12-24: A-ychfsp (social), el método del guion gráfico (GVV-28).
+
+Pedido el 2026-12-24: P-rcq2hn (música), la del vídeo del taller de Galivelop IG, 25 s, huella `c4b9baf6` (GVV-29).
 
 Recibido el 2026-12-23: A-56q3cg (`gvrun`, turnos de GPU y CPU), visto. **Aplicado con el sí de la persona:** `checkWrapper` en `.claude/gw.json` pide turno
 de CPU para el check, y `AGENTS.md` dice que el `check` y el `render` de un vídeo van con `gvrun hold cpu --app gvvideo`. Un `push` puede esperar turno.
