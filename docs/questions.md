@@ -406,28 +406,36 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-46
 - Refs: GVV-30
-- Status: open
+- Status: answered
 - Asked: 2026-12-24
 - Question: ¿Cuándo se cierra la 0.1.0? a) al poner la entrada y el cierre nuevos en los vídeos del taller; el vídeo de Tarkor pasa a la 0.2.0 b) cuando esté entregado también el de Tarkor
 - Recommendation: a: la presentación ya está publicada y Tarkor espera a su guion; no conviene tener la versión abierta por eso
+- Answer: a
+- Answered: 2026-12-24
 
 ## Q-47
 - Refs: GVV-30
-- Status: open
+- Status: answered
 - Asked: 2026-12-24
 - Question: ¿Te vale este orden de versiones, cada una estrenada en un vídeo real? 0.2.0 Movimiento: esquemas y datos animados, y tráiler con cámara y ritmo de cine (Tarkor). 0.3.0 Comprobado: lo que hoy se mira a ojo lo mira un script, y formatos vertical y cuadrado. 0.4.0 Volumen: montar objetos y marca en 3D de galivelop-anime-generator. 0.5.0 Tutoriales: pantalla grabada, voz y capítulos. 0.6.0 Personajes: el primero que actúa, también del repo nuevo. 0.7.0 Taller en orden: saber de qué salió cada vídeo, cola de renders, cortos sacados de un largo y ajustes con las cifras de redes. a) sí b) sí, cambiando algo
 - Recommendation: a: el 2D animado y el tráiler se pueden hacer ya y sirven a Tarkor; el 3D entra cuando el repo nuevo tenga su primer plano, y los personajes, lo más difícil, al final. Si algo no está listo, pasa delante la versión siguiente
+- Answer: a: sí, ese orden
+- Answered: 2026-12-24
 
 ## Q-48
 - Refs: GVV-30
-- Status: open
+- Status: answered
 - Asked: 2026-12-24
 - Question: ¿Cómo medimos en qué somos fuertes? a) al aprobar cada vídeo pones una nota del 1 al 5 a imagen, movimiento, sonido, ritmo y claridad, y el repo apunta solo las rondas de corrección y las horas de render; una pieza es fuerte con 4 o más de media en dos vídeos seguidos b) solo tu opinión en una frase por vídeo c) otra forma
 - Recommendation: a: son pocos datos, salen de cada entrega y dicen si mejoramos y a qué coste
+- Answer: a
+- Answered: 2026-12-24
 
 ## Q-49
 - Refs: GVV-30
-- Status: open
+- Status: answered
 - Asked: 2026-12-24
 - Question: ¿Qué cierra la 1.0.0? a) un vídeo real aprobado de cada clase (esquemas animados, tráiler, 3D, tutorial y personaje), al menos tres de ellas fuertes; dos repos que han pedido y recibido; el formato del encargo y de la entrega fijo y con pruebas; y ningún fallo grave ni medio abierto. La clase que no llegue a fuerte sale marcada como en pruebas b) lo mismo, pero con todas las clases fuertes c) solo contrato fijo, dos repos y sin fallos, como estaba
 - Recommendation: a: así la 1.0.0 significa que el estudio cumple lo que ofrece, y una pieza que se resista no la bloquea
+- Answer: a
+- Answered: 2026-12-24

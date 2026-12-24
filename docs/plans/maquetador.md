@@ -6,6 +6,7 @@
 - **Música y sonidos:** `galivelop-music-generator`.
 - **Voces:** `galivelop-voice-generator`.
 - **Imágenes:** `galivelop-image-generator`, también el fondo de las miniaturas.
+- **3D y personajes:** `galivelop-anime-generator` (desde el 2026-12-24).
 
 Cada función tendrá una orden, un archivo de entrada y una comprobación que falla sola.
 

@@ -9,9 +9,9 @@
 | Campo | Valor |
 |---|---|
 | **Rama** | `claude/0.1.0-ddd` (sale de `v/0.1.0`) |
-| **Fase / tarea** | 0.1.0: sin tarea a medias; GVV-9, GVV-12, GVV-14 y GVV-16, cerradas; plan general aprobado en `docs/plans/maquetador.md` |
+| **Fase / tarea** | 0.1.0: falta GVV-29. Roadmap hasta la 1.0.0, aprobado (GVV-30, `docs/roadmap.md`) |
 | **Último punto estable** | La fusión de las imágenes y la miniatura (GVV-14), `537b579`, revisada |
-| **Siguiente paso** | **GVV-30, roadmap de la 0.0.0 a la 1.0.0, en curso.** Ronda 1 respondida; ronda 2 preguntada (Q-46 a Q-49): anotar las respuestas y reescribir `docs/roadmap.md` y `docs/ddd.md`. `galivelop-anime-generator` ya lo trabaja la persona en su propia sesión: **la prueba de Blender y su DDD son suyos, aquí no se tocan** (aviso `A-fzf39x`). Pedidos allí la entrada y el cierre del taller en 3D: `P-m0jhh7`. Después, **GVV-29** con la pareja 2D, sin esperar al 3D. Tarkor (`P-d71x96`, sin aceptar): esperar el guion de la persona y `gvsm`. Q-37, abierta. No borrar `content/proyectos/galivelop/2026-12-23/entrega/` (Q-14) ni `marca/` (la usa `P-m0jhh7`). `P-aaxqv7`: `gvsd close` cuando su repo entregue. |
+| **Siguiente paso** | Cerrar la 0.1.0. **GVV-29**: poner la entrada y el cierre del faro (la pareja 2D aprobada, con su sonido) en los vídeos del taller, sin esperar al 3D. Y lo que quede de GVV-28 (avisar a `gvsm` del método). Después, llevar `v/0.1.0` a `main` con sus tres fases y el sí de la persona. Luego la 0.2.0: GVV-31, GVV-32 y GVV-34; Tarkor (`P-d71x96`, sin aceptar) espera el guion de la persona y `gvsm`. `galivelop-anime-generator` lo trabaja la persona en su sesión: aquí no se toca; pedida allí la pareja en 3D (`P-m0jhh7`). Q-37, abierta. No borrar `content/proyectos/galivelop/2026-12-23/entrega/` (Q-14) ni `marca/` (la usa `P-m0jhh7`). `P-aaxqv7`: `gvsd close` cuando su repo entregue. |
 | **Check** | `python3 -B -m unittest discover -s tests`, `python3 .claude/gw/scripts/config.py validate`: verde (207 pruebas, unos 12 min con el equipo cargado) |
 
 ## Decisiones de la persona (2026-12-22)
@@ -35,11 +35,11 @@ El primer commit: flujo, skill de vídeo, piezas de prueba y licencias.
 
 ## Hecho (5 últimas)
 
-1. 2026-12-24 — GVV-14: `scripts/imagenes.py` pide a `gvig` las imágenes del plan y monta la entrega comprobada (`docs/imagenes.md`); `scripts/miniatura.mjs` saca la miniatura en cada idioma y comprueba texto, tamaño y contraste (`docs/miniatura.md`). Probadas juntas con una pieza de mentira, no con una petición real a `gvig`. Revisado: 23 hallazgos, arreglados; los leves, en pendientes.
-2. 2026-12-24 — GVV-16: `scripts/voz.py pide` escribe la petición de la locución y `monta` comprueba la entrega y saca `voice.wav`, `cuts.js`, `onda.js` y el guion de los subtítulos (`docs/voz.md`). Con la voz de la presentación da los mismos cortes y la misma onda que los hechos a mano. Revisado: 9 hallazgos, arreglados. Sin arreglar, dos avisos menores: el `pause` de la última frase se ignora sin decirlo, y una carpeta de entrega cuyo nombre empieza por `--` saca la ayuda.
-3. 2026-12-24 — GVV-12: `scripts/subtitulos.py` hace el `.srt` con el guion, los tiempos por frase y las pausas reales de la voz; `|` en el guion marca un cambio a mano. Con la presentación, los comienzos quedan a 150 ms o menos de los hechos a mano. Revisado: 6 hallazgos, arreglados.
-4. 2026-12-24 — GVV-3: Q-4 y Q-5 respondidas por la persona (D-9 y D-10 de docs/ddd.md): los vídeos se piden solo por gvsd y los terminados van fuera de git.
-5. 2026-12-24 — GVV-9: música de la presentación (P-h7jkhy, cerrada) montada y aprobada por la persona el 2026-12-24. Va 15 LU bajo la voz. El crédito del piano, en los dos share.md, es obligatorio al publicar. El audio no se sube a git ni se publica suelto. Para cambiar solo el sonido basta mix sobre media/video.mp4, que es el vídeo sin la entrada.
+1. 2026-12-24 — GVV-30: roadmap de la 0.0.0 a la 1.0.0 en dos rondas con la persona (Q-40 a Q-49; D-11 a D-14). El 3D sale a un repo nuevo, `galivelop-anime-generator`.
+2. 2026-12-24 — GVV-14: `scripts/imagenes.py` pide a `gvig` las imágenes del plan y monta la entrega comprobada (`docs/imagenes.md`); `scripts/miniatura.mjs` saca la miniatura en cada idioma y comprueba texto, tamaño y contraste (`docs/miniatura.md`). Probadas juntas con una pieza de mentira, no con una petición real a `gvig`. Revisado: 23 hallazgos, arreglados; los leves, en pendientes.
+3. 2026-12-24 — GVV-16: `scripts/voz.py pide` escribe la petición de la locución y `monta` comprueba la entrega y saca `voice.wav`, `cuts.js`, `onda.js` y el guion de los subtítulos (`docs/voz.md`). Con la voz de la presentación da los mismos cortes y la misma onda que los hechos a mano. Revisado: 9 hallazgos, arreglados. Sin arreglar, dos avisos menores: el `pause` de la última frase se ignora sin decirlo, y una carpeta de entrega cuyo nombre empieza por `--` saca la ayuda.
+4. 2026-12-24 — GVV-12: `scripts/subtitulos.py` hace el `.srt` con el guion, los tiempos por frase y las pausas reales de la voz; `|` en el guion marca un cambio a mano. Con la presentación, los comienzos quedan a 150 ms o menos de los hechos a mano. Revisado: 6 hallazgos, arreglados.
+5. 2026-12-24 — GVV-3: Q-4 y Q-5 respondidas por la persona (D-9 y D-10 de docs/ddd.md): los vídeos se piden solo por gvsd y los terminados van fuera de git.
 
 ## Pendiente
 
