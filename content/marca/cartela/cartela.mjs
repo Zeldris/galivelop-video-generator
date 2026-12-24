@@ -1,30 +1,30 @@
 #!/usr/bin/env node
 // Pone la cartela fija de Galivelop al principio y al final de un vídeo ya hecho, como una capa encima de él.
-//   GW_PLAYWRIGHT_DIR=../galivelop node cartela.mjs <pieza> <salida.mp4> <#color del proyecto> ["línea del cierre"]
-// Usa <pieza>/media/video.mp4 y su video/score.mjs: la música es la del vídeo, alargada bajo las dos cartelas.
+//   GW_PLAYWRIGHT_DIR=../galivelop node cartela.mjs <pieza> <salida.mp4> <#color del proyecto> ["línea del cierre"] [música]
+// Usa <pieza>/media/video.mp4. La música es la del montaje entero, cartelas incluidas, y se pide a su generador; sin ella,
+// la pieza tiene que declarar "silent": true en video/sound.json y el resultado no lleva pista de audio.
 // El sonido se nivela y se comprueba como en los vídeos de la skill (sound.mjs): -14 LUFS.
 import { execFileSync } from 'node:child_process';
-import { constants, copyFileSync, existsSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { constants, copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { mount } from '../../../.claude/skills/gw-media-video/scripts/sound.mjs';
-import { track, wav } from '../../../.claude/skills/gw-media-video/scripts/synth.mjs';
+import { measure, mount, scoreRejection } from '../../../.claude/skills/gw-media-video/scripts/sound.mjs';
 
 const FPS = 30;
 const [WIDTH, HEIGHT] = [1920, 1080]; // el diseño aprobado es de este tamaño y no se dibuja otro
 const [HOLD, WIPE, END] = [33, 18, 48]; // fotogramas: cartela quieta, transición, cartela final quieta
 const HERE = dirname(fileURLToPath(import.meta.url));
-const [, , folder, target, color, line = ''] = process.argv;
-if (!folder || !target || !/^#[0-9a-f]{6}$/i.test(color ?? '')) throw new Error('uso: node cartela.mjs <pieza> <salida.mp4> <#rrggbb> ["línea"]');
+const [, , folder, target, color, line = '', music] = process.argv;
+if (!folder || !target || !/^#[0-9a-f]{6}$/i.test(color ?? '')) throw new Error('uso: node cartela.mjs <pieza> <salida.mp4> <#rrggbb> ["línea"] [música]');
 if (existsSync(target)) throw new Error(`${target} ya existe; usa otro nombre`);
 const into = dirname(resolve(target));
 if (!statSync(into, { throwIfNoEntry: false })?.isDirectory()) throw new Error(`la carpeta de salida no existe: ${into}`);
 const has = (name) => ['wav', 'flac', 'ogg', 'mp3'].some((x) => existsSync(join(resolve(folder), 'video', `${name}.${x}`)));
 if (has('voice')) throw new Error('la pieza tiene voz y aquí se perdería: falta montarla');
-if (has('music')) throw new Error('la pieza tiene música grabada (video/music.*) y aquí se perdería: falta montarla');
-if (!existsSync(join(resolve(folder), 'video', 'score.mjs'))) throw new Error('la pieza no tiene video/score.mjs, la partitura que la cartela alarga: no se puede montar');
+const retired = scoreRejection(resolve(folder));
+if (retired) throw new Error(retired);
 const video = join(resolve(folder), 'media', 'video.mp4');
 // En JSON: un vídeo hecho por la skill lleva un perfil ICC y, en CSV, ffprobe añade por él un separador al final.
 const probe = (file, entries, ...args) => JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', ...args,
@@ -37,6 +37,34 @@ const frames = count(video);
 if (!(frames > WIPE * 2)) throw new Error(`${video}: no se pudieron contar sus fotogramas o es demasiado corto`);
 const closeAt = HOLD + frames - WIPE;
 const total = HOLD + frames + END;
+// El sonido se decide y se comprueba antes de abrir el navegador.
+const needed = `${(total / FPS).toFixed(3)} s`;
+function silentPiece() {
+  const file = join(resolve(folder), 'video', 'sound.json');
+  if (!existsSync(file)) return false;
+  try { return JSON.parse(readFileSync(file, 'utf8'))?.silent === true; } catch (e) { throw new Error(`video/sound.json no es JSON válido: ${e.message}`); }
+}
+function soundPlan() {
+  if (!music) {
+    if (!has('music') && silentPiece()) return { silent: true, duration: total / FPS };
+    const why = has('music') ? 'la pieza tiene música (video/music.*)' : 'la pieza no declara "silent": true en video/sound.json';
+    throw new Error(`${why}: pide una música para el montaje entero, de ${needed} exactos, y pásala como quinto argumento`);
+  }
+  if (silentPiece()) throw new Error('la pieza declara "silent": true en video/sound.json y se le pasa música: quita una de las dos cosas');
+  const file = resolve(music);
+  let lasts;
+  let loud;
+  try {
+    // Lo que suena de verdad: un archivo cortado a medias sigue declarando en su cabecera la duración entera.
+    lasts = execFileSync('ffmpeg', ['-nostdin', '-loglevel', 'error', '-i', file, '-map', '0:a:0', '-ac', '1', '-ar', '8000', '-f', 's16le', '-'],
+      { maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'pipe'] }).length / 16000;
+    ({ loud } = measure(file));
+  } catch (e) { throw new Error(`la música ${file} no se puede leer como audio (tiene que durar ${needed}): ${e.message}`); }
+  if (!(Math.abs(lasts - total / FPS) <= 0.05)) throw new Error(`la música ${file} dura ${lasts.toFixed(3)} s y tiene que durar ${needed}, lo que el montaje`);
+  if (!(loud > -70)) throw new Error(`la música ${file} es silencio: tiene que sonar y durar ${needed}`);
+  return { music: { file, gain: 0 }, duration: total / FPS };
+}
+const sound = soundPlan();
 function playwright() {
   for (const d of [process.env.GW_PLAYWRIGHT_DIR, process.cwd()].filter(Boolean)) {
     try { return createRequire(join(resolve(d), 'x.js'))('playwright'); } catch { /* la siguiente */ }
@@ -62,16 +90,6 @@ try {
     }
   } finally { await browser.close(); }
 
-  // La música entera se desplaza lo que dura la cartela. Un pad en el segundo 0 se alarga para sonar ya debajo de ella;
-  // si la partitura no lo trae, la cartela inicial queda muda.
-  const lead = HOLD / FPS;
-  const score = track(total / FPS);
-  const shifted = new Proxy(score, { get: (s, k) => (typeof s[k] !== 'function' || k === 'room' || k === 'fade' ? s[k]
-    : k === 'pad' ? (at, m, len, ...r) => (at <= 0 ? s.pad(0, m, len + lead, ...r) : s.pad(at + lead, m, len, ...r))
-      : (at, ...r) => s[k](at + lead, ...r)) });
-  (await import(pathToFileURL(join(resolve(folder), 'video', 'score.mjs')).href)).default(shifted, total / FPS - lead);
-  writeFileSync(join(work, 'score.wav'), wav(score));
-
   // El fotograma 0 del vídeo es su portada: se cambia por el 1 para que no haya destello bajo la transición.
   const F = `[0:v]trim=start_frame=1,setpts=PTS-STARTPTS,tpad=start=${HOLD + 1}:start_mode=clone:stop=${END}:stop_mode=clone[v];`
     + `[1:v]scale=out_color_matrix=bt709:out_range=tv,format=yuva420p,tpad=start=${HOLD - 1}:start_mode=clone[a];`
@@ -87,7 +105,7 @@ try {
   // El sonido se monta en MP4, donde se puede medir; para otra extensión se copian después las dos pistas.
   const out = join(work, `salida${extname(target)}`);
   const mounted = /^\.(mp4|m4v|mov)$/i.test(extname(target)) ? out : join(work, 'sonado.mp4');
-  mount({ music: { file: join(work, 'score.wav'), gain: 0 }, duration: total / FPS }, picture, mounted, work);
+  mount(sound, picture, mounted, work);
   if (mounted !== out) execFileSync('ffmpeg', ['-n', '-loglevel', 'error', '-i', mounted, '-map', '0', '-c', 'copy', out], { stdio: 'inherit' });
   // Copiar y no renombrar: la carpeta temporal puede estar en otro sistema de archivos. COPYFILE_EXCL no pisa nada.
   copyFileSync(out, target, constants.COPYFILE_EXCL);

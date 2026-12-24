@@ -125,19 +125,23 @@ class Tracks(Case):
         self.sound(silences=[{"from": "uno", "to": "dos"}])
         self.assertEqual(self.issues()[0], "")
 
-    def test_a_score_without_sound_json_is_only_warned(self):
-        (self.piece / "video" / "score.mjs").write_text(base.SCORE, encoding="utf-8")
-        issues, warnings = self.issues()
-        self.assertEqual(issues, "")
-        self.assertIn("undeclared silence at", warnings)
-        self.sound()
-        self.assertIn("undeclared silence at", self.issues()[0])
-
-    def test_music_wins_over_the_score(self):
+    def test_a_score_is_rejected_whatever_else_there_is(self):
+        # Si se ejecutara, el error sería el suyo.
         (self.piece / "video" / "score.mjs").write_text("throw new Error('score used')", encoding="utf-8")
-        self.assertEqual(self.prepare()["error"], "score used")
-        self.tone("music.flac")
-        self.assertTrue(self.prepare()["music"]["file"].endswith("music.flac"))
+        needles = ("video/score.mjs: music by code was removed", "delete that file", "`video.mjs brief <piece>`")
+        for name in ("alone", "with music", "silent"):
+            with self.subTest(name):
+                if name == "with music":
+                    self.tone("music.wav")
+                if name == "silent":
+                    (self.piece / "video" / "music.wav").unlink()
+                    self.sound(silent=True)
+                got = self.issues()[0]
+                for needle in needles:
+                    self.assertIn(needle, got)
+        self.sound(cues={"uno": "x"})
+        got = self.node("return s.request(a[0],'pieza',4,a[1])", str(self.piece), CUTS)
+        self.assertIn(needles[0], got.get("error", ""))
 
     def test_music_made_for_other_marks(self):
         self.tone("music.wav")
@@ -168,7 +172,9 @@ class Tracks(Case):
         self.assertRegex(self.issues()[0], r"^the music is [\d.]+ LU under the voice and it must be 12: ")
 
     def test_no_sound_has_to_be_declared(self):
-        self.assertIn("the video has no sound", self.issues()[0])
+        got = self.issues()[0]
+        self.assertIn("the video has no sound", got)
+        self.assertIn("`video.mjs brief <piece>`", got)
         self.sound(silent=True)
         self.assertEqual(self.issues(), ("", ""))
         self.tone("music.wav")
@@ -257,7 +263,6 @@ class Engine(Case):
 
     def test_render_brief_and_mix(self):
         self.write('<script src="cuts.js"></script>' + base.CARD, duration="4")
-        (self.piece / "video" / "score.mjs").unlink()
         (self.piece / "video" / "cuts.js").write_text(f"globalThis.CUTS={json.dumps(CUTS)};", encoding="utf-8")
         self.fails("video.mp4 does not exist: render it first", "mix")
 

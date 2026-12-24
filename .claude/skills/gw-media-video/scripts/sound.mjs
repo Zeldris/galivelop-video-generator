@@ -3,10 +3,8 @@
 // sidechaincompress (it cuts the end at a point that changes from run to run).
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import { pathToFileURL } from 'node:url';
-import { track, wav } from './synth.mjs';
 
 const TARGET = -14; // LUFS of the finished video, +-1
 const PEAK = -1; // dBTP, measured in the MP4
@@ -177,6 +175,12 @@ function silencesOf(file, level, shortest, duration) {
 
 const find = (piece, name) => AUDIO.map((x) => join(piece, 'video', `${name}.${x}`)).find(existsSync);
 
+// Music by code was removed (GVV-40): a piece that still has its score is turned away, so that nobody expects to hear it.
+export function scoreRejection(piece) {
+  return existsSync(join(piece, 'video', 'score.mjs'))
+    ? 'video/score.mjs: music by code was removed; delete that file, and ask for the music with `video.mjs brief <piece>`' : null;
+}
+
 export function readSound(piece, cuts, duration) {
   const file = join(piece, 'video', 'sound.json');
   return existsSync(file) ? parseSound(readFileSync(file, 'utf8'), cuts, duration) : null;
@@ -191,6 +195,8 @@ function readVoice(piece, duration) {
 }
 
 export function request(piece, name, duration, cuts) {
+  const retired = scoreRejection(piece);
+  if (retired) throw new Error(retired);
   const sound = readSound(piece, cuts, duration);
   if (!sound) throw new Error('brief needs video/sound.json: what sounds at each mark (FORMAT.md)');
   if (sound.silent) throw new Error('sound.json says "silent": true: there is no music to ask for');
@@ -203,32 +209,23 @@ export async function prepare(piece, duration, cuts) {
   const { silences: declared, margin, musicMarks, silent } = sound ?? parseSound('{}', cuts, duration);
   const [issues, warnings] = [[], []];
   const plan = { duration, silent, issues, warnings };
-  const own = find(piece, 'music');
-  const score = join(piece, 'video', 'score.mjs');
+  const music = find(piece, 'music');
+  const retired = scoreRejection(piece);
+  if (retired) issues.push(retired);
   if (silent) {
-    const there = [own, find(piece, 'voice'), existsSync(score) && score].filter(Boolean);
+    const there = [music, find(piece, 'voice')].filter(Boolean);
     if (there.length) issues.push(`sound.json says "silent": true, but there is ${there.map((f) => basename(f)).join(', ')}`);
     return plan;
   }
-  let music = own;
-  if (!own && existsSync(score)) {
-    const notes = track(duration);
-    (await import(pathToFileURL(score).href)).default(notes, duration);
-    mkdirSync(join(piece, 'video', 'work'), { recursive: true });
-    music = join(piece, 'video', 'work', 'score.wav');
-    writeFileSync(music, wav(notes));
-  }
   const voice = readVoice(piece, duration);
-  if (!music && !voice) issues.push('the video has no sound: add video/music.wav, or write "silent": true in video/sound.json');
+  if (!music && !voice) issues.push('the video has no sound: add video/music.wav (ask for it with `video.mjs brief <piece>`), or write "silent": true in video/sound.json');
   if (voice) {
     const spoken = lasts(voice.file);
     if (!(spoken <= duration)) issues.push(`${voice.file} lasts ${spoken.toFixed(1)} s and the video ${duration} s: the end would be cut`);
     if (!voice.spans.length) { issues.push(`${basename(voice.file)} is silent`); return plan; }
     plan.voice = voice;
   }
-  // A score without sound.json is a piece made before it existed: it is told, not rejected.
-  const gaps = own || !music || sound ? issues : warnings;
-  const told = (list) => { for (const s of list) gaps.push(`undeclared silence at ${span(s)}: fill it, or add it to "silences" of video/sound.json`); };
+  const told = (list) => { for (const s of list) issues.push(`undeclared silence at ${span(s)}: fill it, or add it to "silences" of video/sound.json`); };
   if (!music) {
     // Voice alone: only pauses long enough to bring music back count.
     if (voice) told(undeclared(silencesOf(voice.file, voice.loud - QUIET, BRIDGE, duration), declared));
@@ -236,18 +233,16 @@ export async function prepare(piece, duration, cuts) {
   }
 
   const { loud } = measure(music, [], ['-t', String(duration)]);
-  if (!(loud > -70)) { issues.push(`${basename(own ?? score)} is silent; if that is on purpose, remove it and write "silent": true in video/sound.json`); return plan; }
-  if (own) {
-    const long = lasts(own);
-    if (long < duration - 0.05 && undeclared([[long, duration]], declared).length) {
-      issues.push(`${basename(own)} lasts ${long.toFixed(1)} s and the video ${sec(duration)} s: it does not cover ${span([long, duration])}`);
-    }
-    if (long > duration + 0.05) warnings.push(`${basename(own)} lasts ${long.toFixed(1)} s and the video ${sec(duration)} s: its end is cut`);
-    const now = sound && fingerprint(duration, sound);
-    if (!musicMarks) warnings.push(`nobody knows which marks ${basename(own)} was made for: write the fingerprint of its brief in "musicMarks" of video/sound.json`);
-    else if (musicMarks !== now) issues.push(`${basename(own)} was made for other marks (${musicMarks}; now ${now}): ask for it again with \`brief\``);
-    told(undeclared(silencesOf(own, loud - QUIET, SILENCE, Math.min(long, duration)), declared));
-  } else told(undeclared(silencesOf(music, loud - QUIET, SILENCE, duration), declared));
+  if (!(loud > -70)) { issues.push(`${basename(music)} is silent; if that is on purpose, remove it and write "silent": true in video/sound.json`); return plan; }
+  const long = lasts(music);
+  if (long < duration - 0.05 && undeclared([[long, duration]], declared).length) {
+    issues.push(`${basename(music)} lasts ${long.toFixed(1)} s and the video ${sec(duration)} s: it does not cover ${span([long, duration])}`);
+  }
+  if (long > duration + 0.05) warnings.push(`${basename(music)} lasts ${long.toFixed(1)} s and the video ${sec(duration)} s: its end is cut`);
+  const now = sound && fingerprint(duration, sound);
+  if (!musicMarks) warnings.push(`nobody knows which marks ${basename(music)} was made for: write the fingerprint of its brief in "musicMarks" of video/sound.json`);
+  else if (musicMarks !== now) issues.push(`${basename(music)} was made for other marks (${musicMarks}; now ${now}): ask for it again with \`brief\``);
+  told(undeclared(silencesOf(music, loud - QUIET, SILENCE, Math.min(long, duration)), declared));
 
   plan.music = { file: music, gain: (voice ? VOICE - PAUSE : TARGET) - loud };
   if (voice) {

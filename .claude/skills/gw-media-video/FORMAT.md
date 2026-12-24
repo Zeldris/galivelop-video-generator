@@ -53,8 +53,7 @@ Detailed art weighs more (about 10 MB for 25 s), and some networks compress hard
 `.wav`, `.flac`, `.mp3` or `.ogg`, as long as the video. It is asked for, not made here ([`CONTENTS.md`](CONTENTS.md)):
 `video.mjs brief <piece>` prints the request from `video/sound.json`.
 
-Pieces made before this have a synthesised `video/score.mjs` instead; it still works, `music.wav` wins over it, and new pieces do
-not use it.
+Music by code was removed: a piece that still has a `video/score.mjs` is rejected. Delete the file and ask for its music.
 
 ## Sound script, `video/sound.json` (optional)
 
@@ -73,7 +72,7 @@ not use it.
 - `margin`: LU of the music under the voice, 18 by default, from 6 to 40.
 - `musicMarks`: the fingerprint of the brief the music was made from. If the length, a cue or a silence moves later, `check` rejects
   the music. Without it, only a warning.
-- `"silent": true`: a video without sound on purpose. It has no audio track, so no music, voice or score may be there.
+- `"silent": true`: a video without sound on purpose. It has no audio track, so no music or voice may be there.
 
 ## Narration (optional)
 
