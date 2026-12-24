@@ -11,7 +11,7 @@
 | **Rama** | `claude/0.1.0-ddd` (sale de `v/0.1.0`) |
 | **Fase / tarea** | 0.1.0: sin tarea a medias; GVV-9, GVV-12, GVV-14 y GVV-16, cerradas; plan general aprobado en `docs/plans/maquetador.md` |
 | **Último punto estable** | La fusión de las imágenes y la miniatura (GVV-14), `537b579`, revisada |
-| **Siguiente paso** | **Reescribir el vídeo de Tarkor** (`P-d71x96`, vista, sin aceptar): a la persona no le convence «Soy fan de la simetría» (2026-12-24) y `gvsm` está avisado de que no siga con el borrador 4 ni cuente con el 29. Habla más de `gvig` que de Tarkor (Q-38): el nuevo va de Tarkor en sí. Falta recoger las pautas de la persona; luego, tres enfoques con `gvv-guion-grafico`. Q-37, abierta. Después, lo que falta de **GVV-29**: entrada y cierre de 6 s (`marca/sonido/`) en los vídeos del taller. No borrar `content/proyectos/galivelop/2026-12-23/entrega/`, solo en local (Q-14). `P-aaxqv7`, recogida: `gvsd close P-aaxqv7` cuando su repo haga `gvsd deliver` (ya recordado). |
+| **Siguiente paso** | Lo que falta de **GVV-29**: la entrada y el cierre de 6 s (`marca/sonido/`) en los vídeos del taller. **Tarkor (`P-d71x96`, vista, sin aceptar): esperar.** La persona prepara el guion nuevo con `gvsm` y nos lo mandan guionizado (2026-12-24); irá de Tarkor en sí, no de `gvig`. No montar nada del borrador 4 ni preguntar pautas. Q-37, abierta. No borrar `content/proyectos/galivelop/2026-12-23/entrega/`, solo en local (Q-14). `P-aaxqv7`, recogida: `gvsd close P-aaxqv7` cuando su repo haga `gvsd deliver` (ya recordado). |
 | **Check** | `python3 -B -m unittest discover -s tests`, `python3 .claude/gw/scripts/config.py validate`: verde (207 pruebas, unos 12 min con el equipo cargado) |
 
 ## Decisiones de la persona (2026-12-22)
