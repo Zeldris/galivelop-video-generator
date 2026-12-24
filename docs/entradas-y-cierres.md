@@ -51,6 +51,8 @@ Cómo es:
   cortos y se unen con una ola del color del proyecto.
 - Recomendación, sin decidir: que las parejas de los demás tipos compartan el motivo sonoro y cambien la imagen.
 - Van delante y detrás del vídeo, sin mover sus tiempos: la huella de la música de cada pieza no cambia.
+- En la presentación, el cierre va dentro del vídeo y es más lento: del final de la voz al último fotograma hay 8 s, y el enlace se lee a
+  los 4,1 s (en la pareja suelta, 6 s y 3,8 s). Su sonido se pide con esos tiempos.
 - Todo render lleva su portada en el fotograma 0. Al poner la entrada delante, ese fotograma se ve como un destello: la ola destapa el
   fotograma 1 y en la unión el 0 se cambia por el 1.
 - `gvsm` pidió para la presentación que los segundos 0 a 4 fueran algo nuestro funcionando, sin saludo ni logotipo (`P-k242e3`); la persona
