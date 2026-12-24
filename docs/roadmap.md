@@ -23,7 +23,7 @@ Toda la línea `0.x` es **beta**: puede romper contratos. `1.0.0` es la primera 
 | GVV-4 | Formato cerrado del Encargo, que otro repo rellena al pedir por `gvsd` (`docs/encargo.md`) | hecho |
 | GVV-28 | Método para llegar de la idea al guion gráfico, que aprenda de cada fallo sin limitar | hecho el método, con su comprobador; falta probarlo con la presentación y avisar a gvsm |
 | GVV-9 | Guion gráfico con fotogramas fijos, para aprobar antes de animar | aprobado el 2026-12-24 (enfoque B); animado, falta la música |
-| GVV-29 | Entrada y cierre nuevos de Galivelop, con sonido de casa (mar, gaviotas) pedido a `galivelop-music-generator`: `docs/entradas-y-cierres.md` | en curso: primera versión muda hecha, por aprobar (Q-35); sonido pedido (`P-afnkdj`) |
+| GVV-29 | Entrada y cierre nuevos para los vídeos del taller y la presentación, con sonido de casa (mar, gaviotas) pedido a `galivelop-music-generator`: `docs/entradas-y-cierres.md` | en curso: imagen aprobada (Q-35) y montada en la presentación; falta el sonido (`P-afnkdj`) |
 | GVV-16 | Voz desde `galivelop-voice-generator`, con los tiempos de cada frase | pendiente |
 | GVV-12 | Subtítulos `.srt` | pendiente |
 | GVV-14 | Imágenes desde `galivelop-image-generator`, y miniatura montada aquí | pendiente |

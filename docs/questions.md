@@ -305,7 +305,9 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-35
 - Refs: GVV-29
-- Status: open
+- Status: answered
 - Asked: 2026-12-24
 - Question: Primera versión muda de la entrada (3,2 s) y el cierre (6 s) nuevos: a) vale así b) cambiar algo (qué)
 - Recommendation: a: con el sí se monta en la presentación y se fijan los tiempos del sonido (P-afnkdj)
+- Answer: a, para los vídeos del taller y la presentación; cada tipo de vídeo tendrá su propia intro
+- Answered: 2026-12-24
