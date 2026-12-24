@@ -85,7 +85,8 @@ try {
 
   // El fotograma 0 del vídeo es su portada: se cambia por el 1, para que la ola no destape un destello.
   const layer = 'scale=out_color_matrix=bt709:out_range=tv,format=yuva420p';
-  const F = `[0:v]trim=start_frame=1,setpts=PTS-STARTPTS,tpad=start=${OPEN + 1}:start_mode=clone:stop=${CLOSE}:stop_mode=clone[v];`
+  // La pieza se declara bt709, como la salida: sin etiquetas de color, el overlay convierte mal las capas.
+  const F = `[0:v]setparams=range=tv:colorspace=bt709:color_primaries=bt709:color_trc=bt709,trim=start_frame=1,setpts=PTS-STARTPTS,tpad=start=${OPEN + 1}:start_mode=clone:stop=${CLOSE}:stop_mode=clone[v];`
     + `[1:v]${layer}[a];[2:v]${layer},setpts=PTS+${OPEN + frames}/${FPS}/TB[b];`
     + '[v][a]overlay=eof_action=pass[x];[x][b]overlay=eof_action=pass,format=yuv420p[o]';
   const picture = join(work, 'imagen.mp4');
