@@ -28,3 +28,5 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - Ningún documento dice con qué se monta la entrada sola de la presentación, sin su cierre (GVV-29).
 - `ffmpeg` abortó una vez (código 134) al crear los vídeos de prueba con la máquina cargada (2026-12-24); no se ha repetido.
 - Flujo: `ci-status.py --failed` no pudo leer un registro con secuencias de escape, y el `pre-commit` mete el ledger en el commit y lo deja otra vez modificado.
+- Revisión de GVV-40, leve: la cartela solo rechaza la música muda entera; un tramo largo en silencio dentro de ella pasa sin aviso.
+- Revisión de GVV-40, leve: con `video/score.mjs`, la cartela manda a `video.mjs brief`, que pide la duración del vídeo y no la del montaje (2,7 s más): la música llega corta y se rechaza.
