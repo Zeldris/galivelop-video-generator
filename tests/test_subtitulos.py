@@ -12,6 +12,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -32,6 +33,19 @@ class Cuts(unittest.TestCase):
                          ["Son 3.5 litros en galivelop.com hoy.", "¿Vale?", "Ya…", "Sí!"])
         self.assertEqual(subtitulos.split_line("Hay peras, higos, etc. y nada más.", 1),
                          ["Hay peras, higos, etc. y nada más."])
+
+    def test_abbreviations_and_a_following_lowercase_do_not_end_a_sentence(self):
+        self.assertEqual(subtitulos.split_line("El Dr. Gil vive en EE. UU. desde el 3. Hoy no.", 1),
+                         ["El Dr. Gil vive en EE. UU. desde el 3.", "Hoy no."])
+        for line in ("Espera... y mira.", "Espera… y mira.", "¿Ya? pues sí.", "¡Ya! dijo.", "La Sra. Paz, pág. 2."):
+            with self.subTest(line):
+                self.assertEqual(subtitulos.split_line(line, 1), [line])
+
+    def test_the_first_line_avoids_ending_in_an_article_or_preposition(self):
+        self.assertEqual(subtitulos.wrap("Mañana vamos a regar todas las plantas del jardín de la escuela"),
+                         ["Mañana vamos a regar todas", "las plantas del jardín de la escuela"])
+        self.assertEqual(subtitulos.wrap("We are going to water all of the plants in the garden today"),
+                         ["We are going to water all", "of the plants in the garden today"])
 
     def test_a_long_sentence_is_cut_at_a_comma_else_near_the_middle(self):
         self.assertEqual(subtitulos.split_line(LONG, 1), [
@@ -86,6 +100,33 @@ class Inputs(unittest.TestCase):
         self.assertEqual(subtitulos.parse_silences(log, 4000), [(0, 1500), (3000, 4000)])
 
 
+    def test_a_click_does_not_split_a_pause(self):
+        log = "silence_start: 1\nsilence_end: 1.2\nsilence_start: 1.203\nsilence_end: 1.5\nsilence_start: 1.55\nsilence_end: 2\n"
+        self.assertEqual(subtitulos.parse_silences(log, 4000), [(1000, 1500), (1550, 2000)])
+
+
+class Tools(unittest.TestCase):
+    @unittest.skipUnless(hasattr(os, "killpg"), "sin killpg")
+    def test_a_timeout_kills_the_whole_group(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            note = Path(tmp) / "pid"
+            with mock.patch.object(subtitulos, "TIMEOUT", 0.5, create=True), \
+                    self.assertRaisesRegex(subtitulos.Unreadable, "no se puede ejecutar"):
+                subtitulos.run_tool("sh", "-c", f"sleep 5 & echo $! > '{note}'; wait")
+            child = int(note.read_text())
+            for _ in range(100):
+                stat = Path(f"/proc/{child}/stat")
+                try:
+                    os.kill(child, 0)
+                    if stat.exists() and stat.read_text().rpartition(")")[2].split()[0] == "Z":
+                        break
+                except (ProcessLookupError, FileNotFoundError):
+                    break
+                time.sleep(0.02)
+            else:
+                self.fail("el nieto sigue vivo")
+
+
 class Times(unittest.TestCase):
     def make(self, line, pauses, end=8000):
         return subtitulos.make([line], [(0, end)], pauses, end)
@@ -106,7 +147,7 @@ class Times(unittest.TestCase):
         self.assertIn("Subtítulo 2: sin pausa cerca", warnings[0])
 
     def test_two_cuts_wanting_one_pause(self):
-        subtitles, warnings = self.make("Diez letras | tres | Diez letras", [(3700, 4100)], 8000)
+        subtitles, warnings = self.make("Diez letras | tres | Diez letras", [(3430, 3830)], 8000)
         self.assertEqual(sum("sin pausa" in w for w in warnings), 1, warnings)
         self.assertTrue(all(start < end for start, end, _ in subtitles), subtitles)
         self.assertTrue(all(b[0] - a[1] >= subtitulos.GAP for a, b in zip(subtitles, subtitles[1:])), subtitles)
@@ -114,6 +155,16 @@ class Times(unittest.TestCase):
     def test_cuts_take_their_pauses_in_order(self):
         times = subtitulos.block_times(["aaaa", "aaaa", "aaaa"], 0, 9000, [(2400, 2800), (6300, 6700)])
         self.assertEqual([t[:2] for t in times], [[0, 2470], [2730, 6370], [6630, 9000]])
+
+    def test_a_readable_subtitle_beats_one_more_pause(self):
+        parts = ["Hoy regamos las macetas.", "Fin."]
+        times = subtitulos.block_times(parts, 0, 2500, [(1700, 1900), (2250, 2490)])
+        self.assertEqual([t[:2] for t in times], [[0, 1767], [1834, 2500]])
+
+    def test_a_long_pause_beats_a_slightly_nearer_click(self):
+        parts = ["Regamos las macetas del balcón,", "y luego barrimos el patio."]
+        times = subtitulos.block_times(parts, 0, 5000, [(2350, 2460), (2900, 3500)])
+        self.assertEqual([t[:2] for t in times], [[0, 2970], [3430, 5000]])
 
     def test_a_fast_subtitle_stretches_into_the_pause_and_is_told_if_not_enough(self):
         line = "a" * 40
@@ -205,6 +256,11 @@ class Command(unittest.TestCase):
         self.tone("0")
         self.fails(1, "en silencio")
         self.assertFalse(self.output.exists())
+
+    @media_tools.requires(MISSING)
+    def test_a_voice_too_short_to_measure_is_told(self):
+        self.tone("0.3*sin(440*PI*t)", 0.3)
+        self.fails(1, "demasiado corta para medirla")
 
     @media_tools.requires(MISSING)
     def test_not_audio(self):

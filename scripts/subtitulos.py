@@ -12,6 +12,7 @@ import math
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -26,6 +27,16 @@ NEAR = 1000         # hasta dónde se busca la pausa de un corte
 TOLERANCE = 100     # lo que un tiempo del TSV puede pasar del final del audio
 NOISE_BELOW = 25    # dB bajo la sonoridad integrada: lo que cuenta como silencio
 PUNCTUATION_BONUS = 15  # caracteres de desequilibrio que se aceptan por partir la línea tras un signo
+DANGLING_COST = 20  # y lo que cuesta acabar la primera línea en artículo o preposición
+PAUSE_WEIGHT = 2    # milisegundos de distancia que compensa cada milisegundo de pausa
+SHARE = 0.6         # de su parte proporcional de la frase: el mínimo legible de un subtítulo no pide más...
+FLOOR_MS = 500      # ...ni baja de aquí, salvo que necesite menos
+SPLINTER = 50       # silencios separados por menos son la misma pausa: un clic en medio
+MEASURABLE = 400    # ebur128 no mide menos
+TIMEOUT = 600
+ABBREVIATIONS = {"Dr.", "Dra.", "Sr.", "Sra.", "EE.", "UU.", "núm.", "pág.", "Mr.", "Mrs.", "Ms."}
+DANGLING = set("el la los las un una unos unas al del a ante bajo con contra de desde en entre hacia hasta para por "
+               "según sin sobre tras the an of to in on at by for with from into about over under".split())
 MIN_PART = 12       # una coma no deja suelto un trozo más corto que esto
 HEADER = ["frase", "inicio_s", "fin_s"]
 SENTENCE_END = re.compile(r"([.?!…]+)[\"'»”’)\]]*(?= )")
@@ -51,16 +62,19 @@ def wrap(text):
             continue
         bonus = PUNCTUATION_BONUS if first.rstrip("\"'»”’)]")[-1:] in tuple(",;:.?!…") else 0
         cost = abs(len(first) - len(second)) - bonus
+        if first.split()[-1].lower() in DANGLING:
+            cost += DANGLING_COST
         if best is None or cost < best[0]:
             best = (cost, [first, second])
     return best and best[1]
 
 
 def sentences(text):
-    """El texto partido en sus oraciones. Un punto suelto seguido de minúscula es una abreviatura."""
+    """El texto partido en sus oraciones: un signo seguido de minúscula o el punto de una abreviatura no acaban una."""
     parts, start = [], 0
     for end in SENTENCE_END.finditer(text):
-        if end.group(1) == "." and text[end.end() + 1:end.end() + 2].islower():
+        word = text[:end.end(1)].split()[-1].lstrip("¿¡\"'«“‘([")
+        if text[end.end() + 1:].lstrip("¿¡\"'«“‘([—-")[:1].islower() or word in ABBREVIATIONS:
             continue
         parts.append(text[start:end.end()].strip())
         start = end.end()
@@ -131,7 +145,7 @@ def parse_times(text):
 
 
 def parse_silences(log, duration):
-    """Las pausas que cuenta `silencedetect`, como (inicio, fin) en milisegundos."""
+    """Las pausas que cuenta `silencedetect`, como (inicio, fin) en milisegundos; las separadas por un clic, juntas."""
     found, start = [], None
     for kind, value in re.findall(r"silence_(start|end): (-?[\d.]+(?:e-?\d+)?)", log):
         at = min(max(round(float(value) * 1000), 0), duration)
@@ -142,7 +156,13 @@ def parse_silences(log, duration):
             start = None
     if start is not None:
         found.append((start, duration))
-    return found
+    joined = []
+    for pause in found:
+        if joined and pause[0] - joined[-1][1] < SPLINTER:
+            joined[-1] = (joined[-1][0], pause[1])
+        else:
+            joined.append(pause)
+    return joined
 
 
 def boundary(at):
@@ -158,27 +178,36 @@ def block_times(parts, start, end, pauses):
     """Los [inicio, fin, con_pausa] de los subtítulos de una frase; `con_pausa` habla del corte con el que empieza.
 
     Cada corte va a una pausa de dentro de la frase, en orden y sin repetir, a NEAR como mucho de su sitio
-    proporcional al texto: las más pausas posibles y, con esas, la menor distancia total. El que se queda sin ella cae en
-    su sitio proporcional, o justo detrás del anterior.
+    proporcional al texto. Manda, por este orden: que cada subtítulo tenga un mínimo legible, gastar las más pausas y
+    que estén cerca y sean largas. El corte que se queda sin pausa cae en su sitio proporcional, o justo detrás del
+    anterior.
     """
     total = sum(map(len, parts))
     inside = [pause for pause in pauses if pause[0] > start and pause[1] < end]
-    # (pausas gastadas, inicio del último subtítulo) -> ((cortes sin pausa, distancia), cortes)
-    best = {(0, start): ((0, 0), [])}
+    # El mínimo de cada uno: lo que pide para leerse, sin pasar de lo que la frase le puede dar.
+    floors = [min(max(MIN_MS, len(part) * 1000 // CPS),
+                  max(int(SHARE * (end - start) * len(part) / total), FLOOR_MS)) for part in parts]
+    # (pausas gastadas, inicio del último subtítulo) -> ((lo que falta para los mínimos, cortes sin pausa, coste), cortes)
+    best = {(0, start): ((0, 0, 0), [])}
     for i in range(1, len(parts)):
         place = start + (end - start) * sum(map(len, parts[:i])) // total
         after = {}
-        for (used, since), ((missed, away), cuts) in best.items():
-            options = [(used, (missed + 1, away), boundary(max(place, since + 2 * GAP)) + (False,))]
+        for (used, since), ((short, missed, away), cuts) in best.items():
+            first, last = boundary(max(place, since + 2 * GAP))
+            options = [(used, missed + 1, away, (first, last, False))]
             for j in range(used, len(inside)):
                 distance = abs(sum(inside[j]) // 2 - place)
                 first, last = boundary(inside[j])
                 if distance <= NEAR and first - since >= GAP and last < end:
-                    options.append((j + 1, (missed, away + distance), (first, last, True)))
-            for spent, cost, cut in options:
-                state = (spent, cut[1])
-                if state not in after or cost < after[state][0]:
-                    after[state] = (cost, cuts + [cut])
+                    cost = distance - PAUSE_WEIGHT * (inside[j][1] - inside[j][0])
+                    options.append((j + 1, missed, away + cost, (first, last, True)))
+            for spent, without, cost, cut in options:
+                lacking = short + max(0, floors[i - 1] - (cut[1] - GAP - since))
+                if i == len(parts) - 1:
+                    lacking += max(0, floors[i] - (end - cut[1]))
+                state, value = (spent, cut[1]), (lacking, without, cost)
+                if state not in after or value < after[state][0]:
+                    after[state] = (value, cuts + [cut])
         best = after
     times = [[start, end, True]]
     for first, last, paused in min(best.values(), key=lambda value: value[0])[1]:
@@ -233,11 +262,30 @@ def render(subtitles, offset=0):
                      for n, (start, end, text) in enumerate(subtitles, 1))
 
 
+def kill(process):
+    """Mata la herramienta y lo que haya lanzado; donde no hay grupos de procesos, solo a ella."""
+    if not hasattr(os, "killpg"):
+        process.kill()
+        return
+    try:
+        os.killpg(process.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+
+
 def run_tool(*command):
     try:
-        done = subprocess.run(command, capture_output=True, text=True, errors="replace", timeout=600)
+        process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, errors="replace",
+                                   start_new_session=True)
+        try:
+            out, err = process.communicate(timeout=TIMEOUT)
+        except BaseException:  # también Ctrl-C, que no llega a otra sesión
+            kill(process)
+            process.communicate()
+            raise
     except (OSError, subprocess.TimeoutExpired) as error:
         raise Unreadable(f"no se puede ejecutar {command[0]}: {error}") from None
+    done = subprocess.CompletedProcess(command, process.returncode, out, err)
     if done.returncode:
         last = (done.stderr.strip().splitlines() or ["sin mensaje"])[-1]
         raise Unreadable(f"{command[0]} no puede leer el audio: {last}")
@@ -265,6 +313,8 @@ def listen(path):
     found = re.findall(r"\bI:\s+(-?[\d.]+|-inf) LUFS", ffmpeg("ebur128"))
     loudness = float(found[-1]) if found else -math.inf
     if not loudness > -70:
+        if duration < MEASURABLE:
+            raise Failure(f"La voz {path} es demasiado corta para medirla: dura {duration / 1000} s.")
         raise Failure(f"La voz {path} está en silencio.")
     log = ffmpeg(f"silencedetect=noise={loudness - NOISE_BELOW:.1f}dB:d=0.1")
     return duration, parse_silences(log, duration)
