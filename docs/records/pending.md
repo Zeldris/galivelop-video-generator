@@ -13,3 +13,13 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - Revisión del sonido, leve 9: `FPS` está repetido en `sound.mjs` y `video.mjs`.
 - La cartela no sabe montar una pieza con `music.*` o `voice.*`, y las piezas nuevas llevan siempre `music.*`: hace falta antes de entregar la primera (GVV-6).
 - Revisión del plan por escena, leve: `scripts/plan.py`, `files_on_disk`: no entra en una subcarpeta enlazada de `video/img/`, así que sus archivos sin declarar no se ven.
+- Revisión de la miniatura, leve: `scripts/miniatura.mjs`, `writeAll`: si falla la escritura dice «todo queda como estaba», pero deja creada la carpeta `media/` vacía.
+- Revisión de la miniatura, leve: `tests/test_miniatura.py`: falta el caso de `zoom` (sigue en verde al quitarlo del script), y el `timeout` de `subprocess.run` mata solo a node, no a su grupo de procesos (`start_new_session` y `killpg`).
+- `tests/test_miniatura.py` es lo más lento del check (140-250 s con el equipo cargado): recortar casos o medir los idiomas en paralelo.
+- Miniatura: un borde que tape el relleno de la letra pasa sin aviso (`docs/miniatura.md`, «Lo que no se comprueba»).
+- Revisión de las imágenes, leve: `scripts/imagenes.py pide`: los textos del plan van sin escapar al principio de línea (`~~~`, tres acentos graves, `<!--`, `# Entrega`) y pueden romper el Markdown de la petición.
+- Revisión de las imágenes, leve: `scripts/imagenes.py monta`: un PNG animado o un MP4 llamado `a.png` se monta con su primer fotograma sin aviso, y un WebP animado se rechaza con «¿está entero?».
+- Revisión de las imágenes, leve: `scripts/imagenes.py`, `target_of`: si la carpeta (`días`) existe en NFD y el archivo es nuevo, se crea otra al lado en NFC.
+- Revisión de las imágenes, leve: `scripts/imagenes.py`: al fallar una conversión el mensaje dice «no puede leer el audio». Pasa con más de 16383 px de ancho en WebP, y `plan.py` acepta 17000.
+- Imágenes: con calidad 90, `#fbfcfd` sale `#f9fafd` y `#13212b` sale `#12202c`: podría notarse la costura contra un fondo del color exacto. Mirarlo en la próxima ilustración con zona lisa.
+- El check toma Playwright de `../galivelop/node_modules`: si otra sesión reinstala allí los paquetes a mitad de la tanda, fallan de golpe las pruebas de vídeo con «Playwright not found» (pasó el 2026-12-24). Se evita con una copia de `playwright` y `playwright-core` en otra carpeta y `GW_PLAYWRIGHT_DIR`.

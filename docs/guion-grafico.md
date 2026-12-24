@@ -43,7 +43,7 @@ que se pisan y un archivo de `video/img/` que ninguna imagen del plan declara.
 
 **Son aviso:** una imagen en más de una escena sin `repeat`, una escena solo de texto sin `why`, un hueco entre escenas, una imagen definida que nadie usa,
 un `source` en `pending`, una ilustración de `gvig` pendiente sin `ask` (no saldrá en la petición) o que pide más de
-1.048.576 píxeles (el tope de gvig, perfil `steam-deck-libre`, visto el 2026-12-24: la entregará menor; se puede pedir) un
+1.048.576 píxeles (el tope de gvig, perfil `steam-deck-libre`, visto el 2026-12-24: la entregará menor; se puede pedir), un
 `file` que aún no existe y dos imágenes con el mismo `file` (`imagenes.py monta` no escribe encima del de otra).
 
 ## Casos

@@ -24,7 +24,7 @@ Hecho cuando la frase cuenta el vídeo entero, no su arranque.
    se ven entre sí. Cada uno recibe la promesa, el texto y los hechos comprobados, y devuelve en diez líneas: la idea visual, qué se ve en cada
    tramo, qué imagen lo sostiene, y la miniatura (imagen y de 2 a 4 palabras que completan el título).
 2. Pide a `gvig`, en una sola petición (skill `gvsd-send`), una imagen rápida por miniatura. Las escenas van en boceto, rotuladas como boceto.
-3. Pasa cada miniatura, sola y a tamaño de móvil, por un lector **vistazo**; después se le da el título. Compara lo que cree que es el vídeo con la
+3. Pasa cada miniatura, sola y a tamaño de móvil (336 px de ancho), por un lector **vistazo**; después se le da el título. Compara lo que cree que es el vídeo con la
    promesa. Si no coincide, cambia la miniatura y repite con un lector nuevo.
 4. Enseña los tres juntos, con el mismo formato, lo que entendió cada lector, lo bueno, lo malo y tu recomendación.
 
@@ -33,23 +33,26 @@ Hecho cuando la persona ha elegido uno o una mezcla, con los tres delante.
 ## 3. El plan por escena
 
 Escribe `plan.json` en la carpeta de la pieza y pásale `python3 scripts/plan.py <pieza>`. Decide el origen de cada imagen antes de montar nada: captura real para
-lo que existe, `gvig` para lo que hay que ilustrar y montaje propio solo para lo que es dato, texto o interfaz nuestra.
+lo que existe, `gvig` para lo que hay que ilustrar y montaje propio solo para lo que es dato, texto o interfaz nuestra. A cada imagen que haya que pedir a `gvig` ponle `ask`; lo común a todas va en `look`.
 
 Hecho cuando sale sin fallos y no queda más aviso que el del material por pedir o por llegar: una imagen que se repite lleva su motivo en `repeat`, y
 una escena solo de texto, en `why`.
 
 ## 4. El material
 
-Pide todo lo que falta en una petición por repo, con lo que más tarda primero. Mira cada imagen al llegar, a su tamaño final.
+Pide todo lo que falta en una petición por repo, con lo que más tarda primero. Las imágenes de `gvig` se piden con `scripts/imagenes.py pide` y, al llegar,
+se montan con `scripts/imagenes.py monta` ([`docs/imagenes.md`](../../../docs/imagenes.md)). Mira cada imagen al llegar, a su tamaño final.
 
 Hecho cuando cada imagen del plan existe, la has mirado y es la que dice su origen.
 
 ## 5. El guion gráfico montado
 
 1. Monta los fotogramas fijos con `gw-media-video` (`stills`) y repite `scripts/plan.py`, que ahora compara el plan con los archivos.
-2. Pasa los fotogramas, sin guion, por un lector **sin sonido**, que dice también qué le ofrece el vídeo; si hay dudas, añade otros. Arregla lo que falle.
-3. Repasa los casos de `docs/guion-grafico.md` uno a uno, y di también qué se puede quitar.
-4. Enseña a la persona el guion gráfico, la miniatura, lo que dijeron los lectores y lo que te has saltado, con su porqué.
+2. Monta la miniatura en `video/miniatura.html` y sácala con `node scripts/miniatura.mjs <pieza>` ([`docs/miniatura.md`](../../../docs/miniatura.md)). Pasa
+   `video/work/miniatura-movil.jpg` por un lector **vistazo** nuevo.
+3. Pasa los fotogramas, sin guion, por un lector **sin sonido**, que dice también qué le ofrece el vídeo; si hay dudas, añade otros. Arregla lo que falle.
+4. Repasa los casos de `docs/guion-grafico.md` uno a uno, y di también qué se puede quitar.
+5. Enseña a la persona el guion gráfico, la miniatura, lo que dijeron los lectores y lo que te has saltado, con su porqué.
 
 Hecho cuando la persona lo aprueba. Solo entonces se anima.
 

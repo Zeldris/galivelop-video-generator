@@ -33,6 +33,7 @@ puede perderse en el fondo sin que falle.
 - Borde y sombra del texto: no cuentan. Un texto que solo se lee gracias a ellos falla (hay que darle fondo).
 - Texto dentro de una imagen, un `canvas`, un `::before`/`::after`, un marco o *shadow DOM*, el `value` de un `input`, los
   números de lista y los emojis en color: no se lee.
+- Un borde tan grueso que tape el relleno de la letra: pasa sin aviso.
 - Letras recortadas por `overflow` o `clip-path`, o tapadas o borradas del todo en parte (atenuadas sí se miden).
 - La red desde un *worker*: queda bloqueada (no resuelve nombres), pero puede no contar como fallo.
 - Si se entiende (lo dice el lector en frío de la skill `gvv-guion-grafico`), si completa el título y si gusta (la persona).

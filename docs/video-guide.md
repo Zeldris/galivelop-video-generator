@@ -60,7 +60,7 @@ nada de notificaciones, correos, rutas personales, claves ni otros proyectos.
 - **Título:** tope 100 caracteres; el nuestro, 60, con la tarea primero («Instalar X en la Steam Deck»). Promete solo lo que se ve.
 - **Descripción:** tope 5.000. Dos líneas con lo que se consigue, enlace a la aplicación, versión usada, capítulos y, si la hay, voz generada.
 - **Capítulos:** desde 00:00, tres o más, en orden y de 10 s o más cada uno. Obligatorios en todo largo de más de 3 minutos.
-- **Miniatura:** captura real más 2-4 palabras, distintas del título; se tiene que leer en un móvil.
+- **Miniatura:** captura real más 2-4 palabras, distintas del título; se tiene que leer en un móvil. La saca y la comprueba `node scripts/miniatura.mjs <pieza>` ([`miniatura.md`](miniatura.md)). Las imágenes se piden y se montan con `scripts/imagenes.py` ([`imagenes.md`](imagenes.md)).
 - **Subtítulos:** siempre, `.srt` en español sacado del guion y corregido con lo que se oye. En inglés, solo si el tema tiene público fuera. Los hace `python3 scripts/subtitulos.py <guion.txt> <tiempos.tsv> <voz.wav> <salida.srt>` (`--desde 3.2` si la entrada va delante). La locución se pide y se monta con `scripts/voz.py` ([`voz.md`](voz.md)).
 - **Etiquetas:** pocas; YouTube dice que casi no cuentan, y meter muchas en la descripción es spam.
 - **Contenido sintético:** se declara lo que parezca real. Pantalla real con voz generada: se dice en la descripción aunque no lo exija.

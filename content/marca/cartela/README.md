@@ -11,7 +11,7 @@ logo y nombre quietos; un borde inclinado con el color del proyecto lo destapa y
   queda muda. A -14 LUFS, como los vídeos de la skill. Una pieza con `music.*` o `voice.*` aún no se puede montar: perdería ese sonido;
   una sin `video/score.mjs`, tampoco.
 - **Tamaño:** solo 1920×1080; otro se rechaza, porque el diseño aprobado es ese.
-- **Fotograma 0:** es la cartela, no la portada; la miniatura se sube aparte (`media/poster.jpg`).
+- **Fotograma 0:** es la cartela, no la portada; la miniatura se sube aparte (`media/miniatura.jpg`; en un corto de redes, la portada, `media/poster.jpg`).
 - **Marca:** `#0d171e` y logo sin cambios, de `galivelop/docs/marca.md`; Big Shoulders Display e IBM Plex Sans, OFL (en `fonts/`).
 - **Método de los vídeos:** [créditos](../../../.claude/skills/gw-media-video/CREDITS.md).
 
