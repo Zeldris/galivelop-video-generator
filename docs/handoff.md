@@ -10,9 +10,9 @@
 |---|---|
 | **Rama** | `claude/0.1.0-ddd` (sale de `v/0.1.0`) |
 | **Fase / tarea** | 0.1.0: GVV-9, presentación del canal, animada sobre el guion gráfico aprobado (Q-28, Q-29); plan general aprobado en `docs/plans/maquetador.md` |
-| **Último punto estable** | La fusión del comprobador del plan por escena (GVV-28), revisado; los leves, en `docs/records/pending.md` |
+| **Último punto estable** | La fusión de los subtítulos (GVV-12), revisada |
 | **Siguiente paso** | GVV-9 y GVV-29: la entrada es `entrada-1` (la eligió la persona, según `galivelop-music-generator` en `P-afnkdj`; sha256 cc900aaf…), montada en `media/borrador-entrada.mp4` de los dos idiomas; falta el cierre de 8 s; imagen y música, aprobadas. Al llegar, `marca/suena.sh` lo mezcla sobre `media/borrador.mp4` sin renderizar (niveles de oído: `NIVEL_E`, `NIVEL_C`) y elige la persona. El cierre de la presentación dura 8 s, no 6: avisados. Si se mueve un corte, avisarles. Cerrar `P-aaxqv7` cuando llegue su entrega. Al acabar, entregar `P-k242e3` a `gvsm` (Q-26): decir que la persona prefirió empezar con la entrada y que el final lleva enlace, con el botón debajo. **Solo en local** (Q-14): `content/proyectos/galivelop/2026-12-23/` |
-| **Check** | `python3 -B -m unittest discover -s tests`, `python3 .claude/gw/scripts/config.py validate`: verde (98 pruebas, unos 3 min) |
+| **Check** | `python3 -B -m unittest discover -s tests`, `python3 .claude/gw/scripts/config.py validate`: verde (130 pruebas, unos 2 min) |
 
 ## Decisiones de la persona (2026-12-22)
 
@@ -35,11 +35,11 @@ El primer commit: flujo, skill de vídeo, piezas de prueba y licencias.
 
 ## Hecho (5 últimas)
 
-1. 2026-12-24 — GVV-3: Q-4 y Q-5 respondidas por la persona (D-9 y D-10 de docs/ddd.md): los vídeos se piden solo por gvsd y los terminados van fuera de git.
-2. 2026-12-24 — GVV-9: música de la presentación (P-h7jkhy, cerrada) montada y aprobada por la persona el 2026-12-24. Va 15 LU bajo la voz. El crédito del piano, en los dos share.md, es obligatorio al publicar. El audio no se sube a git ni se publica suelto. Para cambiar solo el sonido basta mix sobre media/video.mp4, que es el vídeo sin la entrada.
-3. 2026-12-23 — GVV-7: `check` rechaza lo que pinta sobre un `<img>` sin `data-over`; `02-demo-barras` y `01-video-taller` (image-generator) no lo pasan hasta declararlo.
-4. 2026-12-22 — 4 hallazgos de la revisión: fuentes y licencias dentro de cada pieza, `ciInstall` con ffmpeg y Playwright, las pruebas de vídeo fallan en CI si falta una herramienta y encuentran Playwright desde un worktree.
-5. 2026-12-22 — investigación de campo en `docs/research/video-campo-2026-12.md`; `gvsd` dado de alta.
+1. 2026-12-24 — GVV-12: `scripts/subtitulos.py` hace el `.srt` con el guion, los tiempos por frase y las pausas reales de la voz; `|` en el guion marca un cambio a mano. Con la presentación, los comienzos quedan a 150 ms o menos de los hechos a mano. Revisado: 6 hallazgos, arreglados.
+2. 2026-12-24 — GVV-3: Q-4 y Q-5 respondidas por la persona (D-9 y D-10 de docs/ddd.md): los vídeos se piden solo por gvsd y los terminados van fuera de git.
+3. 2026-12-24 — GVV-9: música de la presentación (P-h7jkhy, cerrada) montada y aprobada por la persona el 2026-12-24. Va 15 LU bajo la voz. El crédito del piano, en los dos share.md, es obligatorio al publicar. El audio no se sube a git ni se publica suelto. Para cambiar solo el sonido basta mix sobre media/video.mp4, que es el vídeo sin la entrada.
+4. 2026-12-23 — GVV-7: `check` rechaza lo que pinta sobre un `<img>` sin `data-over`; `02-demo-barras` y `01-video-taller` (image-generator) no lo pasan hasta declararlo.
+5. 2026-12-22 — 4 hallazgos de la revisión: fuentes y licencias dentro de cada pieza, `ciInstall` con ffmpeg y Playwright, las pruebas de vídeo fallan en CI si falta una herramienta y encuentran Playwright desde un worktree.
 
 ## Pendiente
 
