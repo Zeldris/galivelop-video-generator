@@ -11,7 +11,7 @@
 | **Rama** | `claude/0.1.0-ddd` (sale de `v/0.1.0`) |
 | **Fase / tarea** | 0.1.0: sin tarea a medias; GVV-9, GVV-12, GVV-14 y GVV-16, cerradas; plan general aprobado en `docs/plans/maquetador.md` |
 | **Último punto estable** | La fusión de las imágenes y la miniatura (GVV-14), `537b579`, revisada |
-| **Siguiente paso** | Lo que falta de **GVV-29**: la entrada y el cierre de 6 s (`marca/sonido/`) en los vídeos del taller. **Tarkor (`P-d71x96`, vista, sin aceptar): esperar.** La persona prepara el guion nuevo con `gvsm` y nos lo mandan guionizado (2026-12-24); irá de Tarkor en sí, no de `gvig`. No montar nada del borrador 4 ni preguntar pautas. Q-37, abierta. No borrar `content/proyectos/galivelop/2026-12-23/entrega/`, solo en local (Q-14). `P-aaxqv7`, recogida: `gvsd close P-aaxqv7` cuando su repo haga `gvsd deliver` (ya recordado). |
+| **Siguiente paso** | **Sesión de diseño del roadmap, de la 0.0.0 a la 1.0.0** (la pide la persona, 2026-12-24; Opus, esfuerzo alto; skills `grilling` y `domain-modeling`): dejar claro qué quiere que sea este repo; más mejoras y una versión propia para animación, 3D (por ejemplo, Blender: no está instalado) y piezas de alto nivel, sin dejar de cumplir las entregas. Sale de `docs/roadmap.md`, que está atrasado (GVV-6: la presentación ya es pública). Después, **GVV-29**. Tarkor (`P-d71x96`, sin aceptar): esperar el guion de la persona y `gvsm`; no montar el borrador 4. Q-37, abierta. No borrar `content/proyectos/galivelop/2026-12-23/entrega/` (Q-14). `P-aaxqv7`: `gvsd close` cuando su repo haga `gvsd deliver`. |
 | **Check** | `python3 -B -m unittest discover -s tests`, `python3 .claude/gw/scripts/config.py validate`: verde (207 pruebas, unos 12 min con el equipo cargado) |
 
 ## Decisiones de la persona (2026-12-22)
