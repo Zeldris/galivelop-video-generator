@@ -315,3 +315,17 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: a: con el sí se monta en la presentación y se fijan los tiempos del sonido (P-afnkdj)
 - Answer: a, para los vídeos del taller y la presentación; cada tipo de vídeo tendrá su propia intro
 - Answered: 2026-12-24
+
+## Q-36
+- Refs: GVV-6
+- Status: open
+- Asked: 2026-12-24
+- Question: ¿Aceptamos P-d71x96 de gvsm (vídeo de Tarkor «Soy fan de la simetría»: prueba de las escenas 5 a 7 con voz y luego el vídeo entero en es y en, objetivo 2026-12-29) y va antes que lo que falta de GVV-29? a) sí b) sí, pero primero GVV-29 c) no
+- Recommendation: a: es lo más urgente y la prueba de las escenas 5 a 7 tiene todo su material; al 29 se llega solo si la voz y la música del resto llegan a tiempo, y así se le dice a gvsm
+
+## Q-37
+- Refs: GVV-6
+- Status: open
+- Asked: 2026-12-24
+- Question: ¿Retiramos P-ghffwg, la música de 70,4 s que pedimos a galivelop-music-generator para la prueba de Tarkor sin voz? a) sí b) no
+- Recommendation: a: la prueba con voz ya tiene su música (B-5-7-sin-golpes, 46,5 s) y la versión sin voz deja de hacer falta
