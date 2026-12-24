@@ -195,9 +195,12 @@ class Faro(unittest.TestCase):
         self.rejects("salida.srt ya existe", srt)
         self.assertEqual((self.tmp / "salida.srt").read_text(encoding="utf-8"), "mio")
 
-    @requires(MISSING)
     def test_unreadable_subtitles(self):
+        """Se rechazan antes de abrir el navegador: con uno que no arranca, el que se cuele falla enseguida."""
         self.video()
+        stub = self.tmp / "pega" / "node_modules" / "playwright"
+        stub.mkdir(parents=True)
+        (stub / "index.js").write_text("module.exports = { chromium: { launch() { throw new Error('se ha colado'); } } };\n", encoding="utf-8")
         srt = self.tmp / "piece.srt"
         srt.write_text("no son subtítulos\n", encoding="utf-8")
         bad = {
@@ -205,17 +208,30 @@ class Faro(unittest.TestCase):
             "no está en UTF-8": [SRT.replace("Hola", "¡Cámara!").encode("latin-1")],
             "no se pueden leer los subtítulos": [b"hola\n00:00:00,100 --> 00:00:01,000\nx\n"],
             "solo se leen 1": [b"1\n00:00:00,100 --> 00:00:01,000\n\n2\n00:00:01,100 --> 00:00:02,000\nb\n"],
+            "mal escritos los tiempos": [SRT.encode() + f"\n9\n{times}\nb\n\n10\n00:00:05,000 --> 00:00:06,000\nc\n".encode() for times in (
+                "00:00:03 --> 00:00:04", "00:03,100 --> 00:03,900", "00:00:03:100 --> 00:00:03:900", "00:00:03,100 -> 00:00:03,900",
+                "00:00:03,100 --> 00:00:04", "00:00:03,100 –> 00:00:03,900", "00:03 --> 00:04")],
+            "se ha colado": [SRT.replace("Hola", text).encode() for text in ("0.1.0 -> 0.2.0", "10:30 -> 11:00", "a --> b")],  # valen
         }
         for reason, contents in bad.items():
             for content in contents:
                 with self.subTest(content):
                     srt.write_bytes(content)
-                    self.rejects(reason, srt)
+                    self.rejects(reason, srt, GW_PLAYWRIGHT_DIR=str(self.tmp / "pega"))
                     self.assertFalse((self.tmp / "salida.srt").exists())
 
     def test_a_broken_video(self):
         (self.piece / "media" / "video.mp4").write_bytes(b"roto")
         self.rejects("no se puede leer")
+
+    def test_a_missing_program_is_not_a_broken_video(self):
+        self.video()
+        for there, gone in (("ffmpeg", "ffprobe"), ("ffprobe", "ffmpeg")):
+            with self.subTest(gone):
+                only = self.tmp / f"sin-{gone}"
+                only.mkdir()
+                (only / there).symlink_to(shutil.which(there))
+                self.rejects(f"falta {gone}: instala ffmpeg", PATH=str(only))
 
     def test_a_rotated_video(self):
         self.video()

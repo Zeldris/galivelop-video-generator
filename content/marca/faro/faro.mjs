@@ -31,9 +31,12 @@ if (subtitles !== undefined) {
 }
 const video = join(resolve(folder), 'media', 'video.mp4');
 if (!existsSync(video)) throw new Error(`la pieza no tiene media/video.mp4: ${video}`);
-// Un archivo estropeado se dice en español, no con el mensaje de ffmpeg.
+// Un archivo estropeado se dice en español, no con el mensaje de ffmpeg; que falte ffmpeg no es culpa del archivo.
 const read = (file, work) => {
-  try { return work(); } catch { throw new Error(`no se puede leer ${file}: está estropeado o no es un vídeo`); }
+  try { return work(); } catch (cause) {
+    const missing = /^(\w+) not found; install ffmpeg$/.exec(cause.message);
+    throw new Error(missing ? `falta ${missing[1]}: instala ffmpeg` : `no se puede leer ${file}: está estropeado o no es un vídeo`, { cause });
+  }
 };
 const streams = (entries, ...args) => read(video, () => JSON.parse(probe(...args, '-show_entries', `stream=${entries}`, '-of', 'json', video)).streams);
 const [image = {}] = streams('width,height,r_frame_rate,start_time,nb_read_packets,color_space,color_range,color_primaries,color_transfer'
@@ -76,7 +79,13 @@ try {
     let text;
     // ffmpeg se salta en silencio las líneas que no son UTF-8.
     try { text = new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch { throw new Error(`${subtitles} no está en UTF-8: guárdalo en UTF-8`); }
-    const cues = (srt) => (srt.match(/^[ \t]*(\d+:)?\d{1,2}:\d{2}[,.]\d+[ \t]*-->/gm) ?? []).length;
+    // ffmpeg solo lee los tiempos completos; una línea parecida la deja como texto del subtítulo anterior, sin avisar.
+    const time = String.raw`\d+:\d{1,2}:\d{1,2}[,.]\d+`;
+    const exact = new RegExp(`^[ \\t]*${time}[ \\t]*-->[ \\t]*${time}`);
+    const like = text.match(/^[ \t]*\d+(?:(?:[:.,]\d+)+[ \t]*--+|:\d+(?:[:.,]\d+)+[ \t]*[-–—]+)[ \t]*>.*/gm) ?? [];
+    const wrong = like.find((line) => !exact.test(line));
+    if (wrong) throw new Error(`${subtitles} tiene mal escritos los tiempos «${wrong.trim()}»: tienen que ser como 00:00:01,000 --> 00:00:02,000`);
+    const cues = (srt) => (srt.match(new RegExp(exact.source, 'gm')) ?? []).length;
     if (!cues(text)) throw new Error(`${subtitles} no tiene ningún subtítulo`);
     try { execFileSync('ffmpeg', ['-nostdin', '-n', '-loglevel', 'error', '-itsoffset', String(OPEN / FPS), '-i', resolve(subtitles), '-c:s', 'srt', shifted], { stdio: 'pipe' }); }
     catch { throw new Error(unreadable); }
