@@ -63,3 +63,5 @@ Cómo es:
   Vista y aprobada por la persona el 2026-12-24 («perfecto»).
 - En la presentación, el cierre es su propio final, con ese mismo logo y enlace. `gvsm` pidió esos ocho segundos limpios para el botón de
   YouTube; el enlace va arriba a la izquierda y el botón cabe debajo: hay que decírselo al entregar.
+- **En 3D, pedido** a `galivelop-anime-generator` el 2026-12-24 (`P-m0jhh7`): misma historia, tiempos y sonido, en planos sin texto con el haz y la ola aparte;
+  los textos se montan aquí. Antes del render, la persona ve dos imágenes fijas y un previo. Mientras tanto se usa la pareja 2D.
