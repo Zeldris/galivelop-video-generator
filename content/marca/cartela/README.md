@@ -9,10 +9,10 @@ logo y nombre quietos; un borde inclinado con el color del proyecto lo destapa y
 - **Tiempos:** 1,1 s quieta y 0,6 s de transición; al final, 0,6 s y 1,6 s quieta. El vídeo dura 2,7 s más.
 - **Línea del cierre:** según el tipo de vídeo; vacía si el vídeo ya termina con su dirección.
 - **Música:** quinto argumento, la del montaje entero, cartelas incluidas; se pide a `galivelop-music-generator`, aquí no se hace.
-  Dura lo que el montaje (el vídeo más 2,7 s; tolerancia de 0,05 s) y no puede ser silencio; queda a -14 LUFS, como los vídeos de la
-  skill. Con la línea del cierre vacía, el cuarto argumento es `""`.
-- **Sin música:** solo una pieza muda (`"silent": true` en `video/sound.json` y sin `video/music.*`); sale sin pista de audio. Las
-  demás se rechazan diciendo cuántos segundos exactos de música hay que pedir.
+  Dura lo que el montaje (el vídeo más 2,7 s; tolerancia de 0,05 s), medido en lo que suena y no en su cabecera, y no puede ser
+  silencio; queda a -14 LUFS, como los vídeos de la skill. Con la línea del cierre vacía, el cuarto argumento es `""`.
+- **Sin música:** solo una pieza muda (`"silent": true` en `video/sound.json` y sin `video/music.*`); sale sin pista de audio, y si se
+  le pasa música se rechaza. Las demás se rechazan diciendo cuántos segundos exactos de música hay que pedir.
 - **No se puede:** una pieza con `voice.*`, que perdería la voz, ni una con `video/score.mjs` (la música por código se retiró).
 - **Tamaño:** solo 1920×1080; otro se rechaza, porque el diseño aprobado es ese.
 - **Fotograma 0:** es la cartela, no la portada; la miniatura se sube aparte (`media/miniatura.jpg`; en un corto de redes, la portada, `media/poster.jpg`).

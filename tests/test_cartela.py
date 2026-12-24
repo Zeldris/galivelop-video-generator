@@ -163,6 +163,26 @@ class Cartela(unittest.TestCase):
         self.silent()
         self.rejects(needle)
 
+    def test_a_silent_piece_with_music(self):
+        self.video()
+        self.silent()
+        self.rejects('declara "silent": true en video/sound.json y se le pasa música', music=self.tone(4.033))
+
+    def test_music_that_declares_more_than_it_sounds(self):
+        """Un FLAC cortado a medias y un vídeo cuya pista de audio acaba antes: la cabecera sigue diciendo 4,033 s."""
+        self.video()
+        cut = self.tone(4.033, "0.05*(random(0)*2-1)", "cortada.flac")
+        cut.write_bytes(cut.read_bytes()[:cut.stat().st_size // 3])
+        short = self.tmp / "corta.mp4"
+        subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-f", "lavfi", "-i", "color=c=red:s=64x64:r=30:d=4.033", "-i",
+                        str(self.tone(0.5)), "-pix_fmt", "yuv420p", str(short)], check=True, timeout=60)
+        for music in (cut, short):
+            with self.subTest(music.name):
+                declared = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(music)],
+                                          capture_output=True, text=True, check=True, timeout=60).stdout
+                self.assertAlmostEqual(float(declared), 4.033, delta=0.05)
+                self.rejects("s y tiene que durar 4.033 s, lo que el montaje", music=music, GW_PLAYWRIGHT_DIR=str(self.tmp))
+
     def test_music_of_another_length(self):
         self.video()
         for seconds in (3.95, 4.12):

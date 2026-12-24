@@ -10,7 +10,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { measure, mount, probe as ffprobe, scoreRejection } from '../../../.claude/skills/gw-media-video/scripts/sound.mjs';
+import { measure, mount, scoreRejection } from '../../../.claude/skills/gw-media-video/scripts/sound.mjs';
 
 const FPS = 30;
 const [WIDTH, HEIGHT] = [1920, 1080]; // el diseño aprobado es de este tamaño y no se dibuja otro
@@ -50,11 +50,14 @@ function soundPlan() {
     const why = has('music') ? 'la pieza tiene música (video/music.*)' : 'la pieza no declara "silent": true en video/sound.json';
     throw new Error(`${why}: pide una música para el montaje entero, de ${needed} exactos, y pásala como quinto argumento`);
   }
+  if (silentPiece()) throw new Error('la pieza declara "silent": true en video/sound.json y se le pasa música: quita una de las dos cosas');
   const file = resolve(music);
   let lasts;
   let loud;
   try {
-    lasts = Number(ffprobe('-show_entries', 'format=duration', '-of', 'csv=p=0', file));
+    // Lo que suena de verdad: un archivo cortado a medias sigue declarando en su cabecera la duración entera.
+    lasts = execFileSync('ffmpeg', ['-nostdin', '-loglevel', 'error', '-i', file, '-map', '0:a:0', '-ac', '1', '-ar', '8000', '-f', 's16le', '-'],
+      { maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'pipe'] }).length / 16000;
     ({ loud } = measure(file));
   } catch (e) { throw new Error(`la música ${file} no se puede leer como audio (tiene que durar ${needed}): ${e.message}`); }
   if (!(Math.abs(lasts - total / FPS) <= 0.05)) throw new Error(`la música ${file} dura ${lasts.toFixed(3)} s y tiene que durar ${needed}, lo que el montaje`);
