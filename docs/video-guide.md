@@ -61,7 +61,7 @@ nada de notificaciones, correos, rutas personales, claves ni otros proyectos.
 - **Descripción:** tope 5.000. Dos líneas con lo que se consigue, enlace a la aplicación, versión usada, capítulos y, si la hay, voz generada.
 - **Capítulos:** desde 00:00, tres o más, en orden y de 10 s o más cada uno. Obligatorios en todo largo de más de 3 minutos.
 - **Miniatura:** captura real más 2-4 palabras, distintas del título; se tiene que leer en un móvil.
-- **Subtítulos:** siempre, `.srt` en español sacado del guion y corregido con lo que se oye. En inglés, solo si el tema tiene público fuera.
+- **Subtítulos:** siempre, `.srt` en español sacado del guion y corregido con lo que se oye. En inglés, solo si el tema tiene público fuera. Los hace `python3 scripts/subtitulos.py <guion.txt> <tiempos.tsv> <voz.wav> <salida.srt>` (`--desde 3.2` si la entrada va delante).
 - **Etiquetas:** pocas; YouTube dice que casi no cuentan, y meter muchas en la descripción es spam.
 - **Contenido sintético:** se declara lo que parezca real. Pantalla real con voz generada: se dice en la descripción aunque no lo exija.
 - **Pantalla final:** no se ha visto cómo ponerla por la API. Sin ella por defecto; si se quiere, la pone la persona en Studio.
