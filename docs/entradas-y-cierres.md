@@ -58,5 +58,6 @@ Cómo es:
 - **La dirección, en los dos** (la persona, 2026-12-24, `P-gh7ncq`): en la entrada, «galivelop.com» como marca de agua bajo el nombre; en el
   cierre, solo logo y enlace, que aparecen con la luz del faro. El enlace del cierre es el del taller en el idioma del vídeo:
   `galivelop.com/es/taller` en español y `galivelop.com/workshop` en inglés, porque `/workshop` se abre en inglés y no redirige.
+  Vista y aprobada por la persona el 2026-12-24 («perfecto»).
 - En la presentación, el cierre es su propio final, con ese mismo logo y enlace. `gvsm` pidió esos ocho segundos limpios para el botón de
   YouTube; el enlace va arriba a la izquierda y el botón cabe debajo: hay que decírselo al entregar.
