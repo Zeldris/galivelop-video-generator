@@ -349,3 +349,45 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: a: la historia es real, tiene sorpresa y ya están los diez dibujos; si lo que falla es la propia historia, b
 - Answer: el vídeo tiene que hablar de Tarkor; el resto se decide con las pautas de la persona
 - Answered: 2026-12-24
+
+## Q-40
+- Refs: GVV-30
+- Status: open
+- Asked: 2026-12-24
+- Question: ¿Qué es este repo cuando llegue a la 1.0.0? a) el estudio de vídeo de Galivelop: recibe un encargo de cualquiera de tus repos y entrega el vídeo terminado, del más sencillo al de más nivel b) además, un programa que pueda usar gente de fuera
+- Recommendation: a: es lo que ya hacemos y lo que piden los encargos; que lo use gente de fuera puede ser una 2.0
+
+## Q-41
+- Refs: GVV-30
+- Status: open
+- Asked: 2026-12-24
+- Question: ¿Qué piezas de alto nivel quieres poder hacer? (varias) a) objetos y marca en 3D: el faro, los logotipos, una pantalla o un aparato girando con luz de verdad b) tráiler de juego o de producto: cámara, ambiente y ritmo de cine, por ejemplo Tarkor c) personajes animados que actúan d) explicaciones animadas: esquemas y datos que se mueven e) otra, o un vídeo que te guste como ejemplo
+- Recommendation: a y b: son las que más enseñan de lo que hace Galivelop y sirven para el vídeo nuevo de Tarkor; c pide mucho más trabajo y puede llegar después
+
+## Q-42
+- Refs: GVV-30
+- Status: open
+- Asked: 2026-12-24
+- Question: Hoy la regla es que aquí no se genera nada: imágenes, voz y música se piden a su repo. ¿Quién hace el 3D? a) este repo: escena, luz, cámara y render, con modelos propios o de licencia libre b) un repo nuevo, generador de 3D, al que se le pide como a los demás
+- Recommendation: a: la cámara, la luz y los tiempos van atados al montaje; si un día los modelos los crea una IA, eso sí iría en su propio repo
+
+## Q-43
+- Refs: GVV-30
+- Status: open
+- Asked: 2026-12-24
+- Question: ¿Cómo se reparten entregas y mejoras? a) la entrega con fecha va primero, y cada versión trae una mejora grande que se estrena en un vídeo real b) primero las mejoras, y mientras tanto solo entregas urgentes c) solo entregas, y las mejoras cuando haya hueco
+- Recommendation: a: así cada mejora se prueba en un vídeo real y las entregas no se paran
+
+## Q-44
+- Refs: GVV-30
+- Status: open
+- Asked: 2026-12-24
+- Question: ¿Puedo descargar Blender (versión oficial, sin instalar nada en el sistema, en una carpeta fuera del repo) y hacer una prueba corta en la Deck, con el faro de Galivelop, para medir calidad y tiempos? a) sí b) no, decidir solo con lo investigado
+- Recommendation: a: sin probarlo en esta máquina, elegir herramienta sería adivinar
+
+## Q-45
+- Refs: GVV-30
+- Status: open
+- Asked: 2026-12-24
+- Question: ¿Cuánto puede tardar la Deck en sacar una pieza 3D? a) una noche entera por vídeo b) un par de horas como mucho c) lo que haga falta, aunque sean varias noches
+- Recommendation: a: con borradores rápidos para decidir de día; sin ese margen, el 3D se queda en piezas muy cortas o sencillas
