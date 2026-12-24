@@ -328,13 +328,13 @@ def read(path):
         raise Unreadable(f"no se puede leer {path}: {error}") from None
 
 
-def write(path, text, replace):
-    """Escribe `text` entero o nada; sin `replace`, no pisa lo que haya."""
+def write(path, data, replace, suffix=".srt.tmp"):
+    """Escribe `data` (texto o bytes) entero o nada; sin `replace`, no pisa lo que haya."""
     temporary = None
     try:
-        handle, temporary = tempfile.mkstemp(dir=os.path.dirname(path) or ".", suffix=".srt.tmp")
+        handle, temporary = tempfile.mkstemp(dir=os.path.dirname(path) or ".", suffix=suffix)
         with os.fdopen(handle, "wb") as file:
-            file.write(text.encode("utf-8"))
+            file.write(data if isinstance(data, bytes) else data.encode("utf-8"))
         mask = os.umask(0)
         os.umask(mask)
         os.chmod(temporary, 0o666 & ~mask)
