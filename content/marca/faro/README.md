@@ -6,7 +6,8 @@ sirve para ese cierre). Los demás tipos siguen con la [cartela](../cartela/READ
 
     GW_PLAYWRIGHT_DIR=../galivelop node content/marca/faro/faro.mjs <pieza> <salida.mp4> "#6C5CE7" <es|en> [subtitulos.srt]
 
-- **Entra:** `<pieza>/media/video.mp4`, su imagen y su sonido (también con voz o música grabada). Solo 1920×1080 a 30 imágenes por segundo.
+- **Entra:** `<pieza>/media/video.mp4`, su imagen y su sonido (también con voz o música grabada). Solo 1920×1080 a 30 imágenes por segundo, en
+  bt709 de rango tv o sin etiquetas de color (se toma por bt709); con otras etiquetas se rechaza.
 - **Tiempos:** 3,2 s de entrada (96 fotogramas), la pieza y 6 s de cierre (180). La ola destapa el fotograma 1, quieto, y al final tapa el último;
   el fotograma 0, que es la portada, se cambia por el 1. La miniatura se sube aparte.
 - **Color:** el del proyecto, solo en el trazo de fuera del borde de la ola.

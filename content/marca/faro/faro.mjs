@@ -32,10 +32,16 @@ if (subtitles !== undefined) {
 const video = join(resolve(folder), 'media', 'video.mp4');
 if (!existsSync(video)) throw new Error(`la pieza no tiene media/video.mp4: ${video}`);
 const streams = (entries, ...args) => JSON.parse(probe(...args, '-show_entries', `stream=${entries}`, '-of', 'json', video)).streams;
-const [image = {}] = streams('width,height,r_frame_rate,nb_read_packets', '-select_streams', 'v:0', '-count_packets');
+const [image = {}] = streams('width,height,r_frame_rate,nb_read_packets,color_space,color_range,color_primaries,color_transfer', '-select_streams', 'v:0', '-count_packets');
 const size = `${image.width}x${image.height}`;
 if (size !== `${WIDTH}x${HEIGHT}`) throw new Error(`${video} mide ${size} y el faro solo se dibuja sobre ${WIDTH}x${HEIGHT}`);
 if (image.r_frame_rate !== `${FPS}/1`) throw new Error(`${video} va a ${image.r_frame_rate} imágenes por segundo y tiene que ir a ${FPS}`);
+// Sin etiquetas, la pieza se toma por bt709 de rango tv, como las de la skill. Otra etiqueta se rechaza: declararla bt709 cambiaría sus colores.
+const foreign = Object.entries({ color_space: 'bt709', color_range: 'tv', color_primaries: 'bt709', color_transfer: 'bt709' })
+  .filter(([key, value]) => ![undefined, 'unknown', value].includes(image[key]));
+if (foreign.length) {
+  throw new Error(`${video} está etiquetado en otro color (${foreign.map(([key]) => `${key} ${image[key]}`).join(', ')}) y el faro solo monta vídeos bt709 de rango tv: conviértelo antes`);
+}
 const frames = Number.parseInt(image.nb_read_packets, 10);
 if (!(frames >= 2)) throw new Error(`${video}: no se pudieron contar sus fotogramas o es demasiado corto (hacen falta 2)`);
 if (!streams('index', '-select_streams', 'a').length) throw new Error(`${video} no tiene sonido`);
@@ -84,9 +90,11 @@ try {
   });
 
   // El fotograma 0 del vídeo es su portada: se cambia por el 1, para que la ola no destape un destello.
-  const layer = 'scale=out_color_matrix=bt709:out_range=tv,format=yuva420p';
-  // La pieza se declara bt709, como la salida: sin etiquetas de color, el overlay convierte mal las capas.
-  const F = `[0:v]setparams=range=tv:colorspace=bt709:color_primaries=bt709:color_trc=bt709,trim=start_frame=1,setpts=PTS-STARTPTS,tpad=start=${OPEN + 1}:start_mode=clone:stop=${CLOSE}:stop_mode=clone[v];`
+  // Matriz y rango se dicen en cada entrada: sin ellos, ffmpeg convierte por su cuenta y el color de las capas cambia.
+  const bt709 = 'setparams=range=tv:colorspace=bt709:color_primaries=bt709:color_trc=bt709';
+  const piece = `${bt709},scale=in_color_matrix=bt709:in_range=tv:out_color_matrix=bt709:out_range=tv,format=yuv420p`;
+  const layer = `scale=in_range=pc:out_color_matrix=bt709:out_range=tv,format=yuva420p,${bt709}`;
+  const F = `[0:v]${piece},trim=start_frame=1,setpts=PTS-STARTPTS,tpad=start=${OPEN + 1}:start_mode=clone:stop=${CLOSE}:stop_mode=clone[v];`
     + `[1:v]${layer}[a];[2:v]${layer},setpts=PTS+${OPEN + frames}/${FPS}/TB[b];`
     + '[v][a]overlay=eof_action=pass[x];[x][b]overlay=eof_action=pass,format=yuv420p[o]';
   const picture = join(work, 'imagen.mp4');

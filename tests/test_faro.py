@@ -14,6 +14,8 @@ ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "content" / "marca" / "faro" / "faro.mjs"
 TONE = "sine=frequency=440:sample_rate=48000"
 SRT = "1\n00:00:00,100 --> 00:00:01,000\nHola\n"
+TAGS = ("color_space", "color_range", "color_primaries", "color_transfer")
+BT709 = {"color_space": "bt709", "color_range": "tv"}  # como las piezas de la skill
 
 
 def run(*args, **kwargs):
@@ -32,12 +34,21 @@ class Faro(unittest.TestCase):
         self.work.mkdir()
         self.out = self.tmp / "salida.mp4"
 
-    def video(self, size="1920x1080", fps=30, frames=40, sound=TONE):
-        """Rojo, con el fotograma 0 (la portada) azul."""
+    def video(self, size="1920x1080", fps=30, frames=40, sound=TONE, tags=None):
+        """Rojo, con el fotograma 0 (la portada) azul. `tags`: sus etiquetas de color; sin ellas, ninguna."""
+        tags = tags or {}
+        values = [tags.get(key, "unknown") for key in TAGS]
+        params = "setparams=colorspace={}:range={}:color_primaries={}:color_trc={}".format(*values)
+        options = [x for key, value in tags.items()
+                   for x in ("-" + {"color_space": "colorspace", "color_transfer": "color_trc"}.get(key, key), value)]
         audio = ["-f", "lavfi", "-i", sound] if sound else []
         run("ffmpeg", "-loglevel", "error", "-f", "lavfi", "-i", f"color=c=red:s={size}:r={fps}", *audio,
-            "-vf", "drawbox=color=blue:t=fill:enable='eq(n,0)'", "-frames:v", str(frames), "-t", str(frames / fps),
-            "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", str(self.piece / "media" / "video.mp4"))
+            "-vf", f"drawbox=color=blue:t=fill:enable='eq(n,0)',scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,{params}",
+            *options, "-frames:v", str(frames), "-t", str(frames / fps),
+            "-c:v", "libx264", "-preset", "ultrafast", str(self.piece / "media" / "video.mp4"))
+        got = json.loads(run("ffprobe", "-v", "error", "-select_streams", "v", "-show_entries", "stream=" + ",".join(TAGS),
+                             "-of", "json", str(self.piece / "media" / "video.mp4")).stdout)["streams"][0]
+        self.assertEqual({k: v for k, v in got.items() if v != "unknown"}, tags)
 
     def run_faro(self, *extra, color="#00FF00", lang="es", out=None, **env):
         env = {**os.environ, "GW_PLAYWRIGHT_DIR": PLAYWRIGHT, "TMPDIR": str(self.work), **env}
@@ -61,6 +72,32 @@ class Faro(unittest.TestCase):
                   "-pix_fmt", "rgb24", "-f", "rawvideo", "-").stdout
         self.assertEqual(len(raw), 192 * 108 * 3)
         return [tuple(raw[i:i + 3]) for i in range(0, len(raw), 3)]
+
+    def assert_colour(self, frame, yuv):
+        """El centro del fotograma en YUV, tal como se guarda: la vuelta a RGB redondea distinto según ffmpeg."""
+        raw = run("ffmpeg", "-loglevel", "error", "-i", str(self.out), "-vf", f"select=eq(n\\,{frame}),crop=2:2:960:540",
+                  "-frames:v", "1", "-pix_fmt", "yuv420p", "-f", "rawvideo", "-").stdout
+        for got, want in zip((raw[0], raw[4], raw[5]), yuv):
+            self.assertAlmostEqual(got, want, delta=1, msg=f"fotograma {frame}")
+
+    def assert_colours(self):
+        """El rojo de la pieza no se mueve y el cierre acaba en el oscuro de la marca, #0d171e."""
+        self.assert_colour(96, (63, 102, 240))
+        self.assert_colour(315, (34, 132, 123))
+
+    @requires(MISSING)
+    def test_a_piece_tagged_bt709_keeps_its_colours(self):
+        self.video(tags=BT709)
+        done = self.run_faro()
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assert_colours()
+
+    def test_a_piece_tagged_otherwise(self):
+        for tags in ({**BT709, "color_space": "smpte170m"}, {**BT709, "color_range": "pc"}):
+            with self.subTest(tags):
+                self.video(tags=tags)
+                self.rejects("está etiquetado en otro color")
+                (self.piece / "media" / "video.mp4").unlink()
 
     @requires(MISSING)
     def test_the_whole_mount(self):
@@ -92,12 +129,7 @@ class Faro(unittest.TestCase):
         wave = self.pixels(84)
         self.assertTrue(any(g > 180 and r < 90 and b < 90 for r, g, b in wave), "no se ve el color del proyecto")
         self.assertTrue(any(r > 200 and g < 60 and b < 60 for r, g, b in wave), "la ola no destapa la pieza")
-        # El cierre acaba en el oscuro de la marca, #0d171e.
-        # En YUV bt709, tal como se guarda: la vuelta a RGB redondea distinto según la versión de ffmpeg.
-        raw = run("ffmpeg", "-loglevel", "error", "-i", str(self.out), "-vf", "select=eq(n\\,315),crop=2:2:960:540",
-                  "-frames:v", "1", "-pix_fmt", "yuv420p", "-f", "rawvideo", "-").stdout
-        for got, want in zip((raw[0], raw[4], raw[5]), (34, 132, 123)):
-            self.assertAlmostEqual(got, want, delta=1)
+        self.assert_colours()  # pieza sin etiquetas de color
         self.assertEqual(list(self.work.glob("faro-*")), [])
 
     def test_bad_arguments(self):
