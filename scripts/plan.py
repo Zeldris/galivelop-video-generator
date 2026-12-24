@@ -17,10 +17,18 @@ import unicodedata
 ORIGINS = ("capture", "gvig", "montage")
 PENDING = "pending"
 IMAGES_DIR = "video/img"
-KEYS = {"promise", "thumbnail", "scenes", "images"}
+KEYS = {"promise", "thumbnail", "scenes", "images", "look"}
 THUMBNAIL_KEYS = {"text", "shows"}
 SCENE_KEYS = {"id", "from", "to", "adds", "shows", "why"}
-IMAGE_KEYS = {"origin", "source", "file", "why", "repeat"}
+IMAGE_KEYS = {"origin", "source", "file", "why", "repeat", "ask"}
+ASK_KEYS = {"what", "size", "first", "flat"}
+FLAT_KEYS = {"box", "color"}
+ASKED_EXTENSIONS = (".webp", ".png")
+SIZE = re.compile(r"([1-9][0-9]{0,4})x([1-9][0-9]{0,4})")
+COLOR = re.compile(r"#[0-9a-fA-F]{6}")
+KEY = re.compile(r"[a-z0-9][a-z0-9._-]{0,63}")  # la `key` de una pieza de gvsd
+LANGUAGE = re.compile(r"[a-z]{2,3}")
+GVIG_PIXELS = 1048576  # tope de gvig en su perfil steam-deck-libre (visto el 2026-12-24); no es nuestro
 SIBLING = re.compile(r"^\.\./\d+-[^/]+/.")  # otra pieza: las versiones de idioma comparten imágenes
 
 
@@ -30,6 +38,21 @@ def text(value):
 
 def number(value):
     return type(value) is int or (type(value) is float and math.isfinite(value))
+
+
+def size(value):
+    """El `"1344x756"` de un `ask` como (ancho, alto), o None si no es una medida."""
+    found = SIZE.fullmatch(value) if isinstance(value, str) else None
+    return (int(found[1]), int(found[2])) if found else None
+
+
+def zone(value):
+    """Si vale como zona de `flat`: una caja en fracciones de la imagen y un color."""
+    if not isinstance(value, dict):
+        return False
+    box, color = value.get("box"), value.get("color")
+    return (isinstance(box, list) and len(box) == 4 and all(number(side) and 0 <= side <= 1 for side in box)
+            and box[0] < box[2] and box[1] < box[3] and isinstance(color, str) and bool(COLOR.fullmatch(color)))
 
 
 def relative(path):
@@ -76,13 +99,22 @@ def check(plan, on_disk=(), exists=lambda path: False):
     if not text(plan.get("promise")):
         out.append("Falta `promise`: qué entiende o hace quien acaba el vídeo.")
 
+    look = plan.get("look", [])
+    if not (isinstance(look, list) and all(map(text, look))):
+        out.append("`look` es una lista de textos: lo común a todas las ilustraciones.")
+
     used = set()
     thumbnail = plan.get("thumbnail")
     if not (isinstance(thumbnail, dict) and thumbnail):
         out.append("Falta `thumbnail`: su `text` y sus `shows`.")
     else:
         unknown(thumbnail, THUMBNAIL_KEYS, "Miniatura: ")
-        if not text(thumbnail.get("text")):
+        read = thumbnail.get("text")
+        if isinstance(read, dict) and read:
+            if not all(LANGUAGE.fullmatch(language) and text(line) for language, line in read.items()):
+                out.append("Miniatura: `text` por idiomas es {\"es\": \"…\", \"en\": \"…\"}: idiomas de dos o tres "
+                           "letras minúsculas, cada uno con su texto.")
+        elif not text(read):
             out.append("Miniatura: falta `text`, lo que se lee en ella.")
         if thumbnail.get("shows") == []:
             out.append("Miniatura: `shows` está vacío.")
@@ -137,7 +169,7 @@ def check(plan, on_disk=(), exists=lambda path: False):
         if not latest or end > latest[0]:
             latest = (end, name)
 
-    declared = set()
+    declared = {}  # ruta -> la primera imagen que la declara
     if not (isinstance(images, dict) and images):
         out.append("Falta `images`: las imágenes, cada una con su id.")
         images = {}
@@ -166,6 +198,10 @@ def check(plan, on_disk=(), exists=lambda path: False):
         for key in ("why", "repeat"):
             if key in image and not text(image[key]) and not (key == "why" and origin == "montage"):
                 out.append(f"{where}`{key}` está vacío o no es texto.")
+        if "ask" in image:
+            asked(name, image, out, warnings, unknown)
+        elif origin == "gvig" and text(image.get("source")) and image["source"].strip() == PENDING:
+            warnings.append(f"{where}es de `gvig`, está en `{PENDING}` y no lleva `ask`: no saldrá en la petición.")
         if "file" not in image:
             continue
         if not text(image["file"]):
@@ -176,13 +212,48 @@ def check(plan, on_disk=(), exists=lambda path: False):
             out.append(f"{where}`file` tiene que ser una ruta dentro de la pieza, o de otra pieza (`../NN-…/`), "
                        f"y es «{image['file']}».")
             continue
-        declared.add(path)
+        if path in declared:
+            warnings.append(f"{where}su `file`, «{path}», es el mismo que el de «{declared[path]}».")
+        declared.setdefault(path, name)
         if not exists(path):
             warnings.append(f"{where}el archivo «{path}» aún no existe.")
 
-    for path in sorted({unicodedata.normalize("NFC", path) for path in on_disk} - declared):
+    for path in sorted({unicodedata.normalize("NFC", path) for path in on_disk} - set(declared)):
         out.append(f"«{path}» no lo declara ninguna imagen del plan.")
     return out, warnings
+
+
+def asked(name, image, out, warnings, unknown):
+    """Lo de `images.<id>.ask`: lo que se le pide a `gvig`."""
+    where, ask, origin = f"Imagen «{name}»: ", image["ask"], image.get("origin")
+    if origin == "montage":
+        out.append(f"{where}lleva `ask` y es `montage`: lo dibujado aquí no se pide.")
+    if not (isinstance(image.get("file"), str) and image["file"].lower().endswith(ASKED_EXTENSIONS)):
+        out.append(f"{where}con `ask` necesita `file`, acabado en {' o '.join(ASKED_EXTENSIONS)}.")
+    if not KEY.fullmatch(name):
+        out.append(f"{where}con `ask` el id es el nombre de la pieza pedida: minúsculas, cifras, `.`, `_` y `-`, "
+                   "64 como mucho, empezando por minúscula o cifra.")
+    if not isinstance(ask, dict):
+        out.append(f"{where}`ask` tiene que ser un objeto, con `what` y `size`.")
+        return
+    unknown(ask, ASK_KEYS, f"{where}`ask`: ")
+    if not text(ask.get("what")):
+        out.append(f"{where}falta `ask.what`, lo que se pide.")
+    measure = size(ask.get("size"))
+    if not measure:
+        out.append(f"{where}falta `ask.size`, la medida como \"1344x756\".")
+    elif origin == "gvig" and measure[0] * measure[1] > GVIG_PIXELS:
+        warnings.append(f"{where}pide {measure[0]}x{measure[1]}, más de {GVIG_PIXELS} píxeles: gvig la entregará "
+                        "menor (en 16:9, 1344x756).")
+    if "first" in ask and not isinstance(ask["first"], bool):
+        out.append(f"{where}`ask.first` es `true` o `false`.")
+    flat = ask.get("flat", [])
+    if not (isinstance(flat, list) and all(map(zone, flat))):
+        out.append(f"{where}`ask.flat` es una lista de {{\"box\": [x0, y0, x1, y1], \"color\": \"#rrggbb\"}}, "
+                   "con la caja en fracciones de 0 a 1.")
+        return
+    for one in flat:
+        unknown(one, FLAT_KEYS, f"{where}`ask.flat`: ")
 
 
 def files_on_disk(piece):
@@ -195,6 +266,22 @@ def files_on_disk(piece):
     return found
 
 
+def locate(argument):
+    """La carpeta de la pieza y su plan.json, dando cualquiera de los dos."""
+    if os.path.isdir(argument):
+        return argument, os.path.join(argument, "plan.json")
+    return os.path.dirname(argument) or ".", argument
+
+
+def check_piece(plan, piece):
+    """Como `check`, mirando los archivos de la carpeta de la pieza."""
+    def exists(path):  # un nombre con tilde puede estar en el disco en cualquiera de las dos formas
+        return any(os.path.isfile(os.path.join(piece, *unicodedata.normalize(form, path).split("/")))
+                   for form in ("NFC", "NFD"))
+
+    return check(plan, files_on_disk(piece), exists)
+
+
 def main(argv):
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(errors="replace")  # una consola que no sabe escribir un carácter no tumba el programa
@@ -204,21 +291,14 @@ def main(argv):
     if len(argv) != 2:
         print(__doc__.strip(), file=sys.stderr)
         return 2
-    if os.path.isdir(argv[1]):
-        piece, source = argv[1], os.path.join(argv[1], "plan.json")
-    else:
-        piece, source = os.path.dirname(argv[1]) or ".", argv[1]
+    piece, source = locate(argv[1])
     try:
         with open(source, encoding="utf-8-sig") as file:
             plan = json.load(file)
     except (OSError, ValueError, RecursionError) as error:
         print(f"plan: no se puede leer {source}: {error}", file=sys.stderr)
         return 2
-    def exists(path):  # un nombre con tilde puede estar en el disco en cualquiera de las dos formas
-        return any(os.path.isfile(os.path.join(piece, *unicodedata.normalize(form, path).split("/")))
-                   for form in ("NFC", "NFD"))
-
-    problems, warnings = check(plan, files_on_disk(piece), exists)
+    problems, warnings = check_piece(plan, piece)
     print("Hay que arreglar:" if problems else "plan OK")
     for n, problem in enumerate(problems, 1):
         print(f"{n}. {problem}")

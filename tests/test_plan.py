@@ -27,7 +27,8 @@ FILES = ["video/img/editor.webp", "video/img/historial.webp"]
 
 
 def run(value, files=FILES):
-    return plan.check(value, [f for f in files if f.startswith("video/img/")], set(files).__contains__)
+    # la del reloj, pedida con `ask`, está siempre
+    return plan.check(value, [f for f in files if f.startswith("video/img/")], {*files, "video/img/reloj.webp"}.__contains__)
 
 
 class Plan(unittest.TestCase):
@@ -61,8 +62,8 @@ class Plan(unittest.TestCase):
     def test_example_only_warns(self):
         found, warnings = plan.check(EXAMPLE)
         self.assertEqual(found, [])
-        self.assertEqual(len(warnings), 3, warnings)
-        for expected in ("«video/img/editor.webp»", "«video/img/historial.webp»", "`pending`"):
+        self.assertEqual(len(warnings), 4, warnings)
+        for expected in ("«video/img/editor.webp»", "«video/img/historial.webp»", "«video/img/reloj.webp»", "`pending`"):
             self.assertTrue(any(expected in w for w in warnings), expected)
 
     def test_missing_top_fields(self):
@@ -201,6 +202,69 @@ class Plan(unittest.TestCase):
         order = self.changed("images", "historial", "file", value=shared)
         self.assertEqual(run(order, FILES[:1] + [shared]), ([], []))
 
+    def test_look(self):
+        for odd in ("x", {}, None, [""], [3]):
+            with self.subTest(odd=odd):
+                self.fails("`look` es una lista de textos", self.changed("look", value=odd))
+        self.assertEqual(run(self.changed("look", drop=True)), ([], []))
+
+    def test_thumbnail_text_by_language(self):
+        self.assertEqual(run(self.changed("thumbnail", "text", value={"es": "VUELVE", "eng": "BACK"})), ([], []))
+        for odd in ({"ES": "x"}, {"español": "x"}, {"es": " "}, {"es": 3}, {"es": "x", "": "y"}):
+            with self.subTest(odd=odd):
+                self.fails("Miniatura: `text` por idiomas", self.changed("thumbnail", "text", value=odd))
+        self.fails("Miniatura: falta `text`", self.changed("thumbnail", "text", value={}))
+
+    def test_ask_fields(self):
+        ask = ("images", "reloj", "ask")
+        for key, value, expected in (
+                ("what", " ", "falta `ask.what`"), ("what", 3, "falta `ask.what`"), ("size", "1344X756", "`ask.size`"),
+                ("size", "0x756", "`ask.size`"), ("size", "1344x756\n", "`ask.size`"), ("size", [1344, 756], "`ask.size`"),
+                ("size", "١٣x7", "`ask.size`"), ("first", 1, "`ask.first` es `true` o `false`"),
+                ("flat", {}, "`ask.flat` es una lista"), ("flat", [3], "`ask.flat`")):
+            with self.subTest(key=key, value=value):
+                self.fails(expected, self.changed(*ask, key, value=value))
+        for box, color in (([0, 0, 0, 1], "#ffffff"), ([0, 0.5, 1, 0.5], "#ffffff"), ([0, 0, 1.1, 1], "#ffffff"),
+                           ([0, 0, 1], "#ffffff"), ([0, 0, True, 1], "#ffffff"), ([0, 0, 1, 1], "#fff"),
+                           ([0, 0, 1, 1], "blanco"), ([0, 0, 1, 1], None)):
+            with self.subTest(box=box, color=color):
+                self.fails("`ask.flat` es una lista", self.changed(*ask, "flat", value=[{"box": box, "color": color}]))
+        self.fails("`ask` tiene que ser un objeto", self.changed(*ask, value="un reloj"))
+        self.warns("`ask`: `whta` no está en el formato", self.changed(*ask, "whta", value="x"))
+
+    def test_ask_needs_file_key_and_an_origin_that_is_asked_for(self):
+        for drop, value in ((True, None), (False, "video/img/reloj.jpg"), (False, 3)):
+            found, _ = run(self.changed("images", "reloj", "file", value=value, drop=drop))
+            self.assertTrue(any("con `ask` necesita `file`" in p for p in found), found)
+        montage = self.changed("images", "reloj", "origin", value="montage")
+        montage["images"]["reloj"]["why"] = "x"
+        self.fails("lleva `ask` y es `montage`", montage)
+        self.assertEqual(run(self.changed("images", "reloj", "origin", value="capture")), ([], []))
+        for name in ("Reloj", "reló", "re loj", ".reloj", "_reloj", "-reloj", "a" * 65, "reloj\n"):
+            with self.subTest(name=name):
+                order = clean()
+                order["images"][name] = order["images"].pop("reloj")
+                order["thumbnail"]["shows"] = [name, "historial"]
+                self.fails("con `ask` el id es el nombre de la pieza", order)
+
+    def test_two_images_with_one_file_only_warns(self):
+        self.warns("Imagen «historial»: su `file`, «video/img/editor.webp», es el mismo que el de «editor»",
+                   self.changed("images", "historial", "file", value="./video/img/editor.webp"), FILES[:1])
+
+    def test_too_many_pixels(self):
+        order = self.changed("images", "reloj", "ask", "size", value="1920x1080")
+        self.warns("pide 1920x1080, más de 1048576 píxeles", order)
+        order["images"]["reloj"]["origin"] = "capture"
+        self.assertEqual(run(order), ([], []))
+        self.assertEqual(run(self.changed("images", "reloj", "ask", "size", value="1024x1024")), ([], []))
+
+    def test_pending_illustration_without_ask(self):
+        order = self.changed("images", "reloj", "ask", drop=True)
+        order["images"]["reloj"]["source"] = "pending"
+        found, warnings = run(order)
+        self.assertEqual(found, [])
+        self.assertEqual(sum("no lleva `ask`: no saldrá en la petición" in w for w in warnings), 1, warnings)
+
     def test_plan_that_is_not_an_object(self):
         for odd in ([], 3, "x", None, True):
             self.assertEqual(plan.check(odd), (["El plan tiene que ser un objeto JSON."], []))
@@ -214,7 +278,7 @@ class Plan(unittest.TestCase):
         for odd in ([], {}, 3, "x", True, None, [1], [["x"]], [{}]):
             for key in EXAMPLE:
                 with self.subTest(key=key, odd=odd):
-                    self.assertTrue(run(self.changed(key, value=odd))[0] or key == "promise" and odd == "x")
+                    self.assertTrue(run(self.changed(key, value=odd))[0] or (key, odd) in (("promise", "x"), ("look", [])))
             for path in (("thumbnail", "text"), ("scenes", 0), ("scenes", 0, "id"),
                          ("scenes", 0, "adds"), ("scenes", 0, "from"), ("scenes", 0, "shows"), ("images", "editor"),
                          ("images", "editor", "origin"), ("images", "editor", "source"), ("images", "editor", "file"),
@@ -239,7 +303,7 @@ class Command(unittest.TestCase):
         done = self.run_it(EXAMPLE_PATH)
         self.assertEqual((done.returncode, done.stderr), (0, ""))
         self.assertTrue(done.stdout.startswith("plan OK\n\nAvisos, no impiden seguir:\n"), done.stdout)
-        self.assertEqual(done.stdout.count("\n- "), 3, done.stdout)
+        self.assertEqual(done.stdout.count("\n- "), 4, done.stdout)
 
     def test_piece_folder_and_its_images(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -247,7 +311,7 @@ class Command(unittest.TestCase):
             images = piece / "video/img"
             (images / "sub").mkdir(parents=True)
             (images / ".cache").mkdir()
-            for name in ("editor.webp", "historial.webp", ".DS_Store", ".cache/x.png"):
+            for name in ("editor.webp", "historial.webp", "reloj.webp", ".DS_Store", ".cache/x.png"):
                 (images / name).write_bytes(b"x")
             (piece / "plan.json").write_text("\ufeff" + json.dumps(clean()), encoding="utf-8")
             for args, cwd in (((piece,), None), (("plan.json",), piece), ((".",), piece)):
@@ -266,7 +330,7 @@ class Command(unittest.TestCase):
             with self.subTest(form=form), tempfile.TemporaryDirectory() as folder:
                 images = pathlib.Path(folder) / "video/img"
                 images.mkdir(parents=True)
-                for name in ("editor.webp", unicodedata.normalize(form, "canción.webp")):
+                for name in ("editor.webp", "reloj.webp", unicodedata.normalize(form, "canción.webp")):
                     (images / name).write_bytes(b"x")
                 (pathlib.Path(folder) / "plan.json").write_text(json.dumps(plan), encoding="utf-8")
                 done = self.run_it(folder)
