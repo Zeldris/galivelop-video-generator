@@ -44,7 +44,7 @@ sonido: `P-afnkdj`.
 Cómo es:
 
 - El mundo es el de la presentación: mar grabado y faro. Entrada de unos 3 s: ola, destello del faro, «Galivelop».
-  Cierre de unos 6 s: el faro barre, sale el nombre y la línea del taller; el mar se apaga.
+  Cierre de unos 6 s: pasan las gaviotas, anochece y el haz del faro descubre el logo y el enlace; el mar se apaga.
 - Sonido: una ola, una gaviota lejos y tres o cuatro notas propias; el cierre es el mismo motivo, más largo. Lo hace
   `galivelop-music-generator`; aquí no se fabrican efectos.
 - Lo que falló en la primera prueba (`7d1938b`): competían con el vídeo y sus imágenes no casaban con las del proyecto. Por eso son
@@ -55,5 +55,8 @@ Cómo es:
   fotograma 1 y en la unión el 0 se cambia por el 1.
 - `gvsm` pidió para la presentación que los segundos 0 a 4 fueran algo nuestro funcionando, sin saludo ni logotipo (`P-k242e3`); la persona
   prefirió la entrada delante: hay que decírselo al entregar.
-- En la presentación, el cierre es su propio final: pasan las gaviotas, anochece, el faro barre y se apaga, sin repetir el nombre ni
-  poner texto, porque `gvsm` pidió esos ocho segundos limpios para el botón de YouTube.
+- **La dirección, en los dos** (la persona, 2026-12-24, `P-gh7ncq`): en la entrada, «galivelop.com» como marca de agua bajo el nombre; en el
+  cierre, solo logo y enlace, que aparecen con la luz del faro. El enlace del cierre es el del taller en el idioma del vídeo:
+  `galivelop.com/es/taller` en español y `galivelop.com/workshop` en inglés, porque `/workshop` se abre en inglés y no redirige.
+- En la presentación, el cierre es su propio final, con ese mismo logo y enlace. `gvsm` pidió esos ocho segundos limpios para el botón de
+  YouTube; el enlace va arriba a la izquierda y el botón cabe debajo: hay que decírselo al entregar.
