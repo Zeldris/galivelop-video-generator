@@ -36,3 +36,6 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - Revisión del Marcador, leve: `scripts/marcador.py`, `folder_of`: una ruta con un tramo en NFC y otro en NFD sale «sin medir».
 - Revisión del Marcador, leve: `video.mjs`, `playwright`: sin Playwright, el render fallido no se apunta (`die` en vez de `fail`).
 - Revisión del Marcador, leve: falta un caso en el que `save` no pueda escribir. Y la tabla enseña un total parcial de render como si fuera completo.
+- Revisión de los esquemas, leve: `diagram.js`, `along`: rechaza `<img>` y `<svg>` en línea diciendo que no se pueden mover, y sí se mueven. Mientras, se meten en un `div`.
+- Revisión de los esquemas, leve: `diagram.js`: `ease: 'out'`, `[null]` o `sides: 'lr'` dan un `TypeError` sin causa clara, y una opción mal escrita (`gpa: 50`) o un `ease` que no devuelve número pasan en silencio.
+- `video.mjs check`: el mensaje de un error de la página no dice en qué segundo ocurrió.
