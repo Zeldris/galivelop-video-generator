@@ -13,6 +13,22 @@
       "grade": 7,
       "improve": "Explicar para qué sirve y ser más claros para quien no es del oficio; el diseño y la música encajan",
       "render_seconds": null
+    },
+    {
+      "pieces": [
+        "tarkor/2026-12-25/01-una-moneda"
+      ],
+      "rounds": [
+        {
+          "date": "2026-12-25",
+          "asked": "Textos nuevos en las escenas 1, 2 y 5 y en la portada: decir quién dibuja, para qué es el icono y qué más pedía el encargo"
+        }
+      ],
+      "approved": null,
+      "classes": [],
+      "grade": null,
+      "improve": "",
+      "render_seconds": null
     }
   ]
 }
