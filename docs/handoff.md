@@ -33,6 +33,9 @@ Enviados el 2026-12-22, sin respuesta aún: A-93ev87, A-xwfb4k, A-cc9kjv, A-akg0
 
 Enviado el 2026-12-24: A-ychfsp (social), el método del guion gráfico (GVV-28).
 
+Enviado el 2026-12-25, con el sí de la persona: A-713vqs (social), la crítica del público a la presentación y revisar si se entienden sin ser del oficio los guiones de
+GVV-33, GVV-41, GVV-42 y GVV-43. Contestan en el hilo de cada petición; un cambio de texto en GVV-42 o GVV-43 vuelve a pasar por la persona.
+
 Pedido el 2026-12-24: P-rcq2hn (música), la del vídeo del taller de Galivelop IG, 25 s, huella `c4b9baf6` (GVV-29).
 
 Aceptadas por la persona el 2026-12-24 («revisa el inbox y acepta las peticiones»), de `galivelop-social-manage`: P-7yh927 (GVV-41), P-d7sjvz (GVV-42), P-fvh06d (GVV-43) y
