@@ -498,7 +498,9 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-56
 - Refs: GVV-31
-- Status: open
+- Status: answered
 - Asked: 2026-12-25
 - Question: Muestra de los esquemas animados (`content/proyectos/galivelop-video-generator/2026-12-25/01-muestra-esquemas/media/video.mp4`): ¿te vale esta forma de moverse para GVV-42 y GVV-43? a) sí b) con cambios
 - Recommendation: a: enseña las tres familias de piezas (trazo con la voz, barras y cajas enlazadas) con datos reales
+- Answer: a
+- Answered: 2026-12-25
