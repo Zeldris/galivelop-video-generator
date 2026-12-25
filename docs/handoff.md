@@ -9,9 +9,9 @@
 | Campo | Valor |
 |---|---|
 | **Rama** | `claude/0.1.0-ddd` (sale de `v/0.1.0`) |
-| **Fase / tarea** | 0.1.0: falta GVV-29, a la espera de su música. Roadmap hasta la 1.0.0, aprobado (GVV-30, `docs/roadmap.md`) |
+| **Fase / tarea** | 0.1.0: todas sus tareas, hechas (la última, GVV-29, aprobada por la persona el 2026-12-26, Q-57). Roadmap hasta la 1.0.0, aprobado (GVV-30, `docs/roadmap.md`) |
 | **Último punto estable** | La fusión de GVV-40, `e5fd1ce`, revisada y con el check completo en verde |
-| **Siguiente paso** | Cerrar la 0.1.0. **GVV-29:** la herramienta del faro, terminada; el vídeo del taller espera su música (`P-rcq2hn`): al llegar, render y faro. Mientras no llegue, se puede adelantar GVV-41 en su rama, desde esta. Después, llevar `v/0.1.0` a `main` con sus tres fases y el sí de la persona. Luego la 0.2.0; con fecha, GVV-41 (montaje mudo antes del 5 de enero). `galivelop-anime-generator` lo trabaja la persona en su sesión: aquí no se toca; pedida allí la pareja en 3D (`P-m0jhh7`). No borrar `entrega/` (Q-14) ni `marca/` (`P-m0jhh7`) de `content/proyectos/galivelop/2026-12-23/`. `P-aaxqv7`: `gvsd close` cuando su repo entregue. |
+| **Siguiente paso** | PR de esta rama a `v/0.1.0`; luego `v/0.1.0` a `main` con sus tres fases y el sí de la persona. La 0.2.0 sigue en `claude/0.2.0-esquemas`, con su bitácora. `galivelop-anime-generator` lo trabaja la persona en su sesión: aquí no se toca; pedida allí la pareja en 3D (`P-m0jhh7`). No borrar `entrega/` (Q-14) ni `marca/` (`P-m0jhh7`) de `content/proyectos/galivelop/2026-12-23/`. `P-aaxqv7`: `gvsd close` cuando su repo entregue. |
 | **Check** | `python3 -B -m unittest discover -s tests`, `python3 .claude/gw/scripts/config.py validate`: verde sobre `e5fd1ce` |
 
 ## Decisiones de la persona (2026-12-22)
