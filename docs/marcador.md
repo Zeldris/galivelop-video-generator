@@ -1,0 +1,39 @@
+# El Marcador
+
+Dice en qué Clases somos fuertes y a qué coste (`docs/ddd.md`, sección 8; D-14). Los datos están en `docs/records/marcador.json`, que solo escribe
+`scripts/marcador.py`. El repo es público: en una ronda no se escriben clientes, correos, precios ni personas.
+
+```
+python3 scripts/marcador.py ronda <pieza> "<qué hay que cambiar>"
+python3 scripts/marcador.py nota <pieza> [<pieza>…] --clases esquemas,trailer --imagen 4 --movimiento 5 --sonido 4 --ritmo 4 --claridad 5 [--corrige]
+python3 scripts/marcador.py tabla
+```
+
+`<pieza>` es la carpeta de la pieza, dentro de `content/proyectos/`.
+
+## Qué se apunta y cuándo
+
+- **Ronda:** cada vez que la persona, o quien pidió el vídeo, ve un vídeo ya montado (también el mudo) y pide cambios. Una por vez que lo ve, no una
+  por cambio. Los cambios al guion gráfico no cuentan: para eso está. Se apunta al recibirlos, antes de tocar nada.
+- **Nota:** al aprobar el vídeo final. La pone la persona, del 1 al 5, sin decimales; el agente no la propone. `--sonido -` es para un vídeo que se
+  publica mudo: no entra en la media. Con `--corrige` se cambia una nota ya puesta; sin él, se rechaza. La fecha de aprobación no cambia.
+- **Varias piezas, un vídeo:** los idiomas y los formatos del mismo montaje van juntos en una sola `nota`. Se suman sus rondas y sus renders, y desde
+  entonces cualquiera de esas carpetas es ese vídeo. Una pieza que ya tiene nota en otro vídeo se rechaza.
+- **Clases:** `esquemas`, `trailer`, `3d`, `tutorial` y `personaje`. Una o varias.
+
+## Las horas de render
+
+`video.mjs render` añade una línea a `<pieza>/video/renders.jsonl` cada vez que acaba, bien o mal:
+`{"at": "2026-12-25T13:00:00.000Z", "seconds": 812.4, "ok": true}`. `at` es cuando empezó y `seconds`, lo que tardó, sin la espera del turno de
+`gvrun`. Si no puede escribirla, avisa y el render sigue valiendo.
+
+`nota` suma esas líneas y guarda el total. Una pieza sin ese archivo sale «sin medir», nunca con cero. **No se cuenta:** un render matado a medias,
+`mix`, `check`, `stills`, la Cartela, el faro ni la miniatura, ni los renders anteriores a esta orden (GVV-34).
+
+## Cuándo una Clase es fuerte
+
+Cuando los **dos últimos** vídeos aprobados de esa Clase tienen cada uno 4 o más de media, sin redondear. Es el estado de hoy: un vídeo flojo la
+quita, y vuelven a hacer falta dos. Con menos de dos vídeos, «en pruebas».
+
+La tabla enseña cada vídeo con sus notas, su media, sus rondas y su render, también los que tienen rondas y aún no tienen nota, y después cada Clase
+con su estado.

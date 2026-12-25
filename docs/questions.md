@@ -327,10 +327,12 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-37
 - Refs: GVV-6
-- Status: open
+- Status: answered
 - Asked: 2026-12-24
 - Question: ¿Retiramos P-ghffwg, la música de 70,4 s que pedimos a galivelop-music-generator para la prueba de Tarkor sin voz? a) sí b) no
 - Recommendation: a: la prueba con voz ya tiene su música (B-5-7-sin-golpes, 46,5 s) y la versión sin voz deja de hacer falta
+- Answer: ya no aplica: P-ghffwg se entregó, se comprobó y se cerró el 2026-12-24
+- Answered: 2026-12-25
 
 ## Q-38
 - Refs: GVV-6
