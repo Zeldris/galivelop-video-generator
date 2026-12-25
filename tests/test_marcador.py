@@ -60,12 +60,11 @@ class Case(unittest.TestCase):
         self.assertEqual(code, expected, err)
         self.assertEqual(self.records.read_bytes() if self.records.is_file() else None, before)
 
-    def options(self, grades="4 4 4 4 4", classes="esquemas"):
-        names = ("imagen", "movimiento", "sonido", "ritmo", "claridad")
-        return ["--clases", classes, *(x for name, value in zip(names, grades.split()) for x in (f"--{name}", value))]
+    def options(self, grade="8", classes="esquemas"):
+        return ["--clases", classes, "--nota", grade]
 
-    def grade(self, *pieces, grades="4 4 4 4 4", classes="esquemas", extra=()):
-        return self.passes("nota", *pieces, *self.options(grades, classes), *extra)
+    def grade(self, *pieces, grade="8", classes="esquemas", extra=()):
+        return self.passes("nota", *pieces, *self.options(grade, classes), *extra)
 
     def videos(self):
         return json.loads(self.records.read_text(encoding="utf-8"))["videos"]
@@ -81,7 +80,7 @@ class Pieces(Case):
         self.passes("ronda", os.path.relpath(piece), "más grande")
         self.assertEqual(self.videos(), [{"pieces": ["tarkor/01-moneda"], "rounds": [
             {"date": "2026-12-25", "asked": "más lento"}, {"date": "2026-12-25", "asked": "más grande"}],
-            "approved": None, "classes": [], "grades": {}, "render_seconds": None}])
+            "approved": None, "classes": [], "grade": None, "improve": "", "render_seconds": None}])
         text = self.records.read_text(encoding="utf-8")
         self.assertIn("más lento", text)
         self.assertTrue(text.endswith("}\n"))
@@ -114,12 +113,13 @@ class Pieces(Case):
 
 class Grades(Case):
     def test_a_grade_sums_every_render_of_the_piece(self):
-        self.grade(self.piece(renders=[(100.25, True), (20, False)]), grades="4 5 - 4 5")
+        self.grade(self.piece(renders=[(100.25, True), (20, False)]), grade="7",
+                   extra=["--mejorar", " decir para qué sirve "])
         video, = self.videos()
         self.assertEqual(video["render_seconds"], 120.2)
         self.assertEqual(video["approved"], "2026-12-25T10:00:00.000000Z")
-        self.assertEqual(video["grades"], {"imagen": 4, "movimiento": 5, "sonido": None, "ritmo": 4, "claridad": 5})
-        self.assertIn("| 4 | 5 | — | 4 | 5 | 4,50 | 0 | 2 min |", self.passes("tabla"))
+        self.assertEqual((video["grade"], video["improve"]), (7, "decir para qué sirve"))
+        self.assertIn("| esquemas | 7 | 0 | 2 min | decir para qué sirve |", self.passes("tabla"))
 
     def test_without_renders_it_is_unmeasured_never_zero(self):
         piece = self.piece()
@@ -163,15 +163,17 @@ class Grades(Case):
 
     def test_corrige_replaces_grades_and_keeps_the_date(self):
         one, two = self.piece("p/1", [(60, True)]), self.piece("p/2", [(60, True)])
-        self.grade(one, two)
+        self.grade(one, two, extra=["--mejorar", "más claro"])
         self.piece("p/2", [(60, True), (30, True)])
-        self.grade(two, grades="1 2 3 4 5", classes="3d,trailer", extra=["--corrige"])
+        self.grade(two, grade="10", classes="3d,trailer", extra=["--corrige"])
         video, = self.videos()
         self.assertEqual(video["pieces"], ["p/1", "p/2"])
         self.assertEqual(video["approved"], "2026-12-25T10:00:00.000000Z")
         self.assertEqual(video["classes"], ["3d", "trailer"])
-        self.assertEqual(video["grades"]["imagen"], 1)
+        self.assertEqual((video["grade"], video["improve"]), (10, "más claro"))
         self.assertEqual(video["render_seconds"], 150)
+        self.grade(two, extra=["--corrige", "--mejorar", ""])
+        self.assertEqual(self.videos()[0]["improve"], "")
 
     def test_corrige_never_loses_render_time_already_stored(self):
         one, two, new = (self.piece(f"p/0{n}", renders=[(seconds, True)]) for n, seconds in ((1, 3600), (2, 7200), (3, 60)))
@@ -215,20 +217,18 @@ class Grades(Case):
                                 ("clase desconocida: «»", "")):
             with self.subTest(classes):
                 self.fails(1, needle, "nota", piece, *self.options(classes=classes))
-        for value in ("0", "6", "4.5", "-1", "cuatro", "-"):
+        for value in ("0", "11", "7.5", "7/10", "-1", "siete", "-", "٧"):
             with self.subTest(value):
-                self.fails(1, "--imagen es un entero del 1 al 5", "nota", piece,
-                           *self.options(f"{value} 4 4 4 4"))
-        self.fails(1, "--sonido es un entero del 1 al 5 o «-»", "nota", piece, *self.options("4 4 0 4 4"))
+                self.fails(1, "--nota es un entero del 1 al 10", "nota", piece, *self.options(value))
 
     def test_arguments_that_cannot_be_read(self):
         piece = self.piece()
         for needle, args in (("Sale en 0", []), ("Sale en 0", ["otra"]), ("Sale en 0", ["ronda", piece]),
-                             ("Sale en 0", ["tabla", "x"]), ("faltan --claridad", ["nota", piece, *self.options()[:-2]]),
+                             ("Sale en 0", ["tabla", "x"]), ("faltan --nota", ["nota", piece, *self.options()[:-2]]),
                              ("falta la pieza", ["nota", *self.options()]),
                              ("opción desconocida: --color", ["nota", piece, "--color", "1"]),
-                             ("--imagen está dos veces", ["nota", piece, "--imagen", "1", "--imagen=2"]),
-                             ("--imagen necesita un valor", ["nota", piece, "--imagen", "--ritmo", "1"])):
+                             ("--nota está dos veces", ["nota", piece, "--nota", "1", "--nota=2"]),
+                             ("--nota necesita un valor", ["nota", piece, "--nota", "--clases", "3d"])):
             with self.subTest(args=args):
                 self.fails(2, needle, *args)
 
@@ -247,7 +247,8 @@ class Files(Case):
     def test_a_malformed_record_is_never_overwritten(self):
         piece = self.piece()
         self.records.parent.mkdir(parents=True)
-        graded = {"pieces": ["a"], "rounds": [], "approved": "z", "classes": [], "grades": {}, "render_seconds": None}
+        graded = {"pieces": ["a"], "rounds": [], "approved": "z", "classes": [], "grade": None, "improve": "",
+                  "render_seconds": None}
         for bad in ("{", "[]", '{"videos": [1]}', json.dumps({"videos": [graded]})):
             with self.subTest(bad):
                 self.records.write_text(bad, encoding="utf-8")
@@ -256,13 +257,13 @@ class Files(Case):
 
 
 class Table(Case):
-    def test_a_class_is_strong_with_its_last_two_videos_at_four(self):
+    def test_a_class_is_strong_with_its_last_two_videos_at_eight(self):
         self.grade(self.piece("p/1"))
         self.assertIn("en pruebas", self.state("esquemas"))
-        self.grade(self.piece("p/2"), grades="3 5 - 4 4")
+        self.grade(self.piece("p/2"), grade="9")
         self.assertIn("fuerte", self.state("esquemas"))
         self.assertIn("en pruebas", self.state("trailer"))
-        self.grade(self.piece("p/3"), grades="3 4 4 4 4")
+        self.grade(self.piece("p/3"), grade="7")
         self.assertIn("en pruebas", self.state("esquemas"))
         self.grade(self.piece("p/4"))
         self.assertIn("en pruebas", self.state("esquemas"))
@@ -272,20 +273,14 @@ class Table(Case):
     def test_the_last_two_go_by_approval_date_not_by_position(self):
         first = self.piece("p/1")
         self.passes("ronda", self.piece("p/2"), "x")
-        self.grade(first, grades="1 1 1 1 1")
+        self.grade(first, grade="1")
         self.grade(self.piece("p/2"))
         self.grade(self.piece("p/3"))
         self.assertIn("fuerte", self.state("esquemas"))
 
-    def test_the_mean_is_truncated_not_rounded(self):
-        self.assertEqual(marcador.mean(dict(enumerate([4] * 249 + [3]))), "3,99")
-        self.assertFalse(marcador.good(dict(enumerate([4] * 249 + [3]))))
-        self.grade(self.piece(), grades="4 4 - 3 3")
-        self.assertIn("| 3,50 |", self.passes("tabla"))
-
     def test_a_video_without_grade_shows_rounds_and_renders(self):
         self.passes("ronda", self.piece("p/a|b", [(3900, True)]), "x")
-        self.assertIn("| p/a\\|b | — | — | — | — | — | — | sin nota | 1 | 1 h 05 min |", self.passes("tabla"))
+        self.assertIn("| p/a\\|b | — | sin nota | 1 | 1 h 05 min | — |", self.passes("tabla"))
 
     def test_line_breaks_do_not_break_the_table(self):
         self.assertEqual(marcador.row(["a\nb", "c|d"]), "| a b | c\\|d |")

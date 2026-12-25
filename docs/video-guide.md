@@ -86,6 +86,9 @@ nada de notificaciones, correos, rutas personales, claves ni otros proyectos.
 7. **De cada largo salen 1-3 cortos** (Short y redes), cada uno entendible sin ver el largo.
 8. **Ritmo:** un largo al mes como mucho hasta tener las cifras de cinco. Sin tema bueno, no hay vídeo.
 9. **Guion:** unas 2,3 palabras por segundo; 8 minutos son unas 1.100 palabras.
+10. **Se entiende sin ser del oficio.** Quien no sabe nada del tema tiene que poder decir al acabar qué es, para qué sirve y a quién. El para qué se dice con
+    palabras de la calle y se enseña con un ejemplo de uso, pronto: la anécdota y el cómo se hace van después. La presentación contó cómo hacemos voces y
+    dibujos y no para qué (7/10 de la persona, 2026-12-25: varias personas de fuera no lo entendieron).
 
 ## Qué se mira
 

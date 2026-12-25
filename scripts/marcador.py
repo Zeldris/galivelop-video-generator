@@ -2,8 +2,7 @@
 """El Marcador (docs/marcador.md): rondas, notas y tabla de las Clases.
 
     python3 scripts/marcador.py ronda <pieza> "<qué hay que cambiar>"
-    python3 scripts/marcador.py nota <pieza> [<pieza>…] --clases a,b --imagen N --movimiento N --sonido N|- --ritmo N
-                                     --claridad N [--corrige]
+    python3 scripts/marcador.py nota <pieza> [<pieza>…] --clases a,b --nota N [--mejorar "<qué>"] [--corrige]
     python3 scripts/marcador.py tabla
 
 <pieza> es la carpeta de la pieza, dentro de content/proyectos/. Sale en 0 si va bien, 1 si la petición se rechaza (con
@@ -25,9 +24,8 @@ except ImportError:  # Windows: sin bloqueo, dos órdenes a la vez pueden perder
 
 ROOT = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
 CLASSES = ("esquemas", "trailer", "3d", "tutorial", "personaje")
-GRADES = ("imagen", "movimiento", "sonido", "ritmo", "claridad")
-MUTE = "sonido"  # la única nota que puede faltar: un vídeo que se publica mudo
-STRONG = 4
+OPTIONS = ("clases", "nota", "mejorar")
+STRONG = 8
 
 
 class Rejected(Exception):
@@ -74,21 +72,20 @@ def piece_key(argument):
 def valid_video(video):
     if not isinstance(video, dict):
         return False
-    pieces, rounds, grades = video.get("pieces"), video.get("rounds"), video.get("grades")
+    pieces, rounds, value = video.get("pieces"), video.get("rounds"), video.get("grade")
     approved, seconds = video.get("approved"), video.get("render_seconds")
     if not (isinstance(pieces, list) and pieces and all(isinstance(piece, str) for piece in pieces)):
         return False
     if not (isinstance(rounds, list) and all(isinstance(one, dict) and isinstance(one.get("date"), str)
                                              and isinstance(one.get("asked"), str) for one in rounds)):
         return False
-    if not (isinstance(video.get("classes"), list) and isinstance(grades, dict)):
+    if not (isinstance(video.get("classes"), list) and isinstance(video.get("improve"), str)):
         return False
     if not (seconds is None or number(seconds)):
         return False
     if approved is None:
         return True
-    return (isinstance(approved, str) and set(grades) == set(GRADES)
-            and all(type(value) is int or (key == MUTE and value is None) for key, value in grades.items()))
+    return isinstance(approved, str) and type(value) is int
 
 
 @contextlib.contextmanager
@@ -202,19 +199,8 @@ def find(data, key):
 
 
 def new_video(pieces):
-    return {"pieces": pieces, "rounds": [], "approved": None, "classes": [], "grades": {}, "render_seconds": None}
-
-
-def mean(grades):
-    """La media, truncada a dos decimales: un 3,996 no se enseña como 4,00."""
-    given = [value for value in grades.values() if value is not None]
-    hundredths = sum(given) * 100 // len(given)
-    return f"{hundredths // 100},{hundredths % 100:02d}"
-
-
-def good(grades):
-    given = [value for value in grades.values() if value is not None]
-    return sum(given) >= STRONG * len(given)
+    return {"pieces": pieces, "rounds": [], "approved": None, "classes": [], "grade": None, "improve": "",
+            "render_seconds": None}
 
 
 def duration(seconds):
@@ -241,12 +227,9 @@ def add_round(argument, asked):
     print(f"Ronda {len(video['rounds'])} apuntada en {key}.")
 
 
-def grade(name, value):
-    if name == MUTE and value == "-":
-        return None
-    if value not in ("1", "2", "3", "4", "5"):
-        other = " o «-»" if name == MUTE else ""
-        raise Rejected(f"--{name} es un entero del 1 al 5{other}, no «{value}».")
+def parse_grade(value):
+    if value not in map(str, range(1, 11)):
+        raise Rejected(f"--nota es un entero del 1 al 10, no «{value}».")
     return int(value)
 
 
@@ -262,7 +245,7 @@ def parse_classes(value):
 
 def add_grade(arguments, options, correct):
     classes = parse_classes(options["clases"])
-    grades = {name: grade(name, options[name]) for name in GRADES}
+    value = parse_grade(options["nota"])
     keys = []
     for argument in arguments:
         key = piece_key(argument)
@@ -290,13 +273,15 @@ def add_grade(arguments, options, correct):
         total, unmeasured = render_seconds(pieces)
     merged = new_video(pieces)
     merged["rounds"] = sorted((one for video in involved for one in video["rounds"]), key=lambda one: one["date"])
-    merged.update(approved=graded[0]["approved"] if graded else now(), classes=classes, grades=grades,
+    # Al corregir sin --mejorar, se queda lo que decía.
+    improve = options.get("mejorar", graded[0]["improve"] if graded else "").strip()
+    merged.update(approved=graded[0]["approved"] if graded else now(), classes=classes, grade=value, improve=improve,
                   render_seconds=total)
     position = data["videos"].index(involved[0]) if involved else len(data["videos"])
     data["videos"] = [video for video in data["videos"] if video not in involved]
     data["videos"].insert(position, merged)
     save(data)
-    print(f"Nota {'corregida' if correct else 'apuntada'} en {', '.join(pieces)}: media {mean(grades)}, "
+    print(f"Nota {'corregida' if correct else 'apuntada'} en {', '.join(pieces)}: {value}/10, "
           f"{len(merged['rounds'])} rondas, render {duration(total)}.")
     if lost:
         print("Los registros de render suman menos que lo guardado: se queda el total que había.")
@@ -313,21 +298,20 @@ def row(values):
 
 
 def table(data):
-    header = ["Vídeo", "Clases", *(name.capitalize() for name in GRADES), "Media", "Rondas", "Render"]
+    header = ["Vídeo", "Clases", "Nota", "Rondas", "Render", "A mejorar"]
     lines = [row(header), row(["---"] * len(header))]
     for video in data["videos"]:
         approved = video["approved"] is not None
-        grades = [video["grades"].get(name) if approved else None for name in GRADES]
         # Sin nota aún no hay total guardado: se suma lo que haya.
         seconds = video["render_seconds"] if approved else render_seconds(video["pieces"])[0]
         lines.append(row([", ".join(video["pieces"]), ", ".join(map(str, video["classes"])) or "—",
-                          *("—" if value is None else value for value in grades),
-                          mean(video["grades"]) if approved else "sin nota", len(video["rounds"]), duration(seconds)]))
+                          video["grade"] if approved else "sin nota", len(video["rounds"]), duration(seconds),
+                          video["improve"] or "—"]))
     lines += ["", row(["Clase", "Estado"]), row(["---", "---"])]
     for name in CLASSES:
         last = sorted((v for v in data["videos"] if v["approved"] is not None and name in v["classes"]),
                       key=lambda video: video["approved"])[-2:]
-        strong = len(last) == 2 and all(good(video["grades"]) for video in last)
+        strong = len(last) == 2 and all(video["grade"] >= STRONG for video in last)
         lines.append(row([name, "fuerte" if strong else "en pruebas"]))
     return "\n".join(lines)
 
@@ -349,7 +333,7 @@ def parse_grade_arguments(arguments):
             correct = True
             continue
         name, equals, value = argument[2:].partition("=")
-        if name != "clases" and name not in GRADES:
+        if name not in OPTIONS:
             raise usage(f"opción desconocida: {argument}")
         if name in options:
             raise usage(f"--{name} está dos veces.")
@@ -358,7 +342,7 @@ def parse_grade_arguments(arguments):
                 raise usage(f"--{name} necesita un valor.")
             value = left.pop(0)
         options[name] = value
-    missing = [f"--{name}" for name in ("clases", *GRADES) if name not in options]
+    missing = [f"--{name}" for name in ("clases", "nota") if name not in options]
     if missing:
         raise usage(f"faltan {', '.join(missing)}.")
     if not pieces:

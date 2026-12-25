@@ -59,5 +59,6 @@ un `source` en `pending`, una ilustración de `gvig` pendiente sin `ask` (no sal
 | 2026-12-23 | Una escena era solo texto sobre algo que nadie había presentado | el agente, un lector | `plan.py`: aviso de escena solo de texto; lector sin sonido |
 | 2026-12-23 | «Habla y dibuja» se leía como una orden: tres lectores creyeron que hablas tú y la consola dibuja | tres lectores | lector de vistazo, con el título después: si el malentendido sigue, se cambia el texto |
 | 2026-12-24 | La voz invitaba a probar el programa, pero en pantalla solo salían su nombre y sus requisitos: sin sonido no se sabía qué hacer | un lector | lector sin sonido: también dice qué le ofrece el vídeo |
+| 2026-12-25 | La presentación, ya publicada: gente de fuera del oficio entendía que hacemos voces e iconos, pero no para qué. El texto cuenta el cómo, no dice el para qué y no se presenta hasta el minuto 1:04 | el público, por la persona | la promesa dice para qué sirve (paso 1); lector de fuera (paso 5) |
 
 **Cada cinco vídeos** se mira qué caso no ha vuelto a salir o ya lo cubre otro, y se quita. Próxima vez: al quinto vídeo hecho con el método.

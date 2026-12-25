@@ -486,3 +486,12 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: a: entregarlo; el texto que falta por decidir es suyo y se cambia en minutos
 - Answer: a
 - Answered: 2026-12-25
+
+## Q-55
+- Refs: GVV-34
+- Status: answered
+- Asked: 2026-12-25
+- Question: ¿La nota del Marcador? a) cinco, del 1 al 5: imagen, movimiento, sonido, ritmo y claridad b) una sola, general
+- Recommendation: cinco: dicen qué falla en cada vídeo
+- Answer: b
+- Answered: 2026-12-25

@@ -88,8 +88,8 @@ Necesita node, ffmpeg y Playwright con Chromium; este se toma de `../galivelop` 
 
 Las versiones, hasta la 1.0.0, en `docs/roadmap.md`.
 
-**Marcador:** al aprobar un vídeo, la persona pone del 1 al 5 a imagen, movimiento, sonido, ritmo y claridad; el repo apunta las rondas de corrección y
-las horas de render. Una Clase es **fuerte** con 4 o más de media en dos vídeos seguidos. Un vídeo de varias Clases cuenta para todas.
+**Marcador:** al aprobar un vídeo, la persona pone una nota general del 1 al 10 y dice qué mejoraría; el repo apunta las rondas de corrección y
+las horas de render. Una Clase es **fuerte** con un 8 o más en dos vídeos seguidos (D-15). Un vídeo de varias Clases cuenta para todas.
 
 ## 9. Preguntas abiertas
 
@@ -118,3 +118,6 @@ las horas de render. Una Clase es **fuerte** con 4 o más de media en dos vídeo
 - **D-13** (persona, 2026-12-24, Q-43 a Q-47): la entrega con fecha va primero, cada versión se estrena en un vídeo real y, si algo no está listo, pasa
   delante la siguiente.
 - **D-14** (persona, 2026-12-24, Q-48 y Q-49): el Marcador mide la calidad, y la 1.0.0 pide un vídeo aprobado de cada Clase y al menos tres fuertes.
+- **D-15** (persona, 2026-12-25, Q-55): una sola nota general del 1 al 10, con lo que hay que mejorar, en vez de cinco del 1 al 5. El 8 para «fuerte» es el
+  equivalente del 4 de antes.
+- **D-16** (persona, 2026-12-25): los vídeos se tienen que entender sin ser del oficio: qué es, para qué sirve y a quién. Regla 10 de `docs/video-guide.md`.
