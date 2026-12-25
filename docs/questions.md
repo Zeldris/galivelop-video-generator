@@ -457,3 +457,10 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: a: una sola dirección, la del cierre
 - Answer: a
 - Answered: 2026-12-24
+
+## Q-52
+- Refs: GVV-41
+- Status: open
+- Asked: 2026-12-25
+- Question: Clip «It drew a coin»: ¿qué enfoque montamos? a) A, historia b) B, metáfora c) C, demostración d) C con el montón de descartes de A
+- Recommendation: d: C de base, con el montón de A; la moneda, siempre la del dibujo real
