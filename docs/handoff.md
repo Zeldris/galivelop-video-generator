@@ -11,7 +11,7 @@
 | **Rama** | `claude/0.2.0-esquemas` (sale de `claude/0.2.0-marcador`, esta de `claude/0.2.0-moneda`, y esta de `claude/0.1.0-ddd`, que espera la música de GVV-29) |
 | **Fase / tarea** | 0.1.0: falta GVV-29, a la espera de su música. Roadmap hasta la 1.0.0, aprobado (GVV-30, `docs/roadmap.md`) |
 | **Último punto estable** | La fusión de GVV-31, `c85c546`, revisada y con el check completo en verde |
-| **En curso** | Nada. **GVV-41, entregada y con nota** el 2026-12-25 (6/10, clase `esquemas`; `P-7yh927`, falta que social-manage la cierre). Lo que la persona echó en falta es la regla 11 de `docs/video-guide.md`. Pendiente de su respuesta: si se le pasa a social-manage y se le propone voz para GVV-43. |
+| **En curso** | Nada. **GVV-41, entregada y con nota** el 2026-12-25 (6/10, clase `esquemas`; `P-7yh927`, falta que social-manage la cierre). Lo que la persona echó en falta es la regla 11 de `docs/video-guide.md`. |
 | **Siguiente paso** | Cerrar la 0.1.0. **GVV-29:** la herramienta del faro, terminada; el vídeo del taller espera su música (`P-rcq2hn`): al llegar, render y faro. Mientras no llegue, el diseño de GVV-32 (tráiler: cámara, capas y cortes a ritmo; Q-47: pasa delante lo que no depende de nadie). Después, llevar `v/0.1.0` a `main` con sus tres fases y el sí de la persona. Luego la 0.2.0. `galivelop-anime-generator` lo trabaja la persona en su sesión: aquí no se toca; pedida allí la pareja en 3D (`P-m0jhh7`). No borrar `entrega/` (Q-14) ni `marca/` (`P-m0jhh7`) de `content/proyectos/galivelop/2026-12-23/`. `P-aaxqv7`: `gvsd close` cuando su repo entregue. |
 | **Check** | `python3 -B -m unittest discover -s tests`, `python3 .claude/gw/scripts/config.py validate`: verde sobre `c85c546` |
 
@@ -37,6 +37,9 @@ Enviado el 2026-12-25, con el sí de la persona: A-713vqs (social), la crítica 
 GVV-33, GVV-41, GVV-42 y GVV-43. Contestan en el hilo de cada petición; un cambio de texto en GVV-42 o GVV-43 vuelve a pasar por la persona.
 
 Enviado el 2026-12-25, con el sí de la persona: A-80y2gp (música), cómo ha quedado cortada la base A de `P-b9n7r3` en GVV-41. En el hilo de esa petición no podemos escribir.
+
+Enviado el 2026-12-25, con el sí de la persona: A-bh9b7j (social), su crítica a GVV-41, y propuestas en P-d7sjvz (GVV-42: voz en la escena 5 y otras escenas al final) y P-fvh06d
+(GVV-43: que lo narre la misma voz ya mejorada). Esperar su respuesta antes de montar; si no contestan, vale el guion aprobado. Un texto cambiado vuelve a la persona.
 
 Visto el 2026-12-25: los cuatro guiones de A-713vqs están contestados. En P-d71x96 la persona aprobó el rótulo nuevo de la escena 2; P-d7sjvz (GVV-42) y P-fvh06d (GVV-43)
 traen `approved_by_person: true` y el encargo cambiado: leerlos antes de empezar.
