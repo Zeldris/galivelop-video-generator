@@ -43,7 +43,7 @@ Toda la línea `0.x` es **beta**: puede romper contratos. `1.0.0` es la primera 
 
 | Id | Tarea | Estado |
 |---|---|---|
-| GVV-31 | Esquemas y datos animados: piezas del motor para diagramas, cifras y gráficas que cambian con el tiempo | en curso: diseño en `docs/plans/esquemas.md` |
+| GVV-31 | Esquemas y datos animados: piezas del motor para diagramas, cifras y gráficas que cambian con el tiempo | en curso: motor hecho y revisado (`docs/plans/esquemas.md`); falta el sí a la muestra (Q-56) |
 | GVV-32 | Tráiler: cámara, profundidad por capas, ambiente y cortes a ritmo de la música | pendiente |
 | GVV-33 | Vídeo de Tarkor (`P-d71x96`) | aceptado el 2026-12-24, con guion nuevo («Grito mi nombre», objetivo 14 de enero): espera sus materiales |
 | GVV-34 | Marcador: un script apunta rondas de corrección y horas de render, y guarda la nota de la persona (`docs/marcador.md`) | hecho el 2026-12-25 (`scripts/marcador.py`); estrenado con la presentación, 7/10 |
