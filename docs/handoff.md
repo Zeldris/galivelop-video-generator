@@ -11,8 +11,8 @@
 | **Rama** | `claude/0.2.0-esquemas` (sale de `claude/0.2.0-marcador`, esta de `claude/0.2.0-moneda`, y esta de `claude/0.1.0-ddd`, que espera la música de GVV-29) |
 | **Fase / tarea** | 0.1.0: falta GVV-29, a la espera de su música. Roadmap hasta la 1.0.0, aprobado (GVV-30, `docs/roadmap.md`) |
 | **Último punto estable** | La fusión de GVV-31, `c85c546`, revisada y con el check completo en verde |
-| **En curso** | **GVV-41, el final de «It drew a coin»** (2026-12-25). Hecho: ronda 1 apuntada; los textos nuevos de social-manage (escenas 1, 2 y 5 y portada, en `P-7yh927`); la base A-5 de `P-b9n7r3` montada con `video/music.sh` (fuera la segunda frase igual); cortes nuevos en `cuts.js` (3,4, 7,6, 12,2, 15,1 y 21,5; la moneda vuelve en 17); ficha, texto alternativo y crédito del piano en `media/entrega/`. Lector en frío, 3/5: no le bastaban 3,4 s para el segundo golpe de la escena 5; ahora son 4,5. Renderizado así y con el `check` en verde (sin segundo lector). Falta: que la persona lo vea y lo oiga (`media/entrega/it-drew-a-coin.mp4`), y con su sí: `gvsd deliver`, avisar a música de los cortes en `P-b9n7r3` y la nota del Marcador. Antes de publicar, mirar que Reputación siga con el emoji. Entrega antes del 9 de enero. El mudo anterior, en `~/.cache/gvv-push-tmp/moneda-mudo/`. |
-| **Siguiente paso** | Acabar GVV-41 (arriba). Después, cerrar la 0.1.0. **GVV-29:** la herramienta del faro, terminada; el vídeo del taller espera su música (`P-rcq2hn`): al llegar, render y faro. Mientras no llegue, el diseño de GVV-32 (tráiler: cámara, capas y cortes a ritmo; Q-47: pasa delante lo que no depende de nadie). Después, llevar `v/0.1.0` a `main` con sus tres fases y el sí de la persona. Luego la 0.2.0. `galivelop-anime-generator` lo trabaja la persona en su sesión: aquí no se toca; pedida allí la pareja en 3D (`P-m0jhh7`). No borrar `entrega/` (Q-14) ni `marca/` (`P-m0jhh7`) de `content/proyectos/galivelop/2026-12-23/`. `P-aaxqv7`: `gvsd close` cuando su repo entregue. |
+| **En curso** | **GVV-41, entregada** el 2026-12-25 con el sí de la persona (`P-7yh927`; falta que social-manage la cierre). Solo falta la nota de la persona (1 a 10) para el Marcador: `python3 scripts/marcador.py nota tarkor/2026-12-25/01-una-moneda --clases <clases> --nota N`. |
+| **Siguiente paso** | Apuntar la nota de GVV-41 si la persona la da. Después, cerrar la 0.1.0. **GVV-29:** la herramienta del faro, terminada; el vídeo del taller espera su música (`P-rcq2hn`): al llegar, render y faro. Mientras no llegue, el diseño de GVV-32 (tráiler: cámara, capas y cortes a ritmo; Q-47: pasa delante lo que no depende de nadie). Después, llevar `v/0.1.0` a `main` con sus tres fases y el sí de la persona. Luego la 0.2.0. `galivelop-anime-generator` lo trabaja la persona en su sesión: aquí no se toca; pedida allí la pareja en 3D (`P-m0jhh7`). No borrar `entrega/` (Q-14) ni `marca/` (`P-m0jhh7`) de `content/proyectos/galivelop/2026-12-23/`. `P-aaxqv7`: `gvsd close` cuando su repo entregue. |
 | **Check** | `python3 -B -m unittest discover -s tests`, `python3 .claude/gw/scripts/config.py validate`: verde sobre `c85c546` |
 
 - La pieza de GVV-41 está en `content/proyectos/tarkor/2026-12-25/01-una-moneda/`, solo en este equipo (`.git/info/exclude`).
@@ -36,6 +36,11 @@ Enviado el 2026-12-24: A-ychfsp (social), el método del guion gráfico (GVV-28)
 Enviado el 2026-12-25, con el sí de la persona: A-713vqs (social), la crítica del público a la presentación y revisar si se entienden sin ser del oficio los guiones de
 GVV-33, GVV-41, GVV-42 y GVV-43. Contestan en el hilo de cada petición; un cambio de texto en GVV-42 o GVV-43 vuelve a pasar por la persona.
 
+Enviado el 2026-12-25, con el sí de la persona: A-80y2gp (música), cómo ha quedado cortada la base A de `P-b9n7r3` en GVV-41. En el hilo de esa petición no podemos escribir.
+
+Visto el 2026-12-25: los cuatro guiones de A-713vqs están contestados. En P-d71x96 la persona aprobó el rótulo nuevo de la escena 2; P-d7sjvz (GVV-42) y P-fvh06d (GVV-43)
+traen `approved_by_person: true` y el encargo cambiado: leerlos antes de empezar.
+
 Pedido el 2026-12-24: P-rcq2hn (música), la del vídeo del taller de Galivelop IG, 25 s, huella `c4b9baf6` (GVV-29).
 
 Aceptadas por la persona el 2026-12-24 («revisa el inbox y acepta las peticiones»), de `galivelop-social-manage`: P-7yh927 (GVV-41), P-d7sjvz (GVV-42), P-fvh06d (GVV-43) y
@@ -53,11 +58,11 @@ El primer commit: flujo, skill de vídeo, piezas de prueba y licencias.
 
 ## Hecho (5 últimas)
 
-1. 2026-12-25 — GVV-31: esquemas y datos animados. `diagram.js` añade a `window.kit` trazo, enlaces, recorridos, barras y líneas (`FORMAT.md`, `docs/plans/esquemas.md`). Revisado: 1 grave y 3 medios, arreglados. La muestra interna gustó a la persona (Q-56).
-2. 2026-12-25 — GVV-34: el Marcador. `scripts/marcador.py` apunta rondas y una nota general del 1 al 10 (D-15) y saca la tabla; `video.mjs render` apunta lo que tarda en `video/renders.jsonl` (`docs/marcador.md`). Revisado: 8 hallazgos; los 2 medios, arreglados; los 6 leves, en pendientes.
-3. 2026-12-25 — GVV-40: fuera la música por código. El motor y la cartela rechazan `video/score.mjs`; la cartela monta la música que se le pasa (quinto argumento), medida en lo que suena, y sin ella solo acepta una pieza muda. La imagen de la cartela no cambia ni un fotograma. Revisado: 1 hallazgo, arreglado.
-4. 2026-12-24 — GVV-30: roadmap de la 0.0.0 a la 1.0.0 en dos rondas con la persona (Q-40 a Q-49; D-11 a D-14). El 3D sale a un repo nuevo, `galivelop-anime-generator`.
-5. 2026-12-24 — GVV-14: `scripts/imagenes.py` pide a `gvig` las imágenes del plan y monta la entrega comprobada (`docs/imagenes.md`); `scripts/miniatura.mjs` saca la miniatura en cada idioma y comprueba texto, tamaño y contraste (`docs/miniatura.md`). Probadas juntas con una pieza de mentira, no con una petición real a `gvig`. Revisado: 23 hallazgos, arreglados; los leves, en pendientes.
+1. 2026-12-25 — GVV-41: «It drew a coin», 26 s, entregado en `P-7yh927` con los textos nuevos de social-manage y la base A-5 cortada a medida. Lector en frío, 3/5; tras él, el segundo golpe de la escena 5 pasó de 3,4 a 4,5 s, sin otro lector. Antes del 12 de enero hay que mirar que Reputación siga con el emoji.
+2. 2026-12-25 — GVV-31: esquemas y datos animados. `diagram.js` añade a `window.kit` trazo, enlaces, recorridos, barras y líneas (`FORMAT.md`, `docs/plans/esquemas.md`). Revisado: 1 grave y 3 medios, arreglados. La muestra interna gustó a la persona (Q-56).
+3. 2026-12-25 — GVV-34: el Marcador. `scripts/marcador.py` apunta rondas y una nota general del 1 al 10 (D-15) y saca la tabla; `video.mjs render` apunta lo que tarda en `video/renders.jsonl` (`docs/marcador.md`). Revisado: 8 hallazgos; los 2 medios, arreglados; los 6 leves, en pendientes.
+4. 2026-12-25 — GVV-40: fuera la música por código. El motor y la cartela rechazan `video/score.mjs`; la cartela monta la música que se le pasa (quinto argumento), medida en lo que suena, y sin ella solo acepta una pieza muda. La imagen de la cartela no cambia ni un fotograma. Revisado: 1 hallazgo, arreglado.
+5. 2026-12-24 — GVV-30: roadmap de la 0.0.0 a la 1.0.0 en dos rondas con la persona (Q-40 a Q-49; D-11 a D-14). El 3D sale a un repo nuevo, `galivelop-anime-generator`.
 
 ## Pendiente
 
