@@ -460,7 +460,16 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-52
 - Refs: GVV-41
-- Status: open
+- Status: answered
 - Asked: 2026-12-25
 - Question: Clip «It drew a coin»: ¿qué enfoque montamos? a) A, historia b) B, metáfora c) C, demostración d) C con el montón de descartes de A
 - Recommendation: d: C de base, con el montón de A; la moneda, siempre la del dibujo real
+- Answer: c
+- Answered: 2026-12-25
+
+## Q-53
+- Refs: GVV-41
+- Status: open
+- Asked: 2026-12-25
+- Question: Clip «It drew a coin»: ¿apruebas el guion gráfico (media/guion-grafico.jpg) y la miniatura? a) sí, a animar b) con cambios
+- Recommendation: a: aprobarlo y animar
