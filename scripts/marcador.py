@@ -9,6 +9,7 @@
 <pieza> es la carpeta de la pieza, dentro de content/proyectos/. Sale en 0 si va bien, 1 si la petición se rechaza (con
 el motivo) y 2 si no se pueden leer los argumentos o los archivos.
 """
+import contextlib
 import datetime
 import json
 import math
@@ -16,6 +17,11 @@ import os
 import sys
 import tempfile
 import unicodedata
+
+try:
+    import fcntl
+except ImportError:  # Windows: sin bloqueo, dos órdenes a la vez pueden perder una
+    fcntl = None
 
 ROOT = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
 CLASSES = ("esquemas", "trailer", "3d", "tutorial", "personaje")
@@ -83,6 +89,28 @@ def valid_video(video):
         return True
     return (isinstance(approved, str) and set(grades) == set(GRADES)
             and all(type(value) is int or (key == MUTE and value is None) for key, value in grades.items()))
+
+
+@contextlib.contextmanager
+def alone():
+    """De leer a escribir, una orden cada vez: dos a la vez perderían lo que apunta una. Se suelta sola al salir."""
+    folder = os.path.dirname(records())
+    if fcntl is None:
+        yield
+        return
+    try:
+        os.makedirs(folder, exist_ok=True)
+        handle = os.open(folder, os.O_RDONLY)  # la propia carpeta: no deja un archivo de bloqueo
+    except OSError as error:
+        raise Unreadable(f"no se puede abrir {folder}: {error}") from error
+    try:
+        try:
+            fcntl.flock(handle, fcntl.LOCK_EX)
+        except OSError as error:
+            raise Unreadable(f"no se puede bloquear {folder}: {error}") from error
+        yield
+    finally:
+        os.close(handle)
 
 
 def load():
@@ -156,6 +184,17 @@ def render_seconds(pieces):
     measured = [seconds for seconds in each.values() if seconds is not None]
     total = round(sum(measured), 1) if measured else None
     return total, [piece for piece, seconds in each.items() if seconds is None]
+
+
+def corrected_seconds(video, pieces):
+    """El total al corregir una nota. Los registros solo crecen: si las piezas que ya estaban suman menos que lo guardado,
+    falta alguno y vale lo guardado. Devuelve también si ha pasado eso."""
+    again, unmeasured = render_seconds(video["pieces"])
+    saved = video["render_seconds"]
+    lost = saved is not None and (again is None or again < saved)
+    added, more = render_seconds([piece for piece in pieces if piece not in video["pieces"]])
+    known = [seconds for seconds in (saved if lost else again, added) if seconds is not None]
+    return round(sum(known), 1) if known else None, unmeasured + more, lost
 
 
 def find(data, key):
@@ -244,7 +283,11 @@ def add_grade(arguments, options, correct):
     for video in involved:
         pieces += [piece for piece in video["pieces"] if piece not in pieces]
     pieces += [key for key in keys if key not in pieces]
-    total, unmeasured = render_seconds(pieces)
+    lost = False
+    if graded:
+        total, unmeasured, lost = corrected_seconds(graded[0], pieces)
+    else:
+        total, unmeasured = render_seconds(pieces)
     merged = new_video(pieces)
     merged["rounds"] = sorted((one for video in involved for one in video["rounds"]), key=lambda one: one["date"])
     merged.update(approved=graded[0]["approved"] if graded else now(), classes=classes, grades=grades,
@@ -255,7 +298,9 @@ def add_grade(arguments, options, correct):
     save(data)
     print(f"Nota {'corregida' if correct else 'apuntada'} en {', '.join(pieces)}: media {mean(grades)}, "
           f"{len(merged['rounds'])} rondas, render {duration(total)}.")
-    if total is not None and unmeasured:
+    if lost:
+        print("Los registros de render suman menos que lo guardado: se queda el total que había.")
+    elif total is not None and unmeasured:
         print(f"Sin medir, no entran en el total: {', '.join(unmeasured)}.")
 
 
@@ -324,9 +369,12 @@ def parse_grade_arguments(arguments):
 def run(arguments):
     command, rest = (arguments[0], arguments[1:]) if arguments else ("", [])
     if command == "ronda" and len(rest) == 2:
-        add_round(*rest)
+        with alone():
+            add_round(*rest)
     elif command == "nota":
-        add_grade(*parse_grade_arguments(rest))
+        request = parse_grade_arguments(rest)
+        with alone():
+            add_grade(*request)
     elif command == "tabla" and not rest:
         print(table(load()))
     else:

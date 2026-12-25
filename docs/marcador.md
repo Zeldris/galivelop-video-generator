@@ -16,7 +16,8 @@ python3 scripts/marcador.py tabla
 - **Ronda:** cada vez que la persona, o quien pidió el vídeo, ve un vídeo ya montado (también el mudo) y pide cambios. Una por vez que lo ve, no una
   por cambio. Los cambios al guion gráfico no cuentan: para eso está. Se apunta al recibirlos, antes de tocar nada.
 - **Nota:** al aprobar el vídeo final. La pone la persona, del 1 al 5, sin decimales; el agente no la propone. `--sonido -` es para un vídeo que se
-  publica mudo: no entra en la media. Con `--corrige` se cambia una nota ya puesta; sin él, se rechaza. La fecha de aprobación no cambia.
+  publica mudo: no entra en la media. Con `--corrige` se cambia una nota ya puesta; sin él, se rechaza. La fecha de aprobación no cambia,
+  las horas de render nunca bajan de lo ya guardado, y se pueden añadir piezas olvidadas que aún no tengan nota.
 - **Varias piezas, un vídeo:** los idiomas y los formatos del mismo montaje van juntos en una sola `nota`. Se suman sus rondas y sus renders, y desde
   entonces cualquiera de esas carpetas es ese vídeo. Una pieza que ya tiene nota en otro vídeo se rechaza.
 - **Clases:** `esquemas`, `trailer`, `3d`, `tutorial` y `personaje`. Una o varias.
@@ -33,7 +34,7 @@ python3 scripts/marcador.py tabla
 ## Cuándo una Clase es fuerte
 
 Cuando los **dos últimos** vídeos aprobados de esa Clase tienen cada uno 4 o más de media, sin redondear. Es el estado de hoy: un vídeo flojo la
-quita, y vuelven a hacer falta dos. Con menos de dos vídeos, «en pruebas».
+quita, y vuelven a hacer falta dos. En cualquier otro caso, «en pruebas».
 
 La tabla enseña cada vídeo con sus notas, su media, sus rondas y su render, también los que tienen rondas y aún no tienen nota, y después cada Clase
 con su estado.

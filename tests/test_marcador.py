@@ -4,8 +4,11 @@ import contextlib
 import io
 import json
 import os
+import shutil
 import sys
 import tempfile
+import threading
+import time
 import unicodedata
 import unittest
 from pathlib import Path
@@ -169,6 +172,42 @@ class Grades(Case):
         self.assertEqual(video["classes"], ["3d", "trailer"])
         self.assertEqual(video["grades"]["imagen"], 1)
         self.assertEqual(video["render_seconds"], 150)
+
+    def test_corrige_never_loses_render_time_already_stored(self):
+        one, two, new = (self.piece(f"p/0{n}", renders=[(seconds, True)]) for n, seconds in ((1, 3600), (2, 7200), (3, 60)))
+        self.grade(one, two)
+        shutil.rmtree(two)
+        self.assertIn("se queda el total que había", self.grade(one, extra=["--corrige"]))
+        self.assertEqual(self.videos()[0]["render_seconds"], 10800)
+        os.remove(Path(one, "video", "renders.jsonl"))
+        self.assertIn("se queda el total que había", self.grade(one, new, extra=["--corrige"]))
+        self.assertEqual(self.videos()[0]["render_seconds"], 10860)
+
+    def test_corrige_adds_the_renders_made_since(self):
+        one = self.piece(renders=[(3600, True)])
+        self.grade(one)
+        self.piece(renders=[(3600, True), (60, False)])
+        self.assertNotIn("se queda", self.grade(one, extra=["--corrige"]))
+        self.assertEqual(self.videos()[0]["render_seconds"], 3660)
+
+    @unittest.skipUnless(marcador.fcntl, "sin fcntl no hay bloqueo")
+    def test_rounds_at_the_same_time_are_all_kept(self):
+        piece = self.piece()
+        load = marcador.load
+
+        def slow_load():
+            data = load()
+            time.sleep(0.02)  # sin bloqueo, las demás leen lo mismo mientras tanto
+            return data
+
+        with mock.patch.object(marcador, "load", slow_load), contextlib.redirect_stdout(io.StringIO()):
+            threads = [threading.Thread(target=marcador.main, args=(["marcador.py", "ronda", piece, f"r{n}"],))
+                       for n in range(8)]
+            for thread in threads:
+                thread.start()
+            for thread in threads:
+                thread.join(30)
+        self.assertEqual(sorted(one["asked"] for one in self.videos()[0]["rounds"]), [f"r{n}" for n in range(8)])
 
     def test_classes_and_grades_are_validated(self):
         piece = self.piece()

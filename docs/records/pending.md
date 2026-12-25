@@ -30,3 +30,9 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - Flujo: `ci-status.py --failed` no pudo leer un registro con secuencias de escape, y el `pre-commit` mete el ledger en el commit y lo deja otra vez modificado.
 - Revisión de GVV-40, leve: la cartela solo rechaza la música muda entera; un tramo largo en silencio dentro de ella pasa sin aviso.
 - Revisión de GVV-40, leve: con `video/score.mjs`, la cartela manda a `video.mjs brief`, que pide la duración del vídeo y no la del montaje (2,7 s más): la música llega corta y se rechaza.
+- Revisión del Marcador, leve: `video.mjs`, `logRender`: si una línea de `renders.jsonl` se corta (disco lleno), la siguiente se pega a ella y `nota` sale en 2 hasta arreglarlo a mano. Empezar con salto de línea si el archivo no acaba en uno.
+- Revisión del Marcador, leve: `scripts/marcador.py`, `table`: un `renders.jsonl` ilegible de una pieza sin nota tumba la tabla entera. Poner «ilegible» en su celda y avisar.
+- Revisión del Marcador, leve: `scripts/marcador.py`, `load`: acepta la misma pieza en dos vídeos (posible al resolver a mano una fusión), y una Clase saldría fuerte con uno solo.
+- Revisión del Marcador, leve: `scripts/marcador.py`, `folder_of`: una ruta con un tramo en NFC y otro en NFD sale «sin medir».
+- Revisión del Marcador, leve: `video.mjs`, `playwright`: sin Playwright, el render fallido no se apunta (`die` en vez de `fail`).
+- Revisión del Marcador, leve: falta un caso en el que `save` no pueda escribir. Y la tabla enseña un total parcial de render como si fuera completo.
