@@ -469,7 +469,9 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-53
 - Refs: GVV-41
-- Status: open
+- Status: answered
 - Asked: 2026-12-25
 - Question: Clip «It drew a coin»: ¿apruebas el guion gráfico (media/guion-grafico.jpg) y la miniatura? a) sí, a animar b) con cambios
 - Recommendation: a: aprobarlo y animar
+- Answer: a
+- Answered: 2026-12-25
