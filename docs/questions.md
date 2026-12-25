@@ -475,3 +475,10 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: a: aprobarlo y animar
 - Answer: a
 - Answered: 2026-12-25
+
+## Q-54
+- Refs: GVV-41
+- Status: open
+- Asked: 2026-12-25
+- Question: Clip «It drew a coin»: ¿entrego el montaje mudo a social-manage? a) sí b) con cambios
+- Recommendation: a: entregarlo; el texto que falta por decidir es suyo y se cambia en minutos
