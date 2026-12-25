@@ -21,6 +21,33 @@ Engine: `scripts/video.mjs check|stills|render|brief|mix <piece>`.
   `type`, `count`, `clamp`, `out`, `inOut`, and the two that give the look:
   - `camera(t, world, [[from, dur, x, y, width], …])` moves a frame-sized layer so that each rectangle fills the frame in turn.
   - `wipe(t, sel, from, to, { side })` uncovers an element from one side and covers it again.
+- Diagrams and charts, also in `window.kit` (`scripts/diagram.js`). SVG and DOM only; `from` and `dur` in seconds. A selector
+  that finds nothing, `NaN`, an infinite or a negative `dur` is an error that names the function.
+  - `each(t, sel, from, step, fn)` calls `fn(t, element, from + i·step, i)`, one after another.
+    `kit.each(t, '.name', 1, 0.3, (t, e, at) => kit.show(t, e, at))`
+  - `draw(t, sel, from, dur, { ease })` traces an SVG `path`, `line`, `polyline`, `polygon`, `circle`, `ellipse` or `rect`;
+    nothing shows before `from`. No `stroke-dasharray` of its own. `kit.draw(t, '#ring', 2, 0.8)`
+  - `link(t, path, a, b, from, dur, { bend, gap, sides, ease })` sets the `d` of an SVG `path` from element `a` to element `b`
+    and traces it. It leaves and arrives by the facing sides (or `sides: ['right', 'left']`), `gap` (8) off the edge; `bend`
+    moves its middle that far to the left of the way it goes. `gap` and `bend` are in the svg's units (px without a
+    `viewBox`). Give the path `fill="none"`. Call it after moving `a`, `b` and the camera. `a` and `b` that overlap are an
+    error unless `sides` is given; while either is `display: none`, no line. `kit.link(t, '#ab', '#a', '#b', 3, 0.6, { bend: 30 })`
+  - `along(t, sel, path, from, dur, { turn, ease })` carries an HTML or SVG element, centred, along an SVG shape; hidden
+    before `from` and on arrival. `turn: true` rotates it with the line. It owns the element's `transform` and `visibility`
+    (put `show` on a wrapper). No shared parent is needed, but the path must be rendered (not in `<defs>`; `stroke="none"`
+    is fine). `kit.along(t, '#dot', '#ab', 4, 1)`
+  - `plot({ box: [x, y, w, h], x: [min, max], y: [min, max], cut })` is a chart's frame, `y` upwards: `const g =
+    kit.plot({ box: [100, 100, 800, 400], x: [0, 6], y: [0, 1] })`. `g.X(v)` and `g.Y(v)` place your axis marks. Data
+    outside `x` or `y` is an error.
+    - `g.line(t, path, [[x, y], …], from, dur)` reveals along `x` at a constant rate (the whole `x` range takes `dur`, so
+      with `dur` = the range in seconds it follows the audio). `null` or `[x, null]` cuts it; a lone point is a dot (the
+      path gets a round cap). `x` must increase.
+    - `g.morph(t, path, before, after, from, dur)` turns one line into another with the same `x` and gaps. It shows `before`
+      until `from`, so call `g.line` instead while the line is still being revealed.
+    - `g.bars(t, rects, values, from, dur, { step })` sets `y` and `height` of one `rect` per value, growing from zero (the
+      `x` and `width` are yours), `step` seconds apart (0). Zero must be in `y`; `cut: true` allows a cut axis, which the
+      piece has to say on screen.
+  - `num(lang, decimals)` formats for `count`: `kit.count(t, '#v', 1, 1, 0, 0.6, kit.num('es', 2))` ends in `0,60`.
 
 ## What works
 

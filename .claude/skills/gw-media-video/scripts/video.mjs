@@ -62,7 +62,7 @@ async function open() {
     if (r.failure()?.errorText !== 'net::ERR_ABORTED') problems.add(`not loaded: ${r.url()}`);
   });
   await page.route(/^(https?|wss?):/, (r) => r.abort());
-  await page.addInitScript({ path: join(HERE, 'kit.js') });
+  for (const script of ['kit.js', 'diagram.js']) await page.addInitScript({ path: join(HERE, script) });
   await page.goto(pathToFileURL(source).href);
   await page.evaluate(async () => {
     await Promise.all([...document.fonts].map((f) => f.load()));
