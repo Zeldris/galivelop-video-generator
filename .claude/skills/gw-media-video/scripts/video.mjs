@@ -6,7 +6,8 @@
 //                                             nothing painted over an <img> without data-over; music and voice;
 //                                             the sound of media/video.mp4, if there is one
 //   node video.mjs stills <piece> 1.2,4,9.5    <piece>/video/work/stills.jpg, a contact sheet of those seconds
-//   node video.mjs render <piece>              check, then media/video.mp4 and media/poster.jpg
+//   node video.mjs render <piece>              check, then media/video.mp4 and media/poster.jpg; how long it took
+//                                             is added to video/renders.jsonl, also when it fails
 //   node video.mjs brief  <piece>              the request for the music, in Markdown
 //   node video.mjs mix    <piece>              new sound for media/video.mp4; its image is copied, not drawn again
 //
@@ -14,7 +15,7 @@
 // Size: <meta name="gw-size" content="1920x1080">. Network is blocked; fonts and images are local files.
 // Playwright is resolved from GW_PLAYWRIGHT_DIR if set, then from the current folder. Also needs ffmpeg and ffprobe.
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -490,9 +491,21 @@ async function main() {
   return mode === 'render' ? render(page, poster, total, sound) : undefined;
 }
 
+// One line for each `render` that ends, well or badly, for the hours of the scoreboard (docs/marcador.md).
+function logRender(ok) {
+  const seconds = process.uptime();
+  const line = { at: new Date(Date.now() - seconds * 1000).toISOString(), seconds: Math.round(seconds * 10) / 10, ok };
+  try {
+    appendFileSync(join(piece, 'video', 'renders.jsonl'), `${JSON.stringify(line)}\n`);
+  } catch (e) {
+    console.error(`warning: the render time was not written: ${e.message}`);
+  }
+}
+
 let error;
 try { await main(); } catch (e) { error = e; }
 ffmpeg?.kill();
 await browser?.close().catch(() => {});
+if (mode === 'render') logRender(!error);
 if (error) die(error.message);
 process.exit(0);

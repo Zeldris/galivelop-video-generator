@@ -95,5 +95,6 @@ whether a declared silence is really silent.
 
 Versioned: `sheet.md`, `share.md`, `video/index.html`, `video/cuts.js`, `video/sound.json`, `video/fonts/` with the licences, the
 images, music and narration it uses, and `media/poster.jpg`. An `internal` piece has no `share.md`.
+`video/renders.jsonl` is versioned too: `render` adds a line with when it ran, how long it took and whether it worked.
 Not versioned, by `.gitignore` before the first render: `video/work/` and `media/video.mp4`, which `render` makes again. It
 replaces `media/` only when the new video is complete and its sound is right.
