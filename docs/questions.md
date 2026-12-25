@@ -504,3 +504,10 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: a: enseña las tres familias de piezas (trazo con la voz, barras y cajas enlazadas) con datos reales
 - Answer: a
 - Answered: 2026-12-25
+
+## Q-57
+- Refs: GVV-29
+- Status: open
+- Asked: 2026-12-25
+- Question: Vídeo del taller de Galivelop IG con su música y el faro (34,2 s): a) vale b) vale, pero con la música más baja, cerca de como la oíste c) cambiar otra cosa (qué)
+- Recommendation: a: imagen comprobada; lo que falta es tu oído, sobre todo el volumen, porque la música suena unos 4 dB más fuerte que cuando la elegiste y lleva los picos recortados
