@@ -46,7 +46,7 @@ Toda la línea `0.x` es **beta**: puede romper contratos. `1.0.0` es la primera 
 | GVV-31 | Esquemas y datos animados: piezas del motor para diagramas, cifras y gráficas que cambian con el tiempo | pendiente |
 | GVV-32 | Tráiler: cámara, profundidad por capas, ambiente y cortes a ritmo de la música | pendiente |
 | GVV-33 | Vídeo de Tarkor (`P-d71x96`) | aceptado el 2026-12-24, con guion nuevo («Grito mi nombre», objetivo 14 de enero): espera sus materiales |
-| GVV-34 | Marcador: un script apunta rondas de corrección y horas de render, y guarda las cinco notas de la persona (`docs/marcador.md`) | en curso (2026-12-25) |
+| GVV-34 | Marcador: un script apunta rondas de corrección y horas de render, y guarda las cinco notas de la persona (`docs/marcador.md`) | hecho el 2026-12-25 (`scripts/marcador.py`): falta estrenarlo con las notas de la presentación |
 | GVV-41 | Clip «It drew a coin», 26 s, en, sin voz, Mastodon y Discord (`P-7yh927`) | montaje mudo entregado el 2026-12-25; espera respuesta sobre dos textos y la música; el final, antes del 9, con su música |
 | GVV-42 | «La misma escena, cuatro veces», 28 s, LinkedIn (`P-d7sjvz`) | aceptado el 2026-12-24: entrega antes del 24 de enero; espera ilustración, música y voz |
 | GVV-43 | «La misma voz, otra receta», 32 s, LinkedIn y Short vertical (`P-fvh06d`) | aceptado el 2026-12-24: entrega antes del 25 de enero; espera los audios y sus datos de tono |

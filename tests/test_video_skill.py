@@ -223,8 +223,21 @@ class Render(Case):
             (folder / name).chmod(0o755)
         return str(folder)
 
+    def renders(self):
+        log = self.piece / "video" / "renders.jsonl"
+        return [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()] if log.exists() else []
+
+    def test_a_render_time_that_cannot_be_written_only_warns(self):
+        self.write()
+        (self.piece / "video" / "renders.jsonl").mkdir()
+        done = self.run_video("render")
+        self.assertIn("warning: the render time was not written", done.stderr)
+        self.assertEqual(done.returncode, 0, done.stderr)
+
     def test_render_and_a_failed_one_keeps_the_previous_video(self):
         self.write()
+        self.passes("check")
+        self.assertEqual(self.renders(), [])
         self.assertIn("36 frames, 1.2", self.passes("render"))
         media = self.piece / "media"
         info = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,width", "-of", "json",
@@ -232,6 +245,10 @@ class Render(Case):
         self.assertEqual([(s["codec_type"], s.get("width")) for s in info["streams"]], [("video", 320), ("audio", None)])
         before = {p.name: p.read_bytes() for p in media.iterdir()}
         self.assertEqual(set(before), {"video.mp4", "poster.jpg"})
+        line, = self.renders()
+        self.assertEqual((set(line), line["ok"]), ({"at", "seconds", "ok"}, True))
+        self.assertRegex(line["at"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$")
+        self.assertGreater(line["seconds"], 0)
 
         green = CARD + '<div id="b" style="position:absolute;inset:0;background:#0f0;z-index:-1"></div>'
         # El fotograma 1 no cae en los pasos de `check` y lo dibuja la segunda página.
@@ -245,6 +262,7 @@ class Render(Case):
                 self.write(green, **page)
                 self.fails(needle, "render", **env)
                 self.assertEqual({p.name: p.read_bytes() for p in media.iterdir()}, before)
+        self.assertEqual([line["ok"] for line in self.renders()], [True] + [False] * len(cases))
 
 
 if __name__ == "__main__":

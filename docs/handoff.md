@@ -11,12 +11,13 @@
 | **Rama** | `claude/0.2.0-marcador` (sale de `claude/0.2.0-moneda`, y esta de `claude/0.1.0-ddd`, que espera la música de GVV-29) |
 | **Fase / tarea** | 0.1.0: falta GVV-29, a la espera de su música. Roadmap hasta la 1.0.0, aprobado (GVV-30, `docs/roadmap.md`) |
 | **Último punto estable** | La fusión de GVV-40, `e5fd1ce`, revisada y con el check completo en verde |
-| **En curso** | **GVV-34** (Marcador): contrato en `docs/marcador.md`; falta `scripts/marcador.py`, el registro de renders en `video.mjs`, sus pruebas y la revisión. Presupuesto de compactaciones: 1. **A la espera, GVV-41:** montaje mudo de «It drew a coin» entregado a social-manage el 2026-12-25 (Q-54), en `~/Desktop/images-social/galivelop/Galivelop/2027-01/c1/`, con aviso en `P-7yh927`. Espera dos cosas: su sí o no a «We also wrote “no gold patch or disc”» (escena 5) y «We asked an AI» (escena 1), y la base A de `P-b9n7r3` (cortes avisados en `A-5fzqsv`), hacia el 7 de enero. Entonces: cambios, música en `video/sound.json`, render, quitar «Silent» del texto alternativo, mirar que Reputación siga con el emoji y `gvsd deliver`, antes del 9. |
+| **En curso** | **GVV-34** (Marcador), hecho y revisado; falta su primer uso: las cinco notas de la persona para la presentación de Galivelop. **A la espera, GVV-41:** montaje mudo de «It drew a coin» entregado a social-manage el 2026-12-25 (Q-54), en `~/Desktop/images-social/galivelop/Galivelop/2027-01/c1/`, con aviso en `P-7yh927`. Espera dos cosas: su sí o no a «We also wrote “no gold patch or disc”» (escena 5) y «We asked an AI» (escena 1), y la base A de `P-b9n7r3` (cortes avisados en `A-5fzqsv`), hacia el 7 de enero. Entonces: cambios, música en `video/sound.json`, render, quitar «Silent» del texto alternativo, mirar que Reputación siga con el emoji y `gvsd deliver`, antes del 9. |
 | **Siguiente paso** | Cerrar la 0.1.0. **GVV-29:** la herramienta del faro, terminada; el vídeo del taller espera su música (`P-rcq2hn`): al llegar, render y faro. Mientras no llegue, se puede adelantar GVV-41 en su rama, desde esta. Después, llevar `v/0.1.0` a `main` con sus tres fases y el sí de la persona. Luego la 0.2.0; con fecha, GVV-41 (montaje mudo antes del 5 de enero). `galivelop-anime-generator` lo trabaja la persona en su sesión: aquí no se toca; pedida allí la pareja en 3D (`P-m0jhh7`). No borrar `entrega/` (Q-14) ni `marca/` (`P-m0jhh7`) de `content/proyectos/galivelop/2026-12-23/`. `P-aaxqv7`: `gvsd close` cuando su repo entregue. |
 | **Check** | `python3 -B -m unittest discover -s tests`, `python3 .claude/gw/scripts/config.py validate`: verde sobre `e5fd1ce` |
 
 - La pieza de GVV-41 está en `content/proyectos/tarkor/2026-12-25/01-una-moneda/`, solo en este equipo (`.git/info/exclude`).
-- Si `/tmp` está lleno, subir con `TMPDIR=~/.cache/gvv-push-tmp`.
+- Con `/tmp` por encima del 70 %, check y subida con `TMPDIR=~/.cache/gvv-push-tmp`: si no, fallan las pruebas del faro por cuota (2026-12-25).
+- Al recibir cambios sobre un vídeo ya montado, antes de tocar nada: `python3 scripts/marcador.py ronda` (`docs/marcador.md`).
 
 ## Decisiones de la persona (2026-12-22)
 
@@ -49,11 +50,11 @@ El primer commit: flujo, skill de vídeo, piezas de prueba y licencias.
 
 ## Hecho (5 últimas)
 
-1. 2026-12-25 — GVV-40: fuera la música por código. El motor y la cartela rechazan `video/score.mjs`; la cartela monta la música que se le pasa (quinto argumento), medida en lo que suena, y sin ella solo acepta una pieza muda. La imagen de la cartela no cambia ni un fotograma. Revisado: 1 hallazgo, arreglado.
-2. 2026-12-24 — GVV-30: roadmap de la 0.0.0 a la 1.0.0 en dos rondas con la persona (Q-40 a Q-49; D-11 a D-14). El 3D sale a un repo nuevo, `galivelop-anime-generator`.
-3. 2026-12-24 — GVV-14: `scripts/imagenes.py` pide a `gvig` las imágenes del plan y monta la entrega comprobada (`docs/imagenes.md`); `scripts/miniatura.mjs` saca la miniatura en cada idioma y comprueba texto, tamaño y contraste (`docs/miniatura.md`). Probadas juntas con una pieza de mentira, no con una petición real a `gvig`. Revisado: 23 hallazgos, arreglados; los leves, en pendientes.
-4. 2026-12-24 — GVV-16: `scripts/voz.py pide` escribe la petición de la locución y `monta` comprueba la entrega y saca `voice.wav`, `cuts.js`, `onda.js` y el guion de los subtítulos (`docs/voz.md`). Con la voz de la presentación da los mismos cortes y la misma onda que los hechos a mano. Revisado: 9 hallazgos, arreglados. Sin arreglar, dos avisos menores: el `pause` de la última frase se ignora sin decirlo, y una carpeta de entrega cuyo nombre empieza por `--` saca la ayuda.
-5. 2026-12-24 — GVV-12: `scripts/subtitulos.py` hace el `.srt` con el guion, los tiempos por frase y las pausas reales de la voz; `|` en el guion marca un cambio a mano. Con la presentación, los comienzos quedan a 150 ms o menos de los hechos a mano. Revisado: 6 hallazgos, arreglados.
+1. 2026-12-25 — GVV-34: el Marcador. `scripts/marcador.py` apunta rondas y notas y saca la tabla; `video.mjs render` apunta lo que tarda en `video/renders.jsonl` (`docs/marcador.md`). Revisado: 8 hallazgos; los 2 medios, arreglados; los 6 leves, en pendientes.
+2. 2026-12-25 — GVV-40: fuera la música por código. El motor y la cartela rechazan `video/score.mjs`; la cartela monta la música que se le pasa (quinto argumento), medida en lo que suena, y sin ella solo acepta una pieza muda. La imagen de la cartela no cambia ni un fotograma. Revisado: 1 hallazgo, arreglado.
+3. 2026-12-24 — GVV-30: roadmap de la 0.0.0 a la 1.0.0 en dos rondas con la persona (Q-40 a Q-49; D-11 a D-14). El 3D sale a un repo nuevo, `galivelop-anime-generator`.
+4. 2026-12-24 — GVV-14: `scripts/imagenes.py` pide a `gvig` las imágenes del plan y monta la entrega comprobada (`docs/imagenes.md`); `scripts/miniatura.mjs` saca la miniatura en cada idioma y comprueba texto, tamaño y contraste (`docs/miniatura.md`). Probadas juntas con una pieza de mentira, no con una petición real a `gvig`. Revisado: 23 hallazgos, arreglados; los leves, en pendientes.
+5. 2026-12-24 — GVV-16: `scripts/voz.py pide` escribe la petición de la locución y `monta` comprueba la entrega y saca `voice.wav`, `cuts.js`, `onda.js` y el guion de los subtítulos (`docs/voz.md`). Con la voz de la presentación da los mismos cortes y la misma onda que los hechos a mano. Revisado: 9 hallazgos, arreglados. Sin arreglar, dos avisos menores: el `pause` de la última frase se ignora sin decirlo, y una carpeta de entrega cuyo nombre empieza por `--` saca la ayuda.
 
 ## Pendiente
 
