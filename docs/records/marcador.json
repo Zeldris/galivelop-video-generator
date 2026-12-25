@@ -24,11 +24,13 @@
           "asked": "Textos nuevos en las escenas 1, 2 y 5 y en la portada: decir quién dibuja, para qué es el icono y qué más pedía el encargo"
         }
       ],
-      "approved": null,
-      "classes": [],
-      "grade": null,
-      "improve": "",
-      "render_seconds": null
+      "approved": "2026-12-25T21:59:52.918821Z",
+      "classes": [
+        "esquemas"
+      ],
+      "grade": 6,
+      "improve": "Más contenido y más profundo en lo que explica; voz al explicar, no solo texto que leer; mostrar más y decir menos; cerrar ampliando, por ejemplo con el antes y después de otros iconos aprobados",
+      "render_seconds": 171.0
     }
   ]
 }

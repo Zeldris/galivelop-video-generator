@@ -89,6 +89,9 @@ nada de notificaciones, correos, rutas personales, claves ni otros proyectos.
 10. **Se entiende sin ser del oficio.** Quien no sabe nada del tema tiene que poder decir al acabar qué es, para qué sirve y a quién. El para qué se dice con
     palabras de la calle y se enseña con un ejemplo de uso, pronto: la anécdota y el cómo se hace van después. La presentación contó cómo hacemos voces y
     dibujos y no para qué (7/10 de la persona, 2026-12-25: varias personas de fuera no lo entendieron).
+11. **Mostrar más y decir menos.** Sobra el rótulo que repite lo que la imagen ya cuenta. Si hay que explicar algo, se recomienda voz: leer todo el rato cansa y
+    la imagen pierde sitio. Lo que se explica va con algo de fondo, no solo la anécdota, y el final la amplía: tras la historia de un icono, el antes y después
+    de otros ya aprobados. Si el Encargo no lo trae, se propone a quien lo pide («It drew a coin», 6/10 de la persona, 2026-12-25).
 
 ## Qué se mira
 
