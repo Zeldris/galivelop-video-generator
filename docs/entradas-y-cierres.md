@@ -32,7 +32,7 @@ con cualquier vídeo. Se quitó del repo; está en el historial (`7d1938b`).
 una línea según el tipo), que se retira con un solo movimiento y destapa el primer fotograma del vídeo, y vuelve igual sobre el
 último. El color del proyecto va solo en el borde de esa transición. Sin melodía propia: suena la música del vídeo.
 
-## Entrada y cierre nuevos del taller (GVV-29, en curso)
+## Entrada y cierre nuevos del taller (GVV-29)
 
 La herramienta que los pone sobre un vídeo terminado es [`content/marca/faro/`](../content/marca/faro/README.md).
 

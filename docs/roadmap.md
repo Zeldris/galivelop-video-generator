@@ -29,7 +29,7 @@ Toda la línea `0.x` es **beta**: puede romper contratos. `1.0.0` es la primera 
 | GVV-4 | Formato cerrado del Encargo, que otro repo rellena al pedir por `gvsd` (`docs/encargo.md`) | hecho |
 | GVV-28 | Método para llegar de la idea al guion gráfico, que aprenda de cada fallo sin limitar | hecho: el método, con su comprobador, usado en la presentación; avisado a gvsm (`A-ychfsp`) |
 | GVV-9 | Guion gráfico con fotogramas fijos, para aprobar antes de animar | aprobado el 2026-12-24 (enfoque B); hecho el 2026-12-24 |
-| GVV-29 | Entrada y cierre nuevos para los vídeos del taller y la presentación, con sonido de casa (mar, gaviotas) pedido a `galivelop-music-generator`: `docs/entradas-y-cierres.md` | en curso: en la presentación, con su sonido, aprobada por la persona el 2026-12-24; en el vídeo del taller de Galivelop IG, a la espera de su música (`P-rcq2hn`) |
+| GVV-29 | Entrada y cierre nuevos para los vídeos del taller y la presentación, con sonido de casa (mar, gaviotas) pedido a `galivelop-music-generator`: `docs/entradas-y-cierres.md` | hecho el 2026-12-26: en la presentación, aprobada el 2026-12-24, y en el vídeo del taller de Galivelop IG, con su música (`P-rcq2hn`), aprobado el 2026-12-26 (Q-57) |
 | GVV-40 | Retirar la música por código (Q-6): ni el motor ni la cartela generan sonido; una pieza sin música de `galivelop-music-generator` se rechaza y se dice cómo pedirla | hecho |
 | GVV-16 | Voz desde `galivelop-voice-generator`, con los tiempos de cada frase | hecho el 2026-12-24 (`scripts/voz.py`) |
 | GVV-12 | Subtítulos `.srt` | hecho el 2026-12-24 (`scripts/subtitulos.py`) |
