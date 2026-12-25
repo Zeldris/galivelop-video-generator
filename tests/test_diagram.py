@@ -56,7 +56,8 @@ class Diagram(Case):
                   '<ellipse id="e" rx="9" ry="5"/><polygon id="pg" points="0,0 9,0 9,9"/><polyline id="pl" points="0,0 9,9"/>'
                   '<g id="g"></g>')
         dashed = (path("own", "M0 0H9", 'stroke-dasharray="4 4"') + path("css", "M0 0H9", 'class="dash"')
-                  + path("inline", "M0 0H9", 'style="stroke-dasharray:3"'))
+                  + path("inline", "M0 0H9", 'style="stroke-dasharray:3"')
+                  + path("fixed", "M0 0H9", 'vector-effect="non-scaling-stroke"'))
         body = ("<style>.dash{stroke-dasharray:2 2}</style>" + svg(shapes + path("p", "M0 9H90") + dashed)
                 + '<i class="n">a</i><i class="n">b</i><i class="n">c</i><span id="count"></span>')
         self.page(body, """
@@ -94,6 +95,9 @@ check('draw errors', () => {
   throws(() => kit.draw(1, '#p', 0), 'draw: dur is undefined');
   throws(() => kit.draw(1, '#p', 0, -1), 'draw: dur is -1');
 });
+check('non-scaling-stroke is rejected: the dash would be traced at another pace', () => {
+  for (const t of [0, 1, 3]) throws(() => kit.draw(t, '#fixed', 0, 2), 'draw: the element has vector-effect="non-scaling-stroke"');
+});
 check('each', () => {
   const got = [];
   kit.each(5, '.n', 1, 0.5, (t, e, from, i) => got.push([t, e.textContent, from, i]));
@@ -118,7 +122,9 @@ check('num', () => {
     def test_link(self):
         world = (box("a", 20, 40) + box("b", 120, 40) + box("c", 20, 130) + box("over", 30, 50)
                  + box("same", 20, 40) + box("gone", 200, 40, extra="display:none")
-                 + svg(path("ab") + path("own", "", 'stroke-dasharray="1"') + '<line id="ln"/>'))
+                 + box("beside", 50, 40) + box("under", 20, 70) + box("dot", 0, 0, 6, 6)
+                 + svg(path("ab") + path("own", "", 'stroke-dasharray="1"') + '<line id="ln"/>'
+                       + path("fixed", "", 'style="vector-effect:non-scaling-stroke"')))
         body = (f'<div id="world" style="position:absolute;width:320px;height:180px">{world}</div>'
                 + svg(path("out"), name="outside") + svg(path("vb"), 'viewBox="0 0 640 360"', "scaled")
                 + '<svg id="off" style="display:none">' + path("hid") + "</svg>")
@@ -163,7 +169,25 @@ check('overlap and not laid out', () => {
   run1({}, 9, 'a', 'gone'); eq(el('ab').style.visibility, 'hidden', 'display none');
   run1({}, 9, 'a', 'b', 'hid'); eq(el('hid').style.visibility, 'hidden', 'svg display none');
 });
+check('closer than twice the gap', () => {
+  const close = 'link: a and b are 10 apart, less than twice the gap (8)';
+  throws(() => run1({}, 9, 'a', 'beside'), close);
+  throws(() => run1({ bend: 20 }, 9, 'beside', 'a'), close);
+  throws(() => run1({}, 9, 'a', 'under'), close);
+  throws(() => run1({ sides: ['bottom', 'top'] }, 9, 'a', 'under'), close);
+  throws(() => run1({ gap: 6 }, 9, 'a', 'beside'), 'less than twice the gap (6)');
+  run1({ gap: 5 }, 9, 'a', 'beside'); near(nums('ab'), [45, 50, 45, 50], 'exactly twice the gap');
+  run1({ sides: ['top', 'top'] }, 9, 'a', 'beside'); near(nums('ab'), [30, 32, 60, 32], 'sides that do not face');
+});
+check('along a link with no line hides, without an error', () => {
+  const both = (end) => (t) => { kit.link(t, '#ab', '#a', '#' + end, 2, 1); kit.along(t, '#dot', '#ab', 1, 4); };
+  for (const [end, t] of [['b', 1.5], ['gone', 3], ['b', 0]]) { both(end)(t); eq(el('dot').style.visibility, 'hidden', `${end} at ${t}`); }
+  both('b')(3); eq(el('dot').style.visibility, '', 'once there is a line');
+  unordered(both('b'), [0, 1.5, 2.5, 3, 4, 6]);
+  el('ab').removeAttribute('d'); kit.along(3, '#dot', '#ab', 1, 4); eq(el('dot').style.visibility, 'hidden', 'no d at all');
+});
 check('errors', () => {
+  throws(() => run1({}, 9, 'a', 'b', 'fixed'), 'link: the element has vector-effect="non-scaling-stroke"');
   throws(() => run1({}, 9, 'a', 'b', 'nope'), 'link: "#nope" finds nothing');
   throws(() => run1({}, 9, 'nope', 'b'), 'link: "#nope" finds nothing');
   throws(() => run1({}, 9, 'a', 'nope'), 'link: "#nope" finds nothing');
@@ -225,7 +249,7 @@ check('errors', () => {
 """)
 
     def test_plot_lines(self):
-        body = svg(path("p") + path("m") + '<rect id="r"/>')
+        body = svg(path("p") + path("m") + path("q") + path("n", extra='style="stroke-linecap:square"') + '<rect id="r"/>')
         self.page(body, """
 const g = kit.plot({ box: [10, 20, 100, 100], x: [0, 4], y: [0, 10] });
 const pts = [[0, 0], [1, 10], [2, null], [3, 5], [4, 5]];
@@ -255,6 +279,20 @@ check('gaps: null entries, ends and a lone point', () => {
   line(9, [[4, 5]]); eq(d('p'), 'M 110 70 h 0', 'a single point');
 });
 check('line out of order', () => unordered((t) => line(t), [0, 1.5, 2, 3.5, 4.5, 5, 6]));
+const lone = [[0, 0], [1, 0], null, [2, 5], null, [3, 0], [4, 0]];
+check('a lone point paints the same in any order: the cap comes from all the data', () => {
+  unordered((t) => g.line(t, '#q', lone, 1, 4), [0, 1.5, 2, 3.5, 4.5, 5, 6]);
+});
+check('morph with a lone point out of order, and the cap put back', () => {
+  unordered((t) => g.morph(t, '#n', lone, lone, 1, 2), [0, 1, 2, 3, 4]);
+  eq(el('n').style.strokeLinecap, 'round');
+  g.line(9, '#n', pts.slice(0, 2), 0, 1); eq(el('n').style.strokeLinecap, 'square', 'the own one comes back');
+  g.line(9, '#q', pts.slice(0, 2), 0, 1); eq(el('q').style.strokeLinecap, '', 'none of its own');
+});
+check('the end of the clock is the end of x', () => {
+  const h = kit.plot({ box: [10, 20, 100, 100], x: [0.2, 0.9], y: [0, 1] });
+  h.line(9, '#p', [[0.2, 0], [0.5, null], [0.9, 1]], 0, 1); near(nums('p').slice(-3), [110, 20, 0], 'lone point at x max');
+});
 check('morph', () => {
   const to = [[0, 10], [1, 0], [2, null], [3, 5], [4, 7]];
   const morph = (t, dur = 2) => g.morph(t, '#m', pts, to, 1, dur, { ease: (v) => v });

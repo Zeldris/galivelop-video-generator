@@ -26,16 +26,17 @@ Engine: `scripts/video.mjs check|stills|render|brief|mix <piece>`.
   - `each(t, sel, from, step, fn)` calls `fn(t, element, from + i·step, i)`, one after another.
     `kit.each(t, '.name', 1, 0.3, (t, e, at) => kit.show(t, e, at))`
   - `draw(t, sel, from, dur, { ease })` traces an SVG `path`, `line`, `polyline`, `polygon`, `circle`, `ellipse` or `rect`;
-    nothing shows before `from`. No `stroke-dasharray` of its own. `kit.draw(t, '#ring', 2, 0.8)`
+    nothing shows before `from`. No `stroke-dasharray` of its own and no `vector-effect="non-scaling-stroke"` (same for
+    `link`). A path of several runs (`M…M…`) traces them all at once. `kit.draw(t, '#ring', 2, 0.8)`
   - `link(t, path, a, b, from, dur, { bend, gap, sides, ease })` sets the `d` of an SVG `path` from element `a` to element `b`
     and traces it. It leaves and arrives by the facing sides (or `sides: ['right', 'left']`), `gap` (8) off the edge; `bend`
     moves its middle that far to the left of the way it goes. `gap` and `bend` are in the svg's units (px without a
-    `viewBox`). Give the path `fill="none"`. Call it after moving `a`, `b` and the camera. `a` and `b` that overlap are an
-    error unless `sides` is given; while either is `display: none`, no line. `kit.link(t, '#ab', '#a', '#b', 3, 0.6, { bend: 30 })`
+    `viewBox`). Give the path `fill="none"`; a `marker-end` shows at `b` from the start of the trace. Call it after moving `a`, `b` and the camera. `a` and `b` that overlap are an
+    error unless `sides` is given, and so are facing sides closer than twice `gap`; while either is `display: none`, no line. `kit.link(t, '#ab', '#a', '#b', 3, 0.6, { bend: 30 })`
   - `along(t, sel, path, from, dur, { turn, ease })` carries an HTML or SVG element, centred, along an SVG shape; hidden
     before `from` and on arrival. `turn: true` rotates it with the line. It owns the element's `transform` and `visibility`
     (put `show` on a wrapper). No shared parent is needed, but the path must be rendered (not in `<defs>`; `stroke="none"`
-    is fine). `kit.along(t, '#dot', '#ab', 4, 1)`
+    is fine). While the path has no `d` (a `link` not started), the element is hidden. `kit.along(t, '#dot', '#ab', 4, 1)`
   - `plot({ box: [x, y, w, h], x: [min, max], y: [min, max], cut })` is a chart's frame, `y` upwards: `const g =
     kit.plot({ box: [100, 100, 800, 400], x: [0, 6], y: [0, 1] })`. `g.X(v)` and `g.Y(v)` place your axis marks. Data
     outside `x` or `y` is an error.

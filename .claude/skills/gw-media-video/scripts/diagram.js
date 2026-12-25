@@ -42,7 +42,9 @@
   };
 
   const SHAPES = ['path', 'line', 'polyline', 'polygon', 'circle', 'ellipse', 'rect'];
-  const noOwnDash = (fn, e) => {
+  const traceable = (fn, e) => {
+    // With it the dash is measured on screen, not along pathLength: under a scaled viewBox it traces at another pace.
+    if (getComputedStyle(e).vectorEffect === 'non-scaling-stroke') fail(fn, 'the element has vector-effect="non-scaling-stroke", which the tracing cannot follow');
     // The mark says the inline dash is ours: cleared first, so only the element's own one is left to read.
     if (e.hasAttribute('data-kit-draw')) e.style.strokeDasharray = '';
     if (getComputedStyle(e).strokeDasharray !== 'none') fail(fn, 'the element has its own stroke-dasharray, which the tracing needs');
@@ -58,7 +60,7 @@
   const draw = (t, sel, from, dur, { ease = inOut } = {}) => {
     const k = progress('draw', t, from, dur, ease);
     for (const e of tagged('draw', all('draw', sel), SHAPES)) {
-      noOwnDash('draw', e);
+      traceable('draw', e);
       trace(e, k);
     }
   };
@@ -73,7 +75,7 @@
     }
     const ends = [one('link', a), one('link', b)];
     for (const path of tagged('link', all('link', sel), ['path'])) {
-      noOwnDash('link', path);
+      traceable('link', path);
       const m = k > 0 && ends.every(laidOut) && matrix(path);
       // No line, no d: a stale one from another frame would make this one depend on the order.
       if (!m) { path.setAttribute('d', ''); trace(path, 0); continue; }
@@ -93,6 +95,14 @@
         if (gx < 0 && gy < 0) fail('link', 'the two elements overlap, so no sides face each other (give sides)');
         if (gx >= gy) pair = B.l + B.r > A.l + A.r ? ['right', 'left'] : ['left', 'right'];
         else pair = B.t + B.b > A.t + A.b ? ['bottom', 'top'] : ['top', 'bottom'];
+      }
+      const [s1, s2] = pair.map((s) => SIDES[s]);
+      // Facing sides closer than both gaps would draw the line backwards. Sides chosen to look away are left alone.
+      if (s1[2] === -s2[2] && s1[3] === -s2[3]) {
+        const apart = s1[2] > 0 ? B.l - A.r : s1[2] < 0 ? A.l - B.r : s1[3] > 0 ? B.t - A.b : A.t - B.b;
+        if (apart >= 0 && apart < 2 * gap - 1e-6) {
+          fail('link', `a and b are ${+apart.toFixed(2)} apart, less than twice the gap (${gap}): the line would point backwards`);
+        }
       }
       const [[x1, y1], [x2, y2]] = [A, B].map((box, i) => {
         const [u, v, dx, dy] = SIDES[pair[i]];
@@ -115,7 +125,9 @@
       const svg = e instanceof SVGElement && e.ownerSVGElement;
       e.style.transform = 'none';
       e.style.visibility = 'hidden';
-      const m = t >= from && t < from + dur && laidOut(e) && matrix(line);
+      // A link that has not started yet has an empty d, which has no points to ask for.
+      const empty = line.localName === 'path' && !(line.getAttribute('d') || '').trim();
+      const m = t >= from && t < from + dur && !empty && laidOut(e) && matrix(line);
       if (!m) continue;
       if (!svg && getComputedStyle(e).display === 'inline') fail('along', `<${e.localName}> is inline and cannot be moved`);
       const center = (transform) => {
@@ -186,7 +198,8 @@
     // Writes the line up to `end` on the x axis. A lone point is a zero-length stroke, which only a round cap paints.
     const write = (paths, points, end) => {
       let d = '';
-      let lone = false;
+      // From all the points, not the ones shown so far: the cap must not depend on which frames were asked before.
+      const lone = points.some((q, i) => q && !points[i - 1] && !points[i + 1]);
       points.forEach((q, i) => {
         if (!q) return;
         const prev = points[i - 1];
@@ -195,12 +208,19 @@
           d += ` L ${px(prev[0] + (q[0] - prev[0]) * u)} ${py(prev[1] + (q[1] - prev[1]) * u)}`;
         } else if (!prev && end >= q[0]) {
           d += ` M ${px(q[0])} ${py(q[1])}`;
-          if (!points[i + 1]) { d += ' h 0'; lone = true; }
+          if (!points[i + 1]) d += ' h 0';
         }
       });
       for (const path of paths) {
         path.setAttribute('d', d.trim());
-        if (lone) path.style.strokeLinecap = 'round';
+        // data-kit-cap keeps the path's own inline cap while ours is on.
+        if (lone) {
+          if (!path.hasAttribute('data-kit-cap')) path.setAttribute('data-kit-cap', path.style.strokeLinecap);
+          path.style.strokeLinecap = 'round';
+        } else if (path.hasAttribute('data-kit-cap')) {
+          path.style.strokeLinecap = path.getAttribute('data-kit-cap');
+          path.removeAttribute('data-kit-cap');
+        }
       }
     };
 
@@ -208,7 +228,9 @@
       const k = progress('plot.line', t, from, dur, ease);
       const list = read('plot.line', points);
       // The whole x range takes `dur`, so lines with different gaps or ends stay on the same clock.
-      write(tagged('plot.line', all('plot.line', sel), ['path']), list, k > 0 ? x[0] + (x[1] - x[0]) * k : -Infinity);
+      // x[1] itself at the end: the sum can fall short of it, and a last lone point would never show.
+      const end = k <= 0 ? -Infinity : k < 1 ? x[0] + (x[1] - x[0]) * k : x[1];
+      write(tagged('plot.line', all('plot.line', sel), ['path']), list, end);
     };
     const morph = (t, sel, before, after, from, dur, { ease = inOut } = {}) => {
       const k = progress('plot.morph', t, from, dur, ease);
