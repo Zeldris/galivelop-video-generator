@@ -11,8 +11,8 @@
 | **Rama** | `claude/0.2.0-esquemas`, ya con `main` (`v0.1.0`) dentro |
 | **Fase / tarea** | **0.1.0, cerrada el 2026-12-26:** en `main` (`eca2f68`, PR 4) y etiquetada `v0.1.0`, con el sí de la persona y el CI en verde. Retro aprobada (Q-58): GVV-44, GVV-45, GVV-46 y el comienzo de GVV-8. Toca la 0.2.0 (`docs/roadmap.md`) |
 | **Último punto estable** | `main` en `eca2f68`, con el CI en verde |
-| **En curso** | Nada a medias. **GVV-47**, entregada (`P-cj8xxg`; falta que Evaluator la cierre). **GVV-41**, entregada y con nota (6/10; `P-7yh927`, falta que social-manage la cierre). Propuestas W1 a W3, avisadas al flujo (`A-40w13f`) |
-| **Siguiente paso** | Diseño de GVV-32 (tráiler; Q-47: pasa delante lo que no depende de nadie). Después, GVV-42 (`P-d7sjvz`) y GVV-43 (`P-fvh06d`): guion nuevo aprobado por la persona el 2026-12-26, se lee en su hilo de `gvsd`; la música de GVV-42 va en `P-bmtc0n` (18 de enero) y GVV-43 sale en 1920x1080 y 1080x1920. GVV-33 (Tarkor, `P-d71x96`): guion aprobado, pero no se monta hasta que lleguen los dibujos y la voz |
+| **En curso** | **GVV-32**, en diseño: primera ronda de preguntas a la persona, Q-60 a Q-64, sin contestar; no hay código. Presupuesto de compactaciones: 2. **GVV-47**, entregada (`P-cj8xxg`; falta que Evaluator la cierre). **GVV-41**, entregada y con nota (6/10; `P-7yh927`, falta que social-manage la cierre). Propuestas W1 a W3, avisadas al flujo (`A-40w13f`) |
+| **Siguiente paso** | Con las respuestas a Q-60 a Q-64, segunda ronda si hace falta y el plan de GVV-32 en `docs/plans/trailer.md` (modelo: `esquemas.md`). `kit.camera` y `kit.wipe` ya existen: faltan capas, ambiente, pulso y vídeo grabado. Después, GVV-42 (`P-d7sjvz`) y GVV-43 (`P-fvh06d`): guion nuevo aprobado por la persona el 2026-12-26, se lee en su hilo de `gvsd`; la música de GVV-42 va en `P-bmtc0n` (18 de enero) y GVV-43 sale en 1920x1080 y 1080x1920. GVV-33 (Tarkor, `P-d71x96`): guion aprobado, pero no se monta hasta que lleguen los dibujos y la voz |
 | **Check** | `python3 -B -m unittest discover -s tests`, `python3 .claude/gw/scripts/config.py validate`: verde en el CI sobre `eca2f68` |
 
 - `galivelop-anime-generator` lo trabaja la persona en su sesión: aquí no se toca; pedida allí la pareja en 3D (`P-m0jhh7`).
@@ -61,6 +61,9 @@ de CPU para el check, y `AGENTS.md` dice que el `check` y el `render` de un víd
 Visto el 2026-12-26: A-d4458a (imagen), Fable para trabajo creativo, confirmado aquí por la persona: `.claude/gw/gw-selector.md`.
 En P-d71x96 (Tarkor), aprobada la voz en inglés; sigue sin montarse hasta que lleguen el encargo y los materiales. P-d7sjvz y P-fvh06d, sin respuesta a
 nuestras propuestas del 2026-12-25.
+
+Visto el 2026-12-26: A-f0bgmp (anime), temporales de sesión movidos a la SD. Nada que rescatar: `claude/0.1.0-sonido` ya está en `main` y el commit suelto del clon de
+GVV-40 era un apaño de una prueba.
 
 ## Para la próxima publicación
 
