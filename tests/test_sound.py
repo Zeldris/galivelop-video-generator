@@ -10,6 +10,38 @@ from media_tools import requires
 SOUND = (base.SCRIPTS / "sound.mjs").as_uri()
 CUTS = {"uno": 1, "dos": 2.5, "fin": 4}
 TONE = "0.1*sin(2*PI*330*t)"
+# A 120 pulsos por minuto, las marcas de CUTS caen en un pulso (cada 0,5 s).
+PULSE = {"bpm": 120, "first": 0, "hits": ["uno", "dos"]}
+BRIEF = """# Music for pieza
+
+- **Length:** 4 s exactly, the tail of the last note included.
+- **Character:** not given
+- **Format:** WAV, stereo, 48 kHz, 24-bit, no limiter, peak at -1 dBTP or less. Its volume is set in the edit.
+- **Marks fingerprint:** `FINGERPRINT`. Return it with the file: it goes in `musicMarks` of `video/sound.json`.
+
+## Marks
+
+Each change falls on its second, +-0.2 s.
+
+| Second | Mark | What sounds |
+|---|---|---|
+| 1 | uno | entra |
+
+## Silences
+
+The last note dies away by itself; no cut. Any other gap of 0.5 s or more is rejected.
+
+None: it sounds from the first second to the last.
+
+## Voice
+
+No voice recorded yet.
+"""
+
+
+def hit(at, level=0.6):
+    """Un golpe en el segundo `at`, que se apaga deprisa."""
+    return f"{level}*sin(2*PI*180*t)*gte(t,{at})*exp(-20*max(0,t-{at}))"
 
 
 class Case(base.Case):
@@ -103,6 +135,127 @@ class Pure(Case):
                        "| 1 | uno | entra \\| el arpegio |", "- 2.5-3 s", "- 0.5-2 s: no leading melody"):
             with self.subTest(needle):
                 self.assertIn(needle, got[0])
+
+
+    def test_a_wrong_pulse_says_why(self):
+        def pulse(**change):
+            return {"pulse": {**PULSE, **change}}
+        cases = (({"pulse": None}, 'must be { "bpm", "first", "hits" }'),
+                 ({"pulse": [100, 0]}, 'must be { "bpm", "first", "hits" }'),
+                 (pulse(beat=1), '"beat" is not a field of "pulse"; there are bpm, first, hits'),
+                 (pulse(bpm="100"), '"pulse.bpm" is 100; it must be a number of beats per minute from 40 to 240'),
+                 (pulse(bpm=39), '"pulse.bpm" is 39'),
+                 (pulse(bpm=241), '"pulse.bpm" is 241'),
+                 ('{"pulse":{"bpm":1e999,"first":0,"hits":["uno"]}}', '"pulse.bpm" is Infinity'),
+                 ({"pulse": {"bpm": 120, "hits": ["uno"]}}, '"pulse.first" is undefined; it must be a second from 0 to 4'),
+                 (pulse(first=-0.5), '"pulse.first" is -0.5'),
+                 (pulse(first=4.5), '"pulse.first" is 4.5'),
+                 ({"pulse": {"bpm": 120, "first": 0}}, '"pulse.hits" must be a list of marks of cuts.js, at least one'),
+                 (pulse(hits=[]), '"pulse.hits" must be a list'),
+                 (pulse(hits="uno"), '"pulse.hits" must be a list'),
+                 (pulse(hits=[1]), '"pulse.hits" must be a list'),
+                 (pulse(hits=["uno", "uno"]), '"pulse.hits" repeats "uno"'),
+                 (pulse(hits=["nada"]), '"nada" is not a mark of cuts.js'),
+                 ({"silent": True, **pulse()}, '"pulse" asks for music and "silent" is true'))
+        for sound, needle in cases:
+            with self.subTest(needle):
+                self.assertIn(needle, self.parse(sound).get("error", ""))
+        self.assertIn('"uno" needs video/cuts.js', self.parse(pulse(), None).get("error", ""))
+
+    def test_each_hit_falls_on_a_beat_within_a_frame(self):
+        def parse(at, first=0, bpm=100):
+            return self.parse({"pulse": {"bpm": bpm, "first": first, "hits": ["a"]}}, {"a": at})
+        # Un pulso, 0,6 s. Un fotograma justo (1/30) vale por los dos lados, también con el error de coma flotante.
+        for name, at, first in (("exact", 2.4, 0), ("late", 2.4 + 1 / 30, 0), ("early", 2.4 - 1 / 30, 0), ("zero", 0, 0),
+                                ("offset", 1.1, 0.5), ("before the first", 0.5 - 1 / 30, 0.5), ("float", 1.8, 0)):
+            with self.subTest(name):
+                self.assertNotIn("error", parse(at, first))
+        for at, first, needle in ((2.45, 0, 'hit "a" is at 2.45 s, off the pulse: the nearest beat is at 2.4 s'),
+                                  (2.36, 0, "the nearest beat is at 2.4 s"),
+                                  (0.2, 1.4, 'is at 0.2 s, off the pulse: the nearest beat is at 1.4 s')):
+            with self.subTest(needle):
+                self.assertIn(needle, parse(at, first).get("error", ""))
+
+    def test_the_fingerprint_ignores_the_pulse(self):
+        body = "return s.fingerprint(4,s.parseSound(JSON.stringify(a[0]),a[1],4))"
+        sound = {"cues": {"uno": "a"}}
+        with_pulse = self.node(body, {**sound, "pulse": PULSE}, CUTS)
+        self.assertEqual(with_pulse, self.node(body, sound, CUTS))
+
+    def test_the_brief_without_a_pulse_has_not_changed(self):
+        got = self.node("const p=s.parseSound(JSON.stringify(a[0]),a[1],4);return [s.brief('pieza',4,p),s.fingerprint(4,p)]",
+                        {"cues": {"uno": "entra"}}, CUTS)
+        self.assertEqual(got[0], BRIEF.replace("FINGERPRINT", got[1]))
+
+    def test_the_brief_asks_for_the_pulse(self):
+        got = self.node("return s.brief('pieza',4,s.parseSound(JSON.stringify(a[0]),a[1],4))",
+                        {"pulse": {"bpm": 90, "first": 0.5, "hits": ["dos", "uno"]}}, {"uno": 1.18, "dos": 2.5})
+        for needle in ("Each change falls on its second, +-0.2 s; a hit of the pulse, on its beat, +-0.03 s.",
+                       "## Pulse\n\n90 beats per minute, steady; the first beat at second 0.5.",
+                       "| Second | Hit |\n|---|---|\n| 1.17 | uno |\n| 2.5 | dos |\n",
+                       "Deliver with the file its beats per minute and the second of its first beat.\n\n## Silences"):
+            with self.subTest(needle):
+                self.assertIn(needle, got)
+
+
+@requires("no hay node" if not base.NODE else base.NO_FFMPEG)
+class Attacks(Case):
+    CUTS = {"cero": 0, "uno": 1, "dos": 2.5}
+
+    def warned(self, expr, hits=("dos",), **track):
+        """Las marcas de `hits` sin ataque en la música `expr`."""
+        if expr is not None:
+            self.tone("music.wav", expr)
+        self.sound(pulse={**PULSE, "hits": list(hits)}, **track)
+        got = self.node("return s.prepare(a[0],4,a[1])", str(self.piece), self.CUTS)
+        self.assertNotIn("error", got)
+        self.assertNotIn("attack", "".join(got["issues"]))
+        return [w.split('"')[1] for w in got["warnings"] if "has no attack" in w]
+
+    def test_a_clear_hit_on_a_quiet_bed_is_found(self):
+        for name, at in (("on time", 2.5), ("a bit late", 2.57), ("a bit early", 2.43)):
+            with self.subTest(name):
+                self.assertEqual(self.warned(f"{TONE}+{hit(at)}"), [])
+
+    def test_a_hit_off_its_second_is_warned(self):
+        for at in (2.62, 2.7, 2.3):
+            with self.subTest(at):
+                self.assertEqual(self.warned(f"{TONE}+{hit(at)}"), ["dos"])
+
+    def test_no_attack_is_warned_and_says_where(self):
+        self.tone("music.wav")
+        self.sound(pulse={**PULSE, "hits": ["dos"]})
+        got = self.node("return s.prepare(a[0],4,a[1])", str(self.piece), self.CUTS)
+        self.assertEqual(got["issues"], [])
+        self.assertIn('music.wav has no attack within 0.08 s of hit "dos" (2.5 s): listen to it there', got["warnings"])
+        for name, expr in (("low drone", "0.2*sin(2*PI*40*t)"), ("noise", "0.1*(random(0)*2-1)"),
+                           ("swell", "0.1*sin(2*PI*330*t)*(1+t)"), ("small bump", f"{TONE}*(1+0.4*gte(t,2.5))")):
+            with self.subTest(name):
+                self.assertEqual(self.warned(expr), ["dos"])
+
+    def test_a_hit_at_the_start_and_after_a_silence(self):
+        self.assertEqual(self.warned(TONE, ["cero"]), [])
+        self.assertEqual(self.warned(f"{TONE}*(lt(t,1.5)+gte(t,2.5))", silences=[{"from": 1.5, "to": "dos"}]), [])
+
+    def test_each_hit_is_measured(self):
+        self.assertEqual(self.warned(f"{TONE}+{hit(1)}", ["uno", "dos"]), ["dos"])
+
+    def test_the_end_of_a_short_file_is_no_attack(self):
+        self.tone("music.wav", f"{TONE}+{hit(1)}", seconds=2)
+        self.assertEqual(self.warned(None, ["uno", "dos"]), ["dos"])
+
+    def test_other_rates_and_mono(self):
+        path = self.piece / "video" / "music.wav"
+        for rate, expr in ((22050, f"{TONE}+{hit(2.5)}"), (96000, f"{TONE}+{hit(2.5)}|{TONE}+{hit(2.5)}")):
+            with self.subTest(rate):
+                subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"aevalsrc='{expr}':s={rate}:d=4",
+                                str(path)], check=True, timeout=60)
+                self.assertEqual(self.warned(None, ["uno", "dos"]), ["uno"])
+
+    def test_without_music_nothing_is_measured(self):
+        self.assertEqual(self.warned(None), [])
+        self.tone("voice.wav", "0.2*sin(2*PI*220*t)*between(t,1,2)")
+        self.assertEqual(self.warned(None), [])
 
 
 @requires("no hay node" if not base.NODE else base.NO_FFMPEG)
