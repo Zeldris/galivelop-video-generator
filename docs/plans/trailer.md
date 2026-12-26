@@ -52,7 +52,7 @@ grande, el cielo no se mueve.
   antes de cualquier `transform`. Si la caja depende de esos píxeles, error.
   Tamaños y velocidades van con el alto del lienzo.
 - `amount`, de 0 a 1 (0,5 por defecto). `wind`, de -1 (izquierda) a 1 (derecha); 0 es aire quieto. `color`, cualquier color de CSS; cada clase trae el suyo.
-  `seed`, un número. Los cuatro son fijos en la escena: de ellos y de `t` sale dónde está cada cosa, y cambiar el viento a mitad la hace saltar.
+  `seed`, un número. `wind` y `seed` son fijos en la escena: de ellos y de `t` sale dónde está cada cosa, y cambiarlos a mitad la hace saltar.
 - Fuera de `from` y `to` no se pinta nada. Entra y sale en 0,5 s; con `from: 0` no entra, ya está. En una escena que empieza por corte se deja
   `from: 0`, o el ambiente aparece después del corte.
 - **Con `kit.scenes`, antes o después da igual.** Llamada antes, no puede saber si `scenes` va a enseñar el lienzo en ese mismo fotograma. Por eso uno
@@ -97,6 +97,7 @@ cambia.
 El error nombra la función o la marca, y la causa.
 
 1. **Sin huecos.** Una capa con `data-fill` tiene que tapar el cuadro en todo momento: si la cámara enseña su borde, error, con el segundo.
+   También si es una toma que no ha empezado o ya acabó, y ninguna otra capa `data-fill` de su mundo está a la vista.
 2. **Sin dibujos borrosos.** Una imagen de `layers` ampliada a más de 1,25 veces sus píxeles es un error, salvo `data-soft`.
 3. **La cámara no atraviesa una capa:** si `D + d − 1` llega a 0,1 o menos, error.
 4. **Sin sacudidas ni destellos.** `push` no pasa de 0,08, dura 0,2 s o más y no se solapa con el siguiente. Cada cambio de `light` dura 0,35 s o más.
@@ -144,7 +145,7 @@ Esa petición lleva la huella sin pulso (`f9073867`): al recibirla se comprueban
 ## Hecho cuando
 
 - Cada función y cada regla tiene su prueba, también con los fotogramas pedidos en desorden y en páginas distintas.
-- `FORMAT.md` las explica con un ejemplo corto.
+- `TRAILER.md`, enlazada desde `FORMAT.md`, las explica con un ejemplo corto.
 - La persona ha visto la muestra, con su música, y le ha puesto nota.
 
 Fuera: desenfoque de movimiento, mapas de profundidad, 3D, sonido de los clips y el aviso general de destellos (GVV-7).

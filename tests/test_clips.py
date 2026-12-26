@@ -281,6 +281,51 @@ if (bad.length) throw new Error(bad.join('\\n'));
         self.write(CARD + SEEN, "kit.clip(t,'#v','a',0)")
         self.fails("clip: there is no video/clips.json", "check")
 
+    def test_rule_1_footage_that_ends_leaves_no_gap(self):
+        self.film(seconds=2)
+        self.clips(toma={"parts": [[0, 0.8]]})
+        film = '<img id="v" data-depth="1" data-fill data-soft style="position:absolute;left:0;top:0;width:320px;height:180px">'
+        read = '<p data-read data-over style="left:9px;top:9px">Hola</p>'
+        move = "kit.layers(t,'#world',[[0,0,0,0,320]]);"
+        cut = "kit.scenes(t,[['#world',0,.8]]);"
+        needle = 'layers: the data-fill layer <img#v> shows nothing at second {}, when clip "toma" has not started or is over'
+        wrong = (("over", film, "kit.clip(t,'#v','toma',0);" + move, "0.8"), ("not started", film, "kit.clip(t,'#v','toma',.2);" + move, "0"),
+                 ("the cut comes late", film, "kit.clip(t,'#v','toma',0);" + move + cut.replace(".8", ".95"), "0.8"),
+                 ("the other one is hidden", layer("sky", 8, extra="data-fill").replace('style="', 'style="opacity:0;') + film, "kit.clip(t,'#v','toma',0);" + move, "0.8"),
+                 ("the other one does not fill", layer("sky", 8) + film, "kit.clip(t,'#v','toma',0);" + move, "0.8"))
+        for what, layers, seek, second in wrong:
+            with self.subTest(what=what):
+                self.write(world(layers) + read, seek)
+                self.fails(needle.format(second), "check")
+        clip = "kit.clip(t,'#v','toma',0);"
+        right = (("hold", film, "kit.clip(t,'#v','toma',0,{hold:true});" + move), ("cut as it ends, scenes last", film, clip + move + cut),
+                 ("cut as it ends, scenes first", film, cut + clip + move), ("another one behind", layer("sky", 8, extra="data-fill") + film, clip + move),
+                 ("faded out", film, clip + move + "document.getElementById('world').style.opacity=t<.75?1:0;"))
+        for what, layers, seek in right:
+            with self.subTest(what=what):
+                self.write(world(layers) + read, seek)
+                self.passes("check")
+
+    def test_the_whole_trailer_is_the_same_in_one_page_and_in_three(self):
+        self.film(seconds=2)
+        self.clips(toma={"parts": [[0, 1.2]]})
+        sky = layer("sky", 8, -40, -40, 400, 260, "data-fill").replace('style="', 'style="background:linear-gradient(90deg,#123,#def);')
+        near = layer("near", 0.8, 20, 120, 80, 40).replace('style="', 'style="background:#a40;')
+        film = '<img id="v" data-depth="1" data-soft style="position:absolute;left:100px;top:40px;width:160px;height:90px">'
+        self.write('<div id="shake" style="position:absolute;left:0;top:0;width:320px;height:180px">' + world(sky + film + near) + "</div>"
+                   + '<canvas id="c" data-over style="position:absolute;left:0;top:0;width:320px;height:180px"></canvas>'
+                   '<p data-read style="left:9px;top:150px">Hola</p>',
+                   "kit.clip(t,'#v','toma',0);kit.light(t,'#near',[[0,0,1],[.2,.5,.2]]);kit.layers(t,'#world',[[0,0,0,0,320],[0,1.2,20,10,280]]);"
+                   "kit.push(t,'#shake',[.3,.8]);kit.ambient(t,'#c','rain',{amount:1,wind:.4});")
+        prints = []
+        for pages in ("1", "3"):
+            self.passes("render", GW_VIDEO_WORKERS=pages)
+            prints.append(ffmpeg("-i", self.piece / "media" / "video.mp4", "-map", "0:v", "-f", "framemd5", "-").decode().splitlines())
+        frames = [line.split(",")[-1] for line in prints[0] if not line.startswith("#")]
+        self.assertEqual(len(frames), 36)
+        self.assertGreater(len(set(frames)), 30, "la escena no se mueve")
+        self.assertEqual(*prints)
+
     def test_covers_names_the_clip_once(self):
         self.film(seconds=2)
         self.clips(toma={"parts": [[0, 1.2]]})

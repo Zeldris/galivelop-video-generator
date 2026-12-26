@@ -34,7 +34,7 @@ A selector stands for every element it finds.
   `opacity` too: on the same element, wrap it.
 - `kit.ambient(t, canvas, kind, { amount: 0.5, wind: 0, color, seed: 1, from: 0, to: Infinity })`: `kind` is `dust`, `fog`,
   `rain` or `sparks`. `amount` 0 to 1; `wind` -1 (left) to 1 (right); `color` any CSS colour, each kind has its own.
-  `amount`, `wind` and `seed` stay fixed during a scene: changing one makes everything jump. One `<canvas>` per ambient,
+  `wind` and `seed` stay fixed during a scene: changing one makes everything jump. One `<canvas>` per ambient,
   laid over the scene, with `width` and `height` in CSS (`inset: 0` does not stretch a canvas). Clears it, sets its pixels
   to that size and draws second `t`.
   - Nothing before `from` and from `to` on; it fades in and out over 0.5 s. Only `from: 0` (or less), the start of the
@@ -155,6 +155,7 @@ in `render`. The `push` is not counted.
 
 | It fails when | Fix |
 |---|---|
+| a `data-fill` layer shows nothing: its clip has not started or is over, and no other `data-fill` layer of its world is in view | start the clip with the scene; cut before it ends, or `hold: true` |
 | the frame shows past a `data-fill` layer | a larger layer, or keep still what holds the world (`show` with `y: 0`) |
 | an image of `layers` is enlarged over 1.25 times its pixels (SVG files aside) | a larger file, or `data-soft` |
 | `width / frame width + data-depth - 1` is 0.1 or less: the camera goes through the layer | a wider stop or a larger depth |

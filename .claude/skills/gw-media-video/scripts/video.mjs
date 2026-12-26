@@ -73,6 +73,17 @@ function engine({ clips, fps }) {
     ready.set(i, file(i));
     return i.decode();
   }));
+  // Rule 1 for footage: a data-fill layer that kit.clip hides, before or after its frames, leaves the frame open unless
+  // another one of its world is in view. Looked at when the second is drawn, whatever the order of clip, layers and scenes.
+  const gap = (t) => {
+    for (const e of document.querySelectorAll('img[data-fill]')) {
+      const clip = e.style.visibility === 'hidden' && own.clipOf(e.src);
+      const world = e.parentElement;
+      if (!clip || !world.checkVisibility({ visibilityProperty: true }) || !e.checkVisibility({ opacityProperty: true })) continue;
+      if ([...world.children].some((o) => o !== e && o.hasAttribute('data-fill') && o.checkVisibility({ visibilityProperty: true, opacityProperty: true }))) continue;
+      throw new Error(`layers: the data-fill layer <img${e.id && `#${e.id}`}> shows nothing at second ${+t.toFixed(3)}, when clip "${clip.name}" has not started or is over: start it with the scene, and cut before it ends or use hold: true`);
+    }
+  };
   const own = {
     clips, fps, broken: new Set(),
     // Which clip a file is, and which of its parts, counted between jumps; or null.
@@ -110,6 +121,7 @@ function engine({ clips, fps }) {
         }
         if (again) continue;
         if (failed) throw failed[0];
+        gap(t);
         return;
       }
     },
@@ -319,8 +331,9 @@ async function check(page, total) {
       last = { frame: Math.min(total - 1, Math.floor(at + 1e-6)), now };
     };
     if (!all.length) issues.add('no [data-read] text: mark every line the viewer must read');
-    for (let t = 0; t < window.video.duration; t += STEP) {
-      await seek(t);
+    for (let t = 0, step = 0; t < window.video.duration; t += STEP, step++) {
+      // Not the sum, which falls a rounding short of a cut that is on the step: the scene before it would still be seen.
+      await seek(step * STEP < window.video.duration ? step * STEP : t);
       note(t * fps);
       for (const e of notices) if (e.textContent.trim()) written.add(e);
       const now = [];
