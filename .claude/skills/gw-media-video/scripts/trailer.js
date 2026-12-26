@@ -86,27 +86,20 @@
     return v.match(term).reduce((sum, u) => sum + parseFloat(u.replace(/\s/g, '')) * (u.endsWith('%') ? whole / 100 : 1), 0);
   };
   // Reads the box of an <img> now and hands `use` its painted area [left, top, width, height] and the CSS pixels per
-  // natural pixel on each axis. The engine decodes the images of the page before the first frame, so one with no size
-  // yet got its file in this frame: it is judged when it loads, with the size it takes then, and an error there fails
-  // the engine all the same.
+  // natural pixel on each axis. One whose file is still on its way is left alone: the engine waits for it and calls
+  // seek again, and then it is judged with everything in its place.
   const picture = (img, use) => {
-    let box = sizes('layers', img);
+    const [nw, nh] = [img.naturalWidth, img.naturalHeight];
+    if (!img.complete || !nw || !nh) return;
+    const { x, y, w, h } = sizes('layers', img);
     const { objectFit, objectPosition } = getComputedStyle(img);
-    const { src } = img;
-    const judge = () => {
-      const { x, y, w, h } = box;
-      const [nw, nh] = [img.naturalWidth, img.naturalHeight];
-      if (!nw || !nh || img.src !== src) return;
-      const [contain, cover] = [Math.min(w / nw, h / nh), Math.max(w / nw, h / nh)];
-      const k = { contain, cover, none: 1, 'scale-down': Math.min(1, contain) }[objectFit];
-      const [kx, ky] = k === undefined ? [w / nw, h / nh] : [k, k];
-      const [ax, ay] = objectPosition.match(/calc\(.*?\)|\S+/g).map((v, i) => length(v, i ? h - nh * ky : w - nw * kx));
-      finite('layers', `object-position of ${tag(img)}, "${objectPosition}",`, ax + ay);
-      const [x0, y0] = [Math.max(0, ax), Math.max(0, ay)];
-      use([x + x0, y + y0, Math.min(w, ax + nw * kx) - x0, Math.min(h, ay + nh * ky) - y0], [kx, ky]);
-    };
-    if (img.complete) judge();
-    else img.addEventListener('load', () => { if (laidOut(img)) box = sizes('layers', img); judge(); }, { once: true });
+    const [contain, cover] = [Math.min(w / nw, h / nh), Math.max(w / nw, h / nh)];
+    const k = { contain, cover, none: 1, 'scale-down': Math.min(1, contain) }[objectFit];
+    const [kx, ky] = k === undefined ? [w / nw, h / nh] : [k, k];
+    const [ax, ay] = objectPosition.match(/calc\(.*?\)|\S+/g).map((v, i) => length(v, i ? h - nh * ky : w - nw * kx));
+    finite('layers', `object-position of ${tag(img)}, "${objectPosition}",`, ax + ay);
+    const [x0, y0] = [Math.max(0, ax), Math.max(0, ay)];
+    use([x + x0, y + y0, Math.min(w, ax + nw * kx) - x0, Math.min(h, ay + nh * ky) - y0], [kx, ky]);
   };
 
   // Rule 1. `m` is all that turns or scales the layer on screen. The corners of the frame, seen from the layer, must fall
@@ -595,5 +588,38 @@
     });
   };
 
-  Object.assign(window.kit, { layers, push, light, ambient });
+  // The recorded footage of video/clips.json, a frame at a time: `img` shows the one of second t of the clip `name`, which
+  // starts at `from`. Before it, and after its end without `hold`, the image is hidden, with its first or last frame in
+  // place so that its box does not change. It writes `src` and `visibility`. Call it before layers, which measures the image.
+  const clip = (t, img, name, from, opts = {}) => {
+    finite('clip', 't', t);
+    const { clips, fps, jumps } = window.gwEngine;
+    if (!clips) fail('clip', 'there is no video/clips.json, where the footage is listed');
+    if (!Object.hasOwn(clips, name)) fail('clip', `${typeof name === 'string' ? `"${name}"` : String(name)} is not a clip of clips.json; there are ${Object.keys(clips).join(', ') || 'none'}`);
+    finite('clip', 'from', from);
+    if (typeof opts !== 'object' || !opts) fail('clip', `the options are ${opts}, not { hold }`);
+    const { hold = false, ...rest } = opts;
+    const [unknown] = Object.keys(rest);
+    if (unknown) fail('clip', `there is no option "${unknown}": there is only hold`);
+    if (typeof hold !== 'boolean') fail('clip', `hold is ${hold}, it is true or false`);
+    const list = all('clip', img);
+    for (const e of list) if (!(e instanceof HTMLImageElement)) fail('clip', `${tag(e)} is not an <img>: the frames are shown in one`);
+    const { base, frames, cuts } = clips[name];
+    // Room for a `from` rounded to the millisecond, half of which is 0.015 of a frame.
+    const SLACK = 0.02;
+    const n = Math.floor((t - from) * fps + SLACK);
+    const shown = n >= 0 && (n < frames || hold);
+    const src = `${base}${String(clamp(n, 0, frames - 1)).padStart(5, '0')}.jpg`;
+    for (const e of list) {
+      if (e.getAttribute('src') !== src) e.src = src;
+      if (shown) clear(e, 'visibility'); else e.style.visibility = 'hidden';
+    }
+    // For the engine: in which frame of the video each jump falls.
+    for (const cut of cuts) {
+      const at = Math.ceil(cut + from * fps - SLACK - 1e-9);
+      jumps.set(`${name} ${cut} ${at}`, [name, cut, at]);
+    }
+  };
+
+  Object.assign(window.kit, { layers, push, light, ambient, clip });
 })();

@@ -78,9 +78,14 @@ cambia.
 
 - El motor saca los fotogramas con ffmpeg a `video/work/clips/<nombre>/`, a 30 por segundo, y los guarda mientras no cambien el archivo ni los tramos.
 - Los originales van en `video/clips/`, fuera de git; en git queda la huella. Sin sonido: el de la pieza lo pone `sound.json`.
-- El `seek` de la pieza sigue siendo síncrono: el kit guarda lo que está cargando y el motor lo espera antes de mirar o capturar. Vale
-  también para cualquier `<img>` que cambie de archivo dentro de `seek`: el motor espera y repite ese segundo. Hoy `check` solo juzga la última, con la
-  caja de otro momento, y las reglas 1 y 2 pueden callar o avisar en falso.
+- `file` va desde `video/` y no puede salir de ahí, tampoco por un enlace. `parts`, en segundos del archivo, en orden y sin solaparse. `width` es optativo:
+  sin él, el del archivo; mayor, error. Pedir solo los píxeles que se van a ver abarata `check` y `render`. El vídeo HDR se rechaza: hay que convertirlo antes.
+- Los fotogramas se sacan en una carpeta aparte que se renombra al acabar: una sesión cortada nunca deja un clip a medias que pase por bueno.
+- **`clip`: cómo se llama.** Sobre un `<img>`, y antes de `layers`, que mide la imagen. Escribe `src` y `visibility`: mientras no toca verlo está escondido, con
+  su primer o su último fotograma puesto, para que su caja no cambie. `from` admite el redondeo al milésimo. Lo que se escribe encima lleva `data-over`, como sobre cualquier imagen.
+- El `seek` de la pieza sigue siendo síncrono: el motor espera lo que esté cargando y repite ese segundo antes de mirar o capturar. Vale también
+  para cualquier `<img>` que cambie de archivo dentro de `seek`, y las reglas 1 y 2 se juzgan con cada imagen y su caja en su sitio. Un `seek`
+  que pide archivos distintos cada vez para el mismo segundo es un error.
 
 ## Reglas que hace cumplir
 
@@ -93,8 +98,8 @@ El error nombra la función o la marca, y la causa.
 5. **Un golpe cae en su pulso**, con un fotograma de margen. Si no, `check` falla y dice el pulso más cercano.
 6. **La música lleva ese pulso.** `check` mide los ataques de `music.wav` en cada golpe y **avisa**, sin fallar, si no encuentra ninguno a 0,08 s: en una
    música suave la medida puede equivocarse, y decide el oído.
-7. **Una espera recortada se dice.** Un clip con más de un tramo necesita en pantalla, mientras se ve el salto, un texto con `data-trimmed="<nombre>"`.
-   `data-read` lo obliga a poder leerse entero.
+7. **Una espera recortada se dice.** Un clip con más de un tramo necesita en pantalla, mientras se ve el salto, un texto con `data-trimmed="<nombre>"`:
+   en el fotograma de antes y en el de después. `data-read`, obligatorio, exige que dé tiempo a leerlo. Un salto que no se ve no pide nada; cada vez que se ve, sí.
 8. **Un clip es el que se dijo:** si el archivo falta, no casa con su huella, o un tramo se sale de él, error antes de dibujar.
 9. Lo de siempre: un selector que no encuentra nada, `NaN` o una duración negativa es un error.
 

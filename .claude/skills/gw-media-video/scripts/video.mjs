@@ -11,7 +11,9 @@
 //   node video.mjs brief  <piece>              the request for the music, in Markdown
 //   node video.mjs mix    <piece>              new sound for media/video.mp4; its image is copied, not drawn again
 //
+// Recorded footage is listed in <piece>/video/clips.json and checked in every mode: see clips.mjs.
 // The page sets window.video = { duration, poster, seek(t) }; seek draws the frame of second t and nothing else moves.
+// If an <img> changes file in seek, the engine waits for it and calls seek(t) again.
 // Size: <meta name="gw-size" content="1920x1080">. Network is blocked; fonts and images are local files.
 // Playwright is resolved from GW_PLAYWRIGHT_DIR if set, then from the current folder. Also needs ffmpeg and ffprobe.
 import { spawn } from 'node:child_process';
@@ -19,6 +21,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync
 import { createRequire } from 'node:module';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { readClips } from './clips.mjs';
 import { master, mount, prepare, probe, request, verify } from './sound.mjs';
 
 const FPS = 30;
@@ -47,9 +50,70 @@ function playwright() {
 
 let browser;
 let ffmpeg;
+let clips = null; // what kit.clip shows, from clips.mjs
 const pages = [];
 const problems = new Set();
 const pending = new Set();
+
+// Runs in the page before its scripts, and leaves there window.gwEngine: `seek`, which every mode uses instead of
+// window.video.seek, and the clips, for kit.clip and for the checks.
+function engine({ clips, fps }) {
+  const TRIES = 10;
+  const PATIENCE = 30000; // ms
+  const names = Object.keys(clips ?? {});
+  for (const name of names) clips[name].base = new URL(clips[name].base).href;
+  const ready = new WeakMap(); // <img> -> the file it had when it was last waited for
+  const dead = new Set(); // files that cannot be shown: asked for again in each call, they would never be ready
+  const file = (i) => `${i.getAttribute('src') ?? ''} ${i.getAttribute('srcset') ?? ''}`;
+  const filled = (i) => file(i) !== ' ' || i.currentSrc;
+  const short = (i) => (i.currentSrc || i.src).slice(0, 200);
+  const decode = (images) => Promise.all(images.map((i) => {
+    i.loading = 'eager'; // a lazy one that is not laid out would never arrive
+    i.decoding = 'sync'; // drawn in the same frame, never a moment later
+    ready.set(i, file(i));
+    return i.decode();
+  }));
+  const own = {
+    clips, fps, jumps: new Map(), broken: new Set(),
+    // Which clip and frame a file is, or null.
+    clipOf(src) {
+      const name = names.find((n) => src.startsWith(clips[n].base));
+      return name === undefined ? null : { name, frame: parseInt(src.slice(clips[name].base.length), 10) };
+    },
+    async open() {
+      await decode([...document.images].filter(filled));
+      await own.seek(0);
+    },
+    async seek(t) {
+      for (let n = 1; ; n++) {
+        // With a file on its way, a rule may fail for the size it does not have yet: only the last call counts.
+        let failed = null;
+        try { window.video.seek(t); } catch (e) { failed = [e]; }
+        const late = [...document.images].filter((i) => filled(i) && !dead.has(file(i)) && (!i.complete || ready.get(i) !== file(i)));
+        // One that is already complete was perhaps changed after something measured it: once more, and only once.
+        const again = late.length && (n === 1 || late.some((i) => !i.complete));
+        if (again && n === TRIES) throw new Error(`the images of second ${t} are not ready after ${TRIES} calls to seek, which must ask for the same files each time: ${late.map(short).join(', ')}`);
+        if (late.length) {
+          let timer;
+          const slow = new Promise((_, no) => { timer = setTimeout(() => no(new Error(`the images of second ${t} do not arrive: ${late.filter((i) => !i.complete).map(short).join(', ')}`)), PATIENCE); });
+          const arrive = Promise.all(late.map((i) => {
+            const asked = file(i);
+            return decode([i]).catch(() => {
+              if (!i.isConnected || file(i) !== asked) return;
+              dead.add(asked);
+              own.broken.add(`not loaded: ${short(i)}`);
+            });
+          }));
+          try { await Promise.race([arrive, slow]); } finally { clearTimeout(timer); }
+        }
+        if (again) continue;
+        if (failed) throw failed[0];
+        return;
+      }
+    },
+  };
+  window.gwEngine = own;
+}
 
 async function open() {
   const page = await browser.newPage({ viewport: { width, height } });
@@ -62,12 +126,12 @@ async function open() {
     if (r.failure()?.errorText !== 'net::ERR_ABORTED') problems.add(`not loaded: ${r.url()}`);
   });
   await page.route(/^(https?|wss?):/, (r) => r.abort());
+  await page.addInitScript(engine, { clips, fps: FPS });
   for (const script of ['kit.js', 'diagram.js', 'trailer.js']) await page.addInitScript({ path: join(HERE, script) });
   await page.goto(pathToFileURL(source).href);
   await page.evaluate(async () => {
     await Promise.all([...document.fonts].map((f) => f.load()));
-    await Promise.all([...document.images].map((i) => i.decode()));
-    window.video.seek(0);
+    await window.gwEngine.open();
   }).catch((e) => problems.add(e.message));
   if (problems.size) fail([...problems].join('\n'));
   pages.push(page);
@@ -78,22 +142,27 @@ async function open() {
 async function settled() {
   const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
   for (const page of pages) {
-    await Promise.race([wait(5000), page.evaluate(async () => {
+    const broken = await Promise.race([wait(5000), page.evaluate(async () => {
       await document.fonts.ready;
       await Promise.all([...document.images].map((i) => i.decode().catch(() => {})));
       await new Promise((r) => { requestAnimationFrame(() => requestAnimationFrame(r)); });
+      return [...window.gwEngine.broken];
     })]);
+    for (const b of broken ?? []) problems.add(b);
   }
   for (let i = 0; pending.size && i < 50; i++) await wait(100);
   if (problems.size) fail([...problems].join('\n'));
 }
 
-async function check(page) {
-  return page.evaluate(({ width, height }) => {
+async function check(page, total) {
+  return page.evaluate(async ({ width, height, total }) => {
     const STEP = 0.1;
     const all = [...document.querySelectorAll('[data-read]')];
     const seen = new Map(all.map((e) => [e, { best: 0, run: 0, rect: '', text: '' }]));
     const issues = new Set();
+    const { clips, jumps, fps, clipOf, seek } = window.gwEngine;
+    const notices = [...document.querySelectorAll('[data-trimmed]')];
+    const written = new Set(); // the notices that have text at some moment
     const name = (e) => `"${e.textContent.trim().replace(/\s+/g, ' ').slice(0, 60)}"`;
     const opacity = (e) => { let o = 1; for (let n = e; n && n !== document; n = n.parentElement) o *= Number(getComputedStyle(n).opacity); return o; };
     // Whether no clip-path or overflow, of the element or around it, hides its text. The hit test follows the real clipped
@@ -121,7 +190,8 @@ async function check(page) {
     hittable.textContent = '*{pointer-events:auto!important}';
     if (!all.length) issues.add('no [data-read] text: mark every line the viewer must read');
     for (let t = 0; t < window.video.duration; t += STEP) {
-      window.video.seek(t);
+      await seek(t);
+      for (const e of notices) if (e.textContent.trim()) written.add(e);
       const now = [];
       for (const e of all) {
         const s = seen.get(e);
@@ -148,9 +218,35 @@ async function check(page) {
       const need = Math.max(0.8, e.textContent.trim().split(/\s+/).length * 0.3);
       if (s.best + STEP < need) issues.add(`${name(e)} holds still and uncovered ${s.best.toFixed(1)} s; it needs ${need.toFixed(1)} s`);
     }
+    for (const e of notices) {
+      const of = e.dataset.trimmed;
+      const what = `<${e.localName}> with data-trimmed="${of}"`;
+      if (!Object.hasOwn(clips ?? {}, of)) issues.add(`${what}: it is not a clip${clips ? `; there are ${Object.keys(clips).join(', ')}` : ': there is no video/clips.json'}`);
+      if (!e.hasAttribute('data-read')) issues.add(`${what} has no data-read: add it, so that there is time to read it`);
+      if (!written.has(e)) issues.add(`${what} has no text: say that there is a cut in the wait`);
+    }
+    // Rule 7. The two frames around each jump that kit.clip noted, which are not on the steps above.
+    const inside = (r) => r.width > 0 && r.height > 0 && r.right > 0 && r.bottom > 0 && r.left < width && r.top < height;
+    const shows = (clip, frame) => [...document.images].some((e) => {
+      const c = clipOf(e.src);
+      return c?.name === clip && c.frame === frame && inside(e.getBoundingClientRect()) && getComputedStyle(e).visibility !== 'hidden' && opacity(e) > 0.05;
+    });
+    const tells = (clip) => notices.some((e) => {
+      const r = e.getBoundingClientRect();
+      return e.dataset.trimmed === clip && e.textContent.trim() && inside(r) && getComputedStyle(e).visibility !== 'hidden' && opacity(e) > 0.95 && uncovered(e, r);
+    });
+    for (const [clip, cut, at] of jumps.values()) {
+      if (at < 1 || at >= total) continue;
+      await seek((at - 1) / fps);
+      if (!shows(clip, cut - 1)) continue;
+      const before = tells(clip);
+      await seek(at / fps);
+      if (!shows(clip, cut) || (before && tells(clip))) continue;
+      issues.add(`clip "${clip}" skips a wait at second ${(at / fps).toFixed(2)} and nothing on screen says so: add a text with data-read and data-trimmed="${clip}", in view before and after that jump`);
+    }
     hittable.remove();
     return [...issues];
-  }, { width, height });
+  }, { width, height, total });
 }
 
 // Nothing may paint over a visible <img> unless it, or an ancestor that does not hold that image, says data-over.
@@ -188,6 +284,9 @@ async function covers(page) {
         return { w: c.width, h: c.height, data: g.getImageData(0, 0, c.width, c.height).data };
       } catch { return null; }
     };
+    // The frames of a clip are opaque, and there are hundreds: they are not read, only where the picture falls in its box.
+    const { clipOf } = window.gwEngine;
+    const SOLID = { w: 1, h: 1, data: [0, 0, 0, 255] };
     // Screen <-> local matrix of an HTML box: offsetX/Y of an event undo every transform. Far points hide their rounding.
     const matrix = (e) => {
       const at = (clientX, clientY) => {
@@ -311,7 +410,7 @@ async function covers(page) {
       return list;
     };
     const declared = (e, img) => { for (let n = e; n && !n.contains(img); n = n.parentElement) if (n.hasAttribute('data-over')) return true; return false; };
-    const file = (e) => (e.currentSrc || e.src).startsWith('data:') ? 'data: image' : decodeURIComponent((e.currentSrc || e.src).split(/[?#]/)[0].split('/').pop());
+    const file = (e) => (clipOf(e.src) ? `clip "${clipOf(e.src).name}"` : (e.currentSrc || e.src).startsWith('data:') ? 'data: image' : decodeURIComponent((e.currentSrc || e.src).split(/[?#]/)[0].split('/').pop()));
     const label = (e) => {
       const own = e.closest('[id]');
       const tag = e.tagName.toLowerCase();
@@ -324,15 +423,16 @@ async function covers(page) {
     const hittable = document.head.appendChild(document.createElement('style'));
     hittable.textContent = '*{pointer-events:auto!important}';
     for (let step = 0; step * STEP < window.video.duration; step++) {
-      window.video.seek(step * STEP);
+      await window.gwEngine.seek(step * STEP);
       const images = [];
       for (const e of document.querySelectorAll('img')) {
         const box = meet(e.getBoundingClientRect(), { left: 0, top: 0, right: width, bottom: height });
         const style = css(e);
         if (!some(box) || style.visibility === 'hidden' || opacity(e) <= FAINT) continue;
         const src = e.currentSrc || e.src;
-        if (!files.has(src)) files.set(src, await read(src));
-        images.push({ e, box, style, file: files.get(src), local: matrix(e), solid: opacity(e) > 0.99 });
+        const clip = clipOf(e.src);
+        if (!clip && !files.has(src)) files.set(src, await read(src));
+        images.push({ e, box, style, file: clip ? SOLID : files.get(src), local: matrix(e), solid: opacity(e) > 0.99 });
       }
       if (!images.length) continue;
       const shown = new Map(images.map((i) => [i.e, i]));
@@ -387,7 +487,7 @@ async function covers(page) {
 }
 
 const frame = async (page, t) => {
-  await page.evaluate((s) => window.video.seek(s), t);
+  await page.evaluate((s) => window.gwEngine.seek(s), t);
   return page.screenshot({ type: 'jpeg', quality: 95 });
 };
 
@@ -458,6 +558,7 @@ function finish(picture, total, sound, mastered) {
 }
 
 async function main() {
+  clips = await readClips(piece, FPS);
   browser = await playwright().chromium.launch();
   const page = await open();
   const video = await page.evaluate(() => ({
@@ -475,7 +576,7 @@ async function main() {
     if (!existsSync(film)) fail(`${film} does not exist: render it first`);
     if (framesOf(film) !== total) fail(`${film} has ${framesOf(film)} frames and the page ${total}: render it again`);
   }
-  const issues = mode === 'mix' ? [] : [...await check(page), ...await covers(page)];
+  const issues = mode === 'mix' ? [] : [...await check(page, total), ...await covers(page)];
   await settled();
   const sound = await prepare(piece, total / FPS, cuts);
   for (const w of sound.warnings) console.error(`warning: ${w}`);
