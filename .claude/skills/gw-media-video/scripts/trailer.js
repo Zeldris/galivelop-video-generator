@@ -204,9 +204,10 @@
   };
 
   // A short camera push on each hit: in at once, back softly. It writes the CSS `scale` and `translate` properties, which
-  // add to any `transform`. For the world or a wrapper of the scene, never a layer of `layers`. Before or after kit.scenes
-  // and layers is the same; call it after camera, show or whatever else moves the element or what holds it, and once per
-  // element (a second call replaces it). It only enlarges, so it opens no gap, and the rules of layers do not count it.
+  // add to any `transform`. For the world or a wrapper of the scene, never a layer of `layers`; it and the scenes are
+  // position: absolute. Before or after kit.scenes and layers is the same; call it after camera, show or whatever else
+  // moves the element or what holds it, and once per element (a second call replaces it). It only enlarges, so it opens
+  // no gap, and the rules of layers do not count it.
   const push = (t, sel, hits, { amount = 0.04, dur = 0.4 } = {}) => {
     finite('push', 't', t);
     finite('push', 'amount', amount);
@@ -227,6 +228,10 @@
       if (!(e instanceof HTMLElement)) fail('push', `${tag(e)} is not an HTML element: push the element that holds its <svg>`);
       if (e.hasAttribute('data-depth')) fail('push', `${tag(e)} is a layer: push its world, or an element inside the layer`);
       unpush(e);
+      // In the flow, the scenes that kit.scenes hides would move it while it is measured, and a static one would become
+      // the containing block of what it holds only during the hit.
+      const { position } = getComputedStyle(e);
+      if (position !== 'absolute' && position !== 'fixed') fail('push', `${tag(e)} has position: ${position}: make it position: absolute`);
       for (const p of ['scale', 'translate']) if (getComputedStyle(e)[p] !== 'none') fail('push', `${tag(e)} has its own ${p}: wrap it in an element and push that one`);
     }
     if (a === 1) return;

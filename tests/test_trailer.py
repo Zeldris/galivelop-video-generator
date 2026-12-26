@@ -264,6 +264,7 @@ check('push around the real centre', () => {
                 + '<style>.c{translate:-50% -50%}.z{scale:1.1}</style>' + box("sheet", 160, 90, 100, 50).replace("<div", '<div class="c"')
                 + box("zoomed", 9, 9).replace("<div", '<div class="z"') + box("inline", 160, 90, 100, 50, "translate:-50% -50%")
                 + '<svg style="position:absolute"><g id="g"><path d="M0 0H9"/></g></svg>'
+                + '<div id="flowing"></div>'
                 + f'<div id="s1" style="position:absolute;width:320px;height:180px">{world(layer("l1", 2, 40, 30, 20, 10), "w1")}</div>'
                 + f'<div id="s2" style="position:absolute;width:320px;height:180px">{world(layer("l2", 2, 40, 30, 20, 10), "w2")}</div>')
         self.page(body, """
@@ -333,6 +334,13 @@ for (const [sel, name, p] of [['#sheet', 'div#sheet.c', 'translate'], ['#inline'
 }
 check('4: and keeps it', () => near(rect('inline'), [110, 65, 100, 50]));
 check('7: not an HTML element', () => throws(() => go(1, '#g'), 'push: <g#g> is not an HTML element: push the element that holds its <svg>'));
+check('in the flow, on a hit or not', () => {
+  for (const position of ['static', 'relative', 'sticky']) {
+    el('flowing').style.position = position;
+    for (const t of [0, 1]) throws(() => go(t, '#flowing'), `push: <div#flowing> has position: ${position}: make it position: absolute`);
+  }
+  el('flowing').style.position = 'fixed'; go(1, '#flowing');
+});
 check('4: written by the scene over a push', () => {
   go(1, '#small'); el('small').style.scale = '1.1'; throws(() => go(1, '#small'), 'push: <div#small> has its own scale');
   el('small').removeAttribute('style'); el('small').style.cssText = 'position:absolute;left:200px;top:100px;width:40px;height:20px'; go(1, '#small');
