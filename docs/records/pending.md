@@ -32,3 +32,12 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - Revisión de GVV-40, leve: con `video/score.mjs`, la cartela manda a `video.mjs brief`, que pide la duración del vídeo y no la del montaje (2,7 s más): la música llega corta y se rechaza.
 - Revisión de cierre de la 0.1.0, leve: `scripts/encargo.py`: `"facts": null` en una escena se contesta como «usa el hecho «None»».
 - Revisión de cierre de la 0.1.0, leve: `scripts/encargo.py`: un tipo que no es de la guía y sin `size` pasa sin preguntar el tamaño, aunque `docs/encargo.md` dice «sin él, el normal del tipo» y ahí no hay tipo.
+- Revisión del Marcador, leve: `video.mjs`, `logRender`: si una línea de `renders.jsonl` se corta (disco lleno), la siguiente se pega a ella y `nota` sale en 2 hasta arreglarlo a mano. Empezar con salto de línea si el archivo no acaba en uno.
+- Revisión del Marcador, leve: `scripts/marcador.py`, `table`: un `renders.jsonl` ilegible de una pieza sin nota tumba la tabla entera. Poner «ilegible» en su celda y avisar.
+- Revisión del Marcador, leve: `scripts/marcador.py`, `load`: acepta la misma pieza en dos vídeos (posible al resolver a mano una fusión), y una Clase saldría fuerte con uno solo.
+- Revisión del Marcador, leve: `scripts/marcador.py`, `folder_of`: una ruta con un tramo en NFC y otro en NFD sale «sin medir».
+- Revisión del Marcador, leve: `video.mjs`, `playwright`: sin Playwright, el render fallido no se apunta (`die` en vez de `fail`).
+- Revisión del Marcador, leve: falta un caso en el que `save` no pueda escribir. Y la tabla enseña un total parcial de render como si fuera completo.
+- Revisión de los esquemas, leve: `diagram.js`, `along`: rechaza `<img>` y `<svg>` en línea diciendo que no se pueden mover, y sí se mueven. Mientras, se meten en un `div`.
+- Revisión de los esquemas, leve: `diagram.js`: `ease: 'out'`, `[null]` o `sides: 'lr'` dan un `TypeError` sin causa clara, y una opción mal escrita (`gpa: 50`) o un `ease` que no devuelve número pasan en silencio.
+- `video.mjs check`: el mensaje de un error de la página no dice en qué segundo ocurrió.

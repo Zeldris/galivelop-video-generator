@@ -1,0 +1,36 @@
+{
+  "videos": [
+    {
+      "pieces": [
+        "galivelop/2026-12-23/01-presentacion-es",
+        "galivelop/2026-12-23/02-presentacion-en"
+      ],
+      "rounds": [],
+      "approved": "2026-12-25T18:36:05.297125Z",
+      "classes": [
+        "esquemas"
+      ],
+      "grade": 7,
+      "improve": "Explicar para qué sirve y ser más claros para quien no es del oficio; el diseño y la música encajan",
+      "render_seconds": null
+    },
+    {
+      "pieces": [
+        "tarkor/2026-12-25/01-una-moneda"
+      ],
+      "rounds": [
+        {
+          "date": "2026-12-25",
+          "asked": "Textos nuevos en las escenas 1, 2 y 5 y en la portada: decir quién dibuja, para qué es el icono y qué más pedía el encargo"
+        }
+      ],
+      "approved": "2026-12-25T21:59:52.918821Z",
+      "classes": [
+        "esquemas"
+      ],
+      "grade": 6,
+      "improve": "Más contenido y más profundo en lo que explica; voz al explicar, no solo texto que leer; mostrar más y decir menos; cerrar ampliando, por ejemplo con el antes y después de otros iconos aprobados",
+      "render_seconds": 171.0
+    }
+  ]
+}

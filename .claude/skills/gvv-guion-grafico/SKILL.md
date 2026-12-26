@@ -13,7 +13,9 @@ ocurrió.
 
 ## 1. La promesa
 
-Escribe en una frase qué entiende o hace quien acaba el vídeo, y para quién es. Sale del encargo; si no está, se propone y la persona la
+Lee antes la columna «A mejorar» de `python3 scripts/marcador.py tabla`: es lo que la persona echó en falta en los anteriores.
+
+Escribe en una frase qué entiende o hace quien acaba el vídeo, y para quién es. Si presenta algo, la frase dice para qué sirve, no solo qué hace. Sale del encargo; si no está, se propone y la persona la
 confirma. Va en `promise` del plan.
 
 Hecho cuando la frase cuenta el vídeo entero, no su arranque.
@@ -51,6 +53,8 @@ Hecho cuando cada imagen del plan existe, la has mirado y es la que dice su orig
 2. Monta la miniatura en `video/miniatura.html` y sácala con `node scripts/miniatura.mjs <pieza>` ([`docs/miniatura.md`](../../../docs/miniatura.md)). Pasa
    `video/work/miniatura-movil.jpg` por un lector **vistazo** nuevo.
 3. Pasa los fotogramas, sin guion, por un lector **sin sonido**, que dice también qué le ofrece el vídeo; si hay dudas, añade otros. Arregla lo que falle.
+   Pasa también los fotogramas con el texto que se oye por un lector **de fuera**: alguien que no trabaja en nada parecido. Tiene que decir qué es, para qué
+   sirve y a quién. Si no sabe el para qué, o lo adivina, no se anima: se devuelve el texto a `gvsm` con una propuesta.
 4. Repasa los casos de `docs/guion-grafico.md` uno a uno, y di también qué se puede quitar.
 5. Enseña a la persona el guion gráfico, la miniatura, lo que dijeron los lectores y lo que te has saltado, con su porqué.
 

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Muestra: esquemas y datos animados</title>
+<meta name="gw-size" content="1920x1080">
+<style>
+@font-face{font-family:T;src:url(fonts/BigShouldersDisplay.ttf);font-weight:100 900}
+@font-face{font-family:M;src:url(fonts/JetBrainsMono.ttf);font-weight:100 800}
+*{box-sizing:border-box;margin:0}
+body{position:relative;width:1920px;height:1080px;overflow:hidden;color:#13212b;font-family:M;background:#fbfcfd
+ linear-gradient(#13212b0f 1px,#0000 1px) 0 0/24px 24px;}
+body::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#13212b0f 1px,#0000 1px) 0 0/24px 24px}
+.scene,.scene>svg,#world,#world>svg{position:absolute;left:0;top:0;width:1920px;height:1080px}
+.slab{position:absolute;left:0;top:0;background:#0072a8;color:#fff;font:800 150px/1 T;text-transform:uppercase;padding:26px 60px 30px 96px;white-space:nowrap}
+.foot{position:absolute;left:96px;bottom:40px;font:500 40px/52px M}
+.v{position:absolute;width:150px;text-align:center;font:700 52px/60px M}
+.box{position:absolute;background:#0072a8;color:#fff;padding:28px 36px;clip-path:polygon(0 0,calc(100% - 28px) 0,100% 28px,100% 100%,0 100%)}
+.box b{display:block;font:800 104px/1 T;text-transform:uppercase}.box span{font:500 42px/52px M}
+#yo{background:#13212b}
+.msg{position:absolute;left:0;top:0;width:46px;height:46px;background:#1aa6df;border:6px solid #fbfcfd}
+</style></head><body>
+<div class="scene" id="s1">
+  <svg><line x1="96" x2="1824" y1="600" y2="600" stroke="#13212b" stroke-width="3" opacity=".25"/>
+    <path id="tono" fill="none" stroke="#0072a8" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div class="slab" id="t1" data-read>Así sube y baja una voz</div>
+  <div class="slab" id="t2" data-read style="background:#13212b">Así suena un pitido</div>
+  <p class="foot" id="f1" data-read>«Una vez dimos por buenas unas voces sin escucharlas. Eran un pitido.»</p>
+</div>
+<div class="scene" id="s2">
+  <svg id="barras"></svg><div id="cifras"></div>
+  <div class="slab" id="t3" data-read>Nueve frases, unas 7 teclas</div>
+  <p class="foot" id="f2" data-read>Cuántas teclas de piano sube y baja la voz en cada frase</p>
+</div>
+<div class="scene" id="s3">
+  <div id="world">
+    <svg><g fill="none" stroke="#13212b" stroke-width="10"><path class="hilo"/><path class="hilo"/><path class="hilo"/></g></svg>
+    <div class="box" id="yo" style="left:96px;top:520px;width:560px"><b>Vídeo</b><span>lo monta todo</span></div>
+    <div class="box gen" style="left:1200px;top:270px;width:624px"><b>Imagen</b><span>hace los dibujos</span></div>
+    <div class="box gen" style="left:1200px;top:520px;width:624px"><b>Voz</b><span>dice las frases</span></div>
+    <div class="box gen" style="left:1200px;top:770px;width:624px"><b>Música</b><span>pone lo que suena</span></div>
+    <i class="msg"></i><i class="msg"></i><i class="msg"></i>
+  </div>
+  <div class="slab" id="t4" data-read>Cuatro programas, un vídeo</div>
+</div>
+<script src="data.js"></script>
+<script>
+const { scenes, show, wipe, camera, count, each, plot, link, along, num, inOut } = kit, $ = (s) => document.querySelector(s);
+const S2 = 9.5, S3 = 15, D = 24, LISO = TONO.map(([x, y]) => [x, y === null ? null : 0]);
+// Un segundo de eje es un segundo de vídeo: la línea va con la voz.
+const tono = plot({ box: [96, 260, 1728, 680], x: [0, 4.32], y: [-5, 5] });
+const barras = plot({ box: [96, 330, 1728, 600], x: [0, 9], y: [0, 8] });
+$('#barras').innerHTML = RECORRIDO.map((_, i) => `<rect x="${barras.X(i) + 16}" width="160" fill="#1aa6df"/>`).join('');
+$('#cifras').innerHTML = RECORRIDO.map((v, i) => `<p class="v" style="left:${barras.X(i) + 21}px;top:${barras.Y(v) - 70}px"></p>`).join('');
+const cifras = [...document.querySelectorAll('.v')], gens = [...document.querySelectorAll('.gen')];
+const hilos = [...document.querySelectorAll('.hilo')], msgs = [...document.querySelectorAll('.msg')];
+window.video = { duration: D, poster: 8, seek(t) {
+  scenes(t, [['#s1', 0, S2], ['#s2', S2, S3], ['#s3', S3, D + 1]]);
+  if (t < S2) {
+    if (t < 5) tono.line(t, '#tono', TONO, 0, 4.32); else tono.morph(t, '#tono', TONO, LISO, 5, 1.2);
+    wipe(t, '#t1', 0, 5.2); wipe(t, '#t2', 5.2, S2); show(t, '#f1', 0.2, S2);
+  } else if (t < S3) {
+    barras.bars(t, '#barras rect', RECORRIDO, S2 + 0.5, 0.7, { step: 0.18 });
+    each(t, cifras, S2 + 0.5, 0.18, (t, e, at) => { show(t, e, at); count(t, e, at, 0.7, 0, RECORRIDO[cifras.indexOf(e)], num('es', 1)); });
+    wipe(t, '#t3', S2, S3); show(t, '#f2', S2 + 0.3, S3);
+  } else {
+    const at = S3 + 0.4;
+    show(t, '#yo', at); each(t, gens, at + 0.5, 0.5, (t, e, from) => show(t, e, from, Infinity, { x: 60, y: 0 }));
+    camera(t, '#world', [[0, 0, 0, 0, 1920], [at + 6, 1.2, 60, 33.75, 1800]]);
+    hilos.forEach((h, i) => {
+      link(t, h, '#yo', gens[i], at + 0.8 + i * 0.5, 0.5, { bend: [60, 0, -60][i], sides: ['right', 'left'], gap: 14 });
+      along(t, msgs[i], h, at + 3 + i * 0.35, 1);
+    });
+    wipe(t, '#t4', S3);
+  }
+} };
+</script></body></html>

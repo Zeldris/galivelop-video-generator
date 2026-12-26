@@ -327,10 +327,12 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-37
 - Refs: GVV-6
-- Status: open
+- Status: answered
 - Asked: 2026-12-24
 - Question: ¿Retiramos P-ghffwg, la música de 70,4 s que pedimos a galivelop-music-generator para la prueba de Tarkor sin voz? a) sí b) no
 - Recommendation: a: la prueba con voz ya tiene su música (B-5-7-sin-golpes, 46,5 s) y la versión sin voz deja de hacer falta
+- Answer: ya no aplica: P-ghffwg se entregó, se comprobó y se cerró el 2026-12-24
+- Answered: 2026-12-25
 
 ## Q-38
 - Refs: GVV-6
@@ -457,6 +459,51 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: a: una sola dirección, la del cierre
 - Answer: a
 - Answered: 2026-12-24
+
+## Q-52
+- Refs: GVV-41
+- Status: answered
+- Asked: 2026-12-25
+- Question: Clip «It drew a coin»: ¿qué enfoque montamos? a) A, historia b) B, metáfora c) C, demostración d) C con el montón de descartes de A
+- Recommendation: d: C de base, con el montón de A; la moneda, siempre la del dibujo real
+- Answer: c
+- Answered: 2026-12-25
+
+## Q-53
+- Refs: GVV-41
+- Status: answered
+- Asked: 2026-12-25
+- Question: Clip «It drew a coin»: ¿apruebas el guion gráfico (media/guion-grafico.jpg) y la miniatura? a) sí, a animar b) con cambios
+- Recommendation: a: aprobarlo y animar
+- Answer: a
+- Answered: 2026-12-25
+
+## Q-54
+- Refs: GVV-41
+- Status: answered
+- Asked: 2026-12-25
+- Question: Clip «It drew a coin»: ¿entrego el montaje mudo a social-manage? a) sí b) con cambios
+- Recommendation: a: entregarlo; el texto que falta por decidir es suyo y se cambia en minutos
+- Answer: a
+- Answered: 2026-12-25
+
+## Q-55
+- Refs: GVV-34
+- Status: answered
+- Asked: 2026-12-25
+- Question: ¿La nota del Marcador? a) cinco, del 1 al 5: imagen, movimiento, sonido, ritmo y claridad b) una sola, general
+- Recommendation: cinco: dicen qué falla en cada vídeo
+- Answer: b
+- Answered: 2026-12-25
+
+## Q-56
+- Refs: GVV-31
+- Status: answered
+- Asked: 2026-12-25
+- Question: Muestra de los esquemas animados (`content/proyectos/galivelop-video-generator/2026-12-25/01-muestra-esquemas/media/video.mp4`): ¿te vale esta forma de moverse para GVV-42 y GVV-43? a) sí b) con cambios
+- Recommendation: a: enseña las tres familias de piezas (trazo con la voz, barras y cajas enlazadas) con datos reales
+- Answer: a
+- Answered: 2026-12-25
 
 ## Q-57
 - Refs: GVV-29
