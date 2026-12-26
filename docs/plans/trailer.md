@@ -80,7 +80,11 @@ cambia.
 - Los originales van en `video/clips/`, fuera de git; en git queda la huella. Sin sonido: el de la pieza lo pone `sound.json`.
 - `file` va desde `video/` y no puede salir de ahí, tampoco por un enlace. `parts`, en segundos del archivo, en orden y sin solaparse. `width` es optativo:
   sin él, el del archivo; mayor, error. Pedir solo los píxeles que se van a ver abarata `check` y `render`. El vídeo HDR se rechaza: hay que convertirlo antes.
+  Un archivo sin duración escrita (una grabación cortada o por tubería) también: se rehace con `ffmpeg -c copy`. Ningún clip se llama `__proto__`.
+- Cada fotograma es el del segundo pedido, contado desde el inicio del archivo. Si ffmpeg no sabe saltar a él (`.ts`, `.m2ts`, MP4 fragmentado), se lee el archivo
+  desde el principio: tarda más en sacarse, solo la primera vez.
 - Los fotogramas se sacan en una carpeta aparte que se renombra al acabar: una sesión cortada nunca deja un clip a medias que pase por bueno.
+  De dos ejecuciones a la vez, la segunda en acabar usa lo que sacó la primera.
 - **`clip`: cómo se llama.** Sobre un `<img>`, y antes de `layers`, que mide la imagen. Escribe `src` y `visibility`: mientras no toca verlo está escondido, con
   su primer o su último fotograma puesto, para que su caja no cambie. `from` admite el redondeo al milésimo. Lo que se escribe encima lleva `data-over`, como sobre cualquier imagen.
 - El `seek` de la pieza sigue siendo síncrono: el motor espera lo que esté cargando y repite ese segundo antes de mirar o capturar. Vale también
@@ -100,6 +104,9 @@ El error nombra la función o la marca, y la causa.
    música suave la medida puede equivocarse, y decide el oído.
 7. **Una espera recortada se dice.** Un clip con más de un tramo necesita en pantalla, mientras se ve el salto, un texto con `data-trimmed="<nombre>"`:
    en el fotograma de antes y en el de después. `data-read`, obligatorio, exige que dé tiempo a leerlo. Un salto que no se ve no pide nada; cada vez que se ve, sí.
+   Se juzga lo que hay en cada `<img>` en los fotogramas del vídeo, sea cual sea el `t` o el `from` con que se llamó a `clip`. Verse es estar colocado, visible,
+   sin transparencia, dentro del cuadro, sin recortar y sin nada opaco encima, y vale para la imagen y para el aviso. No son saltos un hueco entre
+   tramos menor que un fotograma ni volver atrás para repetir la toma.
 8. **Un clip es el que se dijo:** si el archivo falta, no casa con su huella, o un tramo se sale de él, error antes de dibujar.
 9. Lo de siempre: un selector que no encuentra nada, `NaN` o una duración negativa es un error.
 

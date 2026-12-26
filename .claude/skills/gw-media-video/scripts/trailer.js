@@ -590,10 +590,11 @@
 
   // The recorded footage of video/clips.json, a frame at a time: `img` shows the one of second t of the clip `name`, which
   // starts at `from`. Before it, and after its end without `hold`, the image is hidden, with its first or last frame in
-  // place so that its box does not change. It writes `src` and `visibility`. Call it before layers, which measures the image.
+  // place so that its box does not change. It writes `src` and `visibility`, and from that `src` the engine knows which part of
+  // which clip is on screen. Call it before layers, which measures the image.
   const clip = (t, img, name, from, opts = {}) => {
     finite('clip', 't', t);
-    const { clips, fps, jumps } = window.gwEngine;
+    const { clips, fps } = window.gwEngine;
     if (!clips) fail('clip', 'there is no video/clips.json, where the footage is listed');
     if (!Object.hasOwn(clips, name)) fail('clip', `${typeof name === 'string' ? `"${name}"` : String(name)} is not a clip of clips.json; there are ${Object.keys(clips).join(', ') || 'none'}`);
     finite('clip', 'from', from);
@@ -604,7 +605,7 @@
     if (typeof hold !== 'boolean') fail('clip', `hold is ${hold}, it is true or false`);
     const list = all('clip', img);
     for (const e of list) if (!(e instanceof HTMLImageElement)) fail('clip', `${tag(e)} is not an <img>: the frames are shown in one`);
-    const { base, frames, cuts } = clips[name];
+    const { base, frames } = clips[name];
     // Room for a `from` rounded to the millisecond, half of which is 0.015 of a frame.
     const SLACK = 0.02;
     const n = Math.floor((t - from) * fps + SLACK);
@@ -613,11 +614,6 @@
     for (const e of list) {
       if (e.getAttribute('src') !== src) e.src = src;
       if (shown) clear(e, 'visibility'); else e.style.visibility = 'hidden';
-    }
-    // For the engine: in which frame of the video each jump falls.
-    for (const cut of cuts) {
-      const at = Math.ceil(cut + from * fps - SLACK - 1e-9);
-      jumps.set(`${name} ${cut} ${at}`, [name, cut, at]);
     }
   };
 

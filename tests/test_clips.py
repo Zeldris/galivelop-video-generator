@@ -5,6 +5,7 @@ Las tomas de prueba llevan su número de fotograma pintado: ocho franjas, blanca
 import hashlib
 import json
 import os
+import shutil
 import subprocess
 import unittest
 
@@ -64,6 +65,7 @@ class Shape(Case):
             ("[]", "clips.json must be an object"),
             ({"a.b": good}, 'clip "a.b": a name has only letters'),
             ({"../a": good}, 'clip "../a": a name has only letters'),
+            ('{"__proto__": {"file": "clips/a.mp4", "sha256": "x", "parts": [[1, 2]]}}', 'clip "__proto__": JavaScript keeps that name for itself'),
             ({"a": 3}, 'clip "a": it must be {'),
             ({"a": {**good, "from": 1}}, 'clip "a": "from" is not a field; there are file, sha256, parts, width'),
             ({"a": {**good, "file": 3}}, 'clip "a": "file" must be the path'),
@@ -110,16 +112,22 @@ class Rule8(Footage):
         text = file.parent / "texto.mp4"
         text.write_text("no es un vídeo")
         self.film("solo.mp4", seconds=1)
+        self.film("hdr.mp4", seconds=1, chain=",setparams=color_trc=smpte2084")
+        # Una grabación que llega por una tubería no puede volver atrás a escribir cuánto dura.
+        (file.parent / "tuberia.mkv").write_bytes(ffmpeg("-i", file.parent / "solo.mp4", "-c", "copy", "-f", "matroska", "-"))
         outside = self.tmp / "fuera.mp4"
         file.rename(outside)
         (file.parent / "enlace.mp4").symlink_to(outside)
         ffmpeg("-f", "lavfi", "-i", "sine=d=1", file.parent / "voz.wav")
         self.clips(gone={"parts": [[0, 1]], "sha256": real}, link={"file": "clips/enlace.mp4", "parts": [[0, 1]]},
                    text={"file": "clips/texto.mp4", "parts": [[0, 1]]}, voice={"file": "clips/voz.wav", "parts": [[0, 1]]},
+                   hdr={"file": "clips/hdr.mp4", "parts": [[0, 1]]}, pipe={"file": "clips/tuberia.mkv", "parts": [[0, 1]]},
                    long={"file": "clips/solo.mp4", "parts": [[0, 0.5], [0.6, 1.1]]}, wide={"file": "clips/solo.mp4", "parts": [[0, 1]], "width": 161})
         done = self.run_video("check", GW_PLAYWRIGHT_DIR=str(self.tmp))
         for needle in ('clip "gone": clips/toma.mp4 is not in video/', 'clip "link": clips/enlace.mp4 is a link to a file outside video/',
-                       'clip "text": ffprobe ended with', 'clip "voice": it has no picture', 'clip "long": part 2 ends at 1.1 and clips/solo.mp4 lasts 1 s',
+                       'clip "text": ffprobe ended with', 'clip "voice": it has no picture', 'clip "hdr": it is HDR',
+                       'clip "pipe": it does not say how long it lasts, as when a recording is cut off or comes through a pipe: remake it with "ffmpeg -i old -c copy new"',
+                       'clip "long": part 2 ends at 1.1 and clips/solo.mp4 lasts 1 s',
                        'clip "wide": "width" is 161 and clips/solo.mp4 has 160: there are no more pixels'):
             self.assertIn(needle, done.stderr)
         self.assertEqual(done.returncode, 1)
@@ -131,6 +139,7 @@ class Rule8(Footage):
         self.film("variable.mkv", chain=",select='not(between(n,31,89))'", after=("-fps_mode", "vfr"))
         self.film("impar.mkv", size="161x91", seconds=1)
         self.film("base.mp4", seconds=1)
+        self.film("ancha.mp4", seconds=1, chain=",setsar=2")
         folder = self.piece / "video" / "clips"
         ffmpeg("-display_rotation", "90", "-i", folder / "base.mp4", "-c", "copy", folder / "girada.mp4")
         colour = "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p"
@@ -141,6 +150,7 @@ class Rule8(Footage):
         self.clips(uno={"parts": [[1, 1.4], [3.7, 4]]}, justo={"parts": [[0.0667, 0.2], [1.034, 1.1]]}, estrecha={"parts": [[0, 0.1]], "width": 81},
                    rapida={"file": "clips/rapida.mp4", "parts": [[1, 1.5]]}, variable={"file": "clips/variable.mkv", "parts": [[2, 2.2], [2.9, 3.2]]},
                    impar={"file": "clips/impar.mkv", "parts": [[0.5, 1]]}, girada={"file": "clips/girada.mp4", "parts": [[0, 0.1]]},
+                   ancha={"file": "clips/ancha.mp4", "parts": [[0, 0.1]]},
                    roja={"file": "clips/roja.mp4", "parts": [[0, 0.1]]}, sin={"file": "clips/sin.mp4", "parts": [[0, 0.1]]})
         self.write(CARD + SEEN.replace("top:0", "top:60px"), "kit.clip(t,'#v','roja',0,{hold:true})")
         self.passes("stills", "0.5")
@@ -152,7 +162,7 @@ class Rule8(Footage):
         self.assertEqual(read("impar"), list(range(15, 30)))
         size = lambda name: subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=width,height", "-of", "csv=p=0", str(self.frames(name) / "00000.jpg")],
                                            capture_output=True, text=True, timeout=60).stdout.strip()
-        self.assertEqual([size(n) for n in ("uno", "impar", "girada", "estrecha")], ["160,90", "161,91", "90,160", "81,46"])
+        self.assertEqual([size(n) for n in ("uno", "impar", "girada", "estrecha", "ancha")], ["160,90", "161,91", "90,160", "81,46", "320,90"])
         # La hoja de stills pone el cuadro a 784 px desde 8,8: el punto 20,20 de este recorte cae dentro de la imagen.
         sheet = self.tmp / "color.png"
         ffmpeg("-i", self.piece / "video" / "work" / "stills.jpg", "-vf", "crop=100:100:100:220", sheet)
@@ -160,6 +170,37 @@ class Rule8(Footage):
             with self.subTest(what=what):
                 got = pixel(file)
                 self.assertTrue(all(abs(a - b) <= 4 for a, b in zip(got, (200, 60, 40))), got)
+
+    def test_files_where_a_seek_lands_after_the_start(self):
+        clips = {}
+        # En `d.ts` el sonido empieza medio segundo antes que la imagen: los segundos cuentan desde el sonido.
+        for name, before, flags in (("a.ts", (), ()), ("b.m2ts", (), ()), ("c.mp4", (), ("-movflags", "frag_keyframe+empty_moov")),
+                                    ("d.ts", ("-itsoffset", "-0.5", "-f", "lavfi", "-i", "sine=d=4"), ())):
+            self.film(name, before=before, after=("-preset", "medium", "-bf", "3", "-g", "60", *flags))
+            clips[name[0]] = {"file": f"clips/{name}", "parts": [[1.01, 1.1], [2.345, 2.6]]}
+        self.clips(**clips)
+        self.write()
+        self.passes("stills", "0.5")
+        for name in clips:
+            with self.subTest(name=name):
+                self.assertEqual(numbers(self.frames(name) / "%05d.jpg"), [15, 16, 17, *range(55, 63)] if name == "d" else [30, 31, 32, *range(70, 78)])
+
+    def test_another_run_that_finished_first(self):
+        self.film(seconds=1)
+        self.clips(a={"parts": [[0, 0.2]]})
+        self.write()
+        self.passes("stills", "0.5")
+        # Un ffmpeg que, al acabar de sacar los fotogramas, deja puesta la carpeta que ha hecho la otra ejecución.
+        other = self.tmp / "otra"
+        self.frames("a").rename(other)
+        (other / "00000.jpg").write_bytes((other / "00000.jpg").read_bytes() + b"other")
+        fake = self.tmp / "bin" / "ffmpeg"
+        fake.parent.mkdir()
+        fake.write_text(f'#!/bin/sh\n"{shutil.which("ffmpeg")}" "$@" || exit\ncase "$*" in *%05d.jpg) cp -R "{other}" "{self.frames("a")}";; esac\n')
+        fake.chmod(0o755)
+        self.passes("stills", "0.5", PATH=f"{fake.parent}{os.pathsep}{os.environ['PATH']}")
+        self.assertTrue((self.frames("a") / "00000.jpg").read_bytes().endswith(b"other"), "ya estaba hecha: se usa")
+        self.assertEqual(os.listdir(self.frames("a").parent), ["a"])
 
     def test_frames_are_kept_until_something_changes(self):
         self.film(seconds=1)
@@ -174,14 +215,28 @@ class Rule8(Footage):
         self.clips(a={"parts": [[0.1, 0.3]]})
         run()
         self.assertEqual(numbers(self.frames("a") / "%05d.jpg"), [3, 4, 5, 6, 7, 8], made)
+        # Otra toma con el mismo nombre y su huella puesta; y luego, otro ancho.
+        self.film(seconds=1, chain=",negate")
+        self.clips(a={"parts": [[0.1, 0.3]]})
+        run()
+        self.assertEqual(numbers(self.frames("a") / "%05d.jpg"), [255 - n for n in range(3, 9)])
+        self.film(seconds=1)
+        self.clips(a={"parts": [[0.1, 0.3]], "width": 80})
+        run()
+        self.assertEqual(numbers(self.frames("a") / "%05d.jpg"), [3, 4, 5, 6, 7, 8])
+        self.clips(a={"parts": [[0.1, 0.3]], "width": 40})
+        run()
+        self.assertIn(b"\xff\xc0\x00\x11\x08" + (23).to_bytes(2, "big") + (40).to_bytes(2, "big"), first.read_bytes())  # alto y ancho del JPEG
         # Una sesión cortada deja una carpeta a medias, que nunca pasa por buena; ni la buena si le falta un fotograma.
         left = self.frames("a.4194999.tmp")
         left.mkdir()
         (left / "00000.jpg").write_bytes(b"half")
+        alive = self.frames(f"a.{os.getpid()}.tmp")  # la de una ejecución que sigue en marcha no se toca
+        alive.mkdir()
         (self.frames("a") / "00003.jpg").unlink()
         run()
         self.assertEqual(numbers(self.frames("a") / "%05d.jpg"), [3, 4, 5, 6, 7, 8])
-        self.assertEqual(sorted(os.listdir(self.frames("a").parent)), ["a"])
+        self.assertEqual(sorted(os.listdir(self.frames("a").parent)), ["a", alive.name])
 
 
 @requires(MISSING or NO_FFMPEG)
@@ -242,7 +297,7 @@ if (bad.length) throw new Error(bad.join('\\n'));
 
 @requires(MISSING or NO_FFMPEG)
 class Rule7(Footage):
-    # Con `from` .37, el salto (fotograma 12) cae en el 24 del vídeo, 0,8 s; con .4, en el 24 también; con .45, en el 26: 0,87 s.
+    # Con `from` .45, el salto (fotograma 12 del clip) cae en el 26 del vídeo: 0,87 s.
     def setUp(self):
         super().setUp()
         self.film(seconds=2)
@@ -258,7 +313,11 @@ class Rule7(Footage):
         show = "document.querySelector('[data-trimmed]').style.visibility=t{}?'':'hidden'"
         for what, notice, seek in (("no notice", "", clip), ("another clip's", NOTICE.format("entera", ""), clip), ("leaves at the jump", good, clip + show.format("<.86")),
                                    ("arrives at the jump", good, clip + show.format(">.86")), ("transparent", NOTICE.format("espera", "opacity:.3"), clip),
-                                   ("clipped", NOTICE.format("espera", "clip-path:inset(0 100% 0 0)"), clip)):
+                                   ("clipped", NOTICE.format("espera", "clip-path:inset(0 100% 0 0)"), clip),
+                                   ("off the frame", NOTICE.format("espera", "left:330px"), clip), ("text off the frame", NOTICE.format("espera", "text-indent:-999px"), clip),
+                                   ("clear letters", NOTICE.format("espera", "color:transparent"), clip),
+                                   ("under the clip", NOTICE.format("espera", "top:40px;z-index:-1"), clip),
+                                   ("under a panel", good + '<div style="position:absolute;left:0;top:100px;width:320px;height:50px;background:#000"></div>', clip)):
             with self.subTest(what=what):
                 self.scene(notice, seek)
                 self.fails(needle, "check")
@@ -266,14 +325,50 @@ class Rule7(Footage):
         self.passes("check")
         self.scene(good, clip + show.format("<.88"))
         self.passes("check")
+        # Encima, algo que deja ver el aviso no lo tapa.
+        self.scene(good + '<div style="position:absolute;left:0;top:100px;width:320px;height:50px;background:rgba(0,0,0,.2)"></div>')
+        self.passes("check")
+
+    def test_a_jump_is_looked_for_in_the_frames_of_the_video(self):
+        for what, second, seek in (("own time", "0.87", "kit.clip(t-.45,'#v','espera',0)"), ("double speed", "0.43", "kit.clip(t*2,'#v','espera',.45)"),
+                                   ("from that varies", "0.40", "kit.clip(t,'#v','espera',.2-Math.max(0,t-.2))"), ("last frame", "1.17", "kit.clip(t,'#v','espera',23/30)")):
+            with self.subTest(what=what):
+                self.scene("", seek)
+                self.fails(f'clip "espera" skips a wait at second {second} and', "check")
+        # Dos imágenes con el mismo clip: una tiene el aviso cuando salta, y la otra no; escondida, no pide nada.
+        two = SEEN.replace('"v"', '"w"').replace("left:0", "left:160px") + NOTICE.format("espera", "")
+        seek = "kit.clip(t,'#v','espera',.1);kit.clip(t,'#w','espera',.6);document.querySelector('[data-trimmed]').style.visibility=t<.9?'':'hidden'"
+        self.scene(two, seek)
+        done = self.run_video("check")
+        self.assertIn("skips a wait at second 1.00", done.stderr)
+        self.assertNotIn("0.50", done.stderr)
+        self.scene(two.replace("width:160px", "opacity:0;width:160px"), seek)
+        self.passes("check")
+
+    def test_parts_with_no_wait_between_them(self):
+        self.clips(espera={"parts": [[0, 0.4], [0.4, 0.6], [0.63, 0.8]]})
+        self.scene("")
+        self.passes("check")
+        self.clips(espera={"parts": [[0, 0.4], [0.4, 0.6], [0.7, 0.8]]})
+        self.scene("", "kit.clip(t,'#v','espera',.45)")
+        done = self.run_video("check")
+        self.assertIn("skips a wait at second 1.07", done.stderr)
+        self.assertNotIn("0.87", done.stderr)
 
     def test_a_jump_that_is_not_seen_asks_for_nothing(self):
         clip = "kit.clip(t,'#v','espera',.45);"
         for what, seek, css in (("one part", "kit.clip(t,'#v','entera',.2)", ""), ("after the end", "kit.clip(t,'#v','espera',.9)", ""), ("transparent", clip, "opacity:0"),
                                 ("out of the frame", clip, "margin-left:-200px"), ("not laid out", clip, "display:none"),
+                                ("clipped", clip, "clip-path:inset(0 100% 0 0)"),
                                 ("a cut on the jump", clip + "kit.scenes(t,[['#v',0,26/30]])", ""), ("begins at the jump", clip + "kit.scenes(t,[['#v',26/30-1e-6,9]])", "")):
             with self.subTest(what=what):
                 self.scene("", seek, css)
+                self.passes("check")
+        text = '<p data-read style="left:10px;top:150px">Hola</p>'
+        for what, body in (("under a panel", SEEN + '<div data-over style="position:absolute;inset:0 0 40px;background:#000"></div>'),
+                           ("out of its parent", '<div style="position:absolute;width:100px;height:90px;overflow:hidden">' + SEEN.replace("left:0", "left:120px") + "</div>")):
+            with self.subTest(what=what):
+                self.write(body + text, clip)
                 self.passes("check")
         # El mismo clip dos veces: cada salto cuenta.
         self.scene(NOTICE.format("espera", ""), "kit.clip(t,'#v','espera',t<1.3?.45:1.35);document.querySelector('[data-trimmed]').style.visibility=t<1.3?'':'hidden'", duration="2.4")
@@ -313,6 +408,20 @@ class Waits(Footage):
         self.write(world(layer("lay", 1, inner=img("late", 320, 180, "width:320px"))),
                    f"kit.layers(t,'#world',[[0,0,0,0,320]]);const e=document.getElementById('late');e.src=t>.3?'{png(32, 18)}':'{png(320, 180)}';e.style.width=t>.3?'32px':'320px'")
         self.passes("stills", "0.2,0.5,0.1,0.8")
+
+    def test_covers_waits_too(self):
+        # Cada vuelta a los fotogramas pide archivos nuevos: los de `covers` no están ya cargados por `check`.
+        (self.piece / "video" / "ok.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="90"><rect width="160" height="90"/></svg>')
+        self.write('<div id="i"></div><p id="over" data-read style="left:5px;top:20px">Encima</p>',
+                   "if(t<window.old)window.turn=(window.turn||0)+1;window.old=t;document.getElementById('i').innerHTML=`<img src=\"ok.svg?${window.turn}-${t}\">`")
+        self.fails("p#over paints over ok.svg at 0.0-1.1 s", "check")
+
+    def test_an_image_that_never_arrives(self):
+        # El reloj de la página corre cien veces más, para no esperar el plazo entero.
+        self.write(CARD + '<img id="i">' + "<script>const real=window.setTimeout;window.setTimeout=(f,ms)=>real(f,ms/100);const i=document.getElementById('i');"
+                   "i.decode=()=>i.src?new Promise(()=>{}):Promise.resolve();Object.defineProperty(i,'complete',{get:()=>!i.src})</script>",
+                   f"if(t>.3)document.getElementById('i').src='{png(9, 9)}'")
+        self.fails("the images of second 0.5 do not arrive: data:image/png", "stills", "0.5")
 
     def test_files_that_never_settle_or_never_load(self):
         self.write(CARD + '<img id="i">', f"window.n=(window.n||0)+1;if(t>.3)document.getElementById('i').src='{png(9, 9)}#'+window.n")

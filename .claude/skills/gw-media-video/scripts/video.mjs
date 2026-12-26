@@ -74,11 +74,13 @@ function engine({ clips, fps }) {
     return i.decode();
   }));
   const own = {
-    clips, fps, jumps: new Map(), broken: new Set(),
-    // Which clip and frame a file is, or null.
+    clips, fps, broken: new Set(),
+    // Which clip a file is, and which of its parts, counted between jumps; or null.
     clipOf(src) {
       const name = names.find((n) => src.startsWith(clips[n].base));
-      return name === undefined ? null : { name, frame: parseInt(src.slice(clips[name].base.length), 10) };
+      if (name === undefined) return null;
+      const frame = parseInt(src.slice(clips[name].base.length), 10);
+      return { name, part: clips[name].cuts.filter((c) => c <= frame).length };
     },
     async open() {
       await decode([...document.images].filter(filled));
@@ -154,104 +156,9 @@ async function settled() {
   if (problems.size) fail([...problems].join('\n'));
 }
 
-async function check(page, total) {
-  return page.evaluate(async ({ width, height, total }) => {
-    const STEP = 0.1;
-    const all = [...document.querySelectorAll('[data-read]')];
-    const seen = new Map(all.map((e) => [e, { best: 0, run: 0, rect: '', text: '' }]));
-    const issues = new Set();
-    const { clips, jumps, fps, clipOf, seek } = window.gwEngine;
-    const notices = [...document.querySelectorAll('[data-trimmed]')];
-    const written = new Set(); // the notices that have text at some moment
-    const name = (e) => `"${e.textContent.trim().replace(/\s+/g, ' ').slice(0, 60)}"`;
-    const opacity = (e) => { let o = 1; for (let n = e; n && n !== document; n = n.parentElement) o *= Number(getComputedStyle(n).opacity); return o; };
-    // Whether no clip-path or overflow, of the element or around it, hides its text. The hit test follows the real clipped
-    // shape, so a bevel that leaves the letters whole does not count. It does not see an element drawn on top.
-    const uncovered = (e, box) => {
-      const texts = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
-      const range = document.createRange();
-      while (texts.nextNode()) {
-        if (!texts.currentNode.data.trim()) continue;
-        range.selectNodeContents(texts.currentNode);
-        for (const r of range.getClientRects()) {
-          const [l, right] = [Math.max(r.left, box.left), Math.min(r.right, box.right)];
-          const [top, bottom] = [Math.max(r.top, box.top), Math.min(r.bottom, box.bottom)];
-          if (right - l < 1 || bottom - top < 1) continue;
-          for (const u of [0.02, 0.5, 0.98]) for (const v of [0.1, 0.5, 0.9]) {
-            const [x, y] = [l + (right - l) * u, top + (bottom - top) * v];
-            if (x < 0 || y < 0 || x >= width || y >= height) continue; // reported as leaving the frame
-            if (!document.elementsFromPoint(x, y).some((n) => e.contains(n))) return false;
-          }
-        }
-      }
-      return true;
-    };
-    const hittable = document.head.appendChild(document.createElement('style'));
-    hittable.textContent = '*{pointer-events:auto!important}';
-    if (!all.length) issues.add('no [data-read] text: mark every line the viewer must read');
-    for (let t = 0; t < window.video.duration; t += STEP) {
-      await seek(t);
-      for (const e of notices) if (e.textContent.trim()) written.add(e);
-      const now = [];
-      for (const e of all) {
-        const s = seen.get(e);
-        const r = e.getBoundingClientRect();
-        const visible = r.width > 0 && getComputedStyle(e).visibility !== 'hidden' && opacity(e) > 0.95;
-        const key = [r.x, r.y, r.width].map(Math.round).join();
-        s.run = visible && key === s.rect && e.textContent === s.text && uncovered(e, r) ? s.run + STEP : 0;
-        s.rect = key;
-        s.text = e.textContent;
-        s.best = Math.max(s.best, s.run);
-        if (!visible) continue;
-        if (r.left < 0 || r.top < 0 || r.right > width + 1 || r.bottom > height + 1) issues.add(`${name(e)} leaves the frame`);
-        if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline') issues.add(`${name(e)} overflows its box`);
-        now.push([e, r]);
-      }
-      now.forEach(([a, x], i) => now.slice(i + 1).forEach(([b, y]) => {
-        if (a.contains(b) || b.contains(a)) return;
-        if (Math.min(x.right, y.right) - Math.max(x.left, y.left) > 2 && Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top) > 2) {
-          issues.add(`${name(a)} overlaps ${name(b)} at ${t.toFixed(1)} s`);
-        }
-      }));
-    }
-    for (const [e, s] of seen) {
-      const need = Math.max(0.8, e.textContent.trim().split(/\s+/).length * 0.3);
-      if (s.best + STEP < need) issues.add(`${name(e)} holds still and uncovered ${s.best.toFixed(1)} s; it needs ${need.toFixed(1)} s`);
-    }
-    for (const e of notices) {
-      const of = e.dataset.trimmed;
-      const what = `<${e.localName}> with data-trimmed="${of}"`;
-      if (!Object.hasOwn(clips ?? {}, of)) issues.add(`${what}: it is not a clip${clips ? `; there are ${Object.keys(clips).join(', ')}` : ': there is no video/clips.json'}`);
-      if (!e.hasAttribute('data-read')) issues.add(`${what} has no data-read: add it, so that there is time to read it`);
-      if (!written.has(e)) issues.add(`${what} has no text: say that there is a cut in the wait`);
-    }
-    // Rule 7. The two frames around each jump that kit.clip noted, which are not on the steps above.
-    const inside = (r) => r.width > 0 && r.height > 0 && r.right > 0 && r.bottom > 0 && r.left < width && r.top < height;
-    const shows = (clip, frame) => [...document.images].some((e) => {
-      const c = clipOf(e.src);
-      return c?.name === clip && c.frame === frame && inside(e.getBoundingClientRect()) && getComputedStyle(e).visibility !== 'hidden' && opacity(e) > 0.05;
-    });
-    const tells = (clip) => notices.some((e) => {
-      const r = e.getBoundingClientRect();
-      return e.dataset.trimmed === clip && e.textContent.trim() && inside(r) && getComputedStyle(e).visibility !== 'hidden' && opacity(e) > 0.95 && uncovered(e, r);
-    });
-    for (const [clip, cut, at] of jumps.values()) {
-      if (at < 1 || at >= total) continue;
-      await seek((at - 1) / fps);
-      if (!shows(clip, cut - 1)) continue;
-      const before = tells(clip);
-      await seek(at / fps);
-      if (!shows(clip, cut) || (before && tells(clip))) continue;
-      issues.add(`clip "${clip}" skips a wait at second ${(at / fps).toFixed(2)} and nothing on screen says so: add a text with data-read and data-trimmed="${clip}", in view before and after that jump`);
-    }
-    hittable.remove();
-    return [...issues];
-  }, { width, height, total });
-}
-
-// Nothing may paint over a visible <img> unless it, or an ancestor that does not hold that image, says data-over.
-// Real stacking order: points of whatever paints are looked up with elementsFromPoint, which follows z-index, clips and shapes.
-async function covers(page) {
+// What can be seen at a point of the frame, for check and covers: leaves window.gwEngine.sight in the page.
+// The points are looked up with elementsFromPoint, so everything must take the pointer meanwhile (`hittable`).
+async function sight(page) {
   // A file:// image taints the canvas; the same bytes as a data: URL do not.
   const types = { png: 'png', jpg: 'jpeg', jpeg: 'jpeg', webp: 'webp', gif: 'gif', avif: 'avif', svg: 'svg+xml' };
   await page.exposeFunction('gwImage', (src) => {
@@ -259,8 +166,7 @@ async function covers(page) {
     const file = fileURLToPath(src.split(/[?#]/)[0]);
     return `data:image/${types[file.split('.').pop().toLowerCase()] ?? 'png'};base64,${readFileSync(file).toString('base64')}`;
   });
-  return page.evaluate(async ({ width, height }) => {
-    const STEP = 0.1;
+  await page.evaluate(({ width, height }) => {
     const FAINT = 0.05;
     const css = (e, pseudo) => getComputedStyle(e, pseudo);
     const opacity = (e) => { let o = 1; for (let n = e; n; n = n.parentElement) o *= Number(css(n).opacity); return o; };
@@ -328,6 +234,159 @@ async function covers(page) {
     };
     const meet = (a, b) => ({ left: Math.max(a.left, b.left), top: Math.max(a.top, b.top), right: Math.min(a.right, b.right), bottom: Math.min(a.bottom, b.bottom) });
     const some = (r) => r.right > r.left && r.bottom > r.top;
+    const ink = (e, s) => (e instanceof SVGElement ? Math.max(alpha(s.fill) * Number(s.fillOpacity), alpha(s.stroke) * Number(s.strokeOpacity))
+      : Math.max(alpha(s.webkitTextFillColor), parseFloat(s.webkitTextStrokeWidth) > 0 ? alpha(s.webkitTextStrokeColor) : 0));
+    // The images on screen at this moment, and whether an element is opaque at a point.
+    const look = async () => {
+      const images = [];
+      for (const e of document.querySelectorAll('img')) {
+        const box = meet(e.getBoundingClientRect(), { left: 0, top: 0, right: width, bottom: height });
+        const style = css(e);
+        if (!some(box) || style.visibility === 'hidden' || opacity(e) <= FAINT) continue;
+        const src = e.currentSrc || e.src;
+        const clip = clipOf(e.src);
+        if (!clip && !files.has(src)) files.set(src, await read(src));
+        images.push({ e, box, style, file: clip ? SOLID : files.get(src), local: matrix(e), solid: opacity(e) > 0.99 });
+      }
+      const shown = new Map(images.map((i) => [i.e, i]));
+      const opaque = new Map();
+      const solid = (e, x, y) => {
+        if (shown.has(e)) return shown.get(e).solid && pixel(shown.get(e), x, y) > 0.99;
+        if (!opaque.has(e)) opaque.set(e, !(e instanceof SVGElement) && alpha(css(e).backgroundColor) === 1 && opacity(e) > 0.99);
+        return opaque.get(e);
+      };
+      // Whether some of an <img> is seen: neither clipped away nor all under something opaque.
+      const sees = (e) => shown.has(e) && grid(shown.get(e).box).some(([x, y]) => {
+        const stack = document.elementsFromPoint(x, y);
+        const at = stack.indexOf(e);
+        return at >= 0 && pixel(shown.get(e), x, y) >= 0.2 && !stack.slice(0, at).some((n) => solid(n, x, y));
+      });
+      return { images, solid, sees };
+    };
+    window.gwEngine.sight = { FAINT, css, opacity, alpha, ink, matrix, move, pixel, steps, grid, meet, some, look };
+  }, { width, height });
+}
+
+async function check(page, total) {
+  await sight(page);
+  return page.evaluate(async ({ width, height, total }) => {
+    const STEP = 0.1;
+    const all = [...document.querySelectorAll('[data-read]')];
+    const seen = new Map(all.map((e) => [e, { best: 0, run: 0, rect: '', text: '' }]));
+    const issues = new Set();
+    const { clips, fps, clipOf, seek, sight: { FAINT, css, opacity, ink, look } } = window.gwEngine;
+    const notices = [...document.querySelectorAll('[data-trimmed]')];
+    const written = new Set(); // the notices that have text at some moment
+    const name = (e) => `"${e.textContent.trim().replace(/\s+/g, ' ').slice(0, 60)}"`;
+    // Whether no clip-path or overflow, of the element or around it, hides its text. The hit test follows the real clipped
+    // shape, so a bevel that leaves the letters whole does not count. It does not see an element drawn on top, unless it is given
+    // `solid`: then some of the text must be really on screen, and nothing opaque over it.
+    const uncovered = (e, box, solid) => {
+      let looked = !solid;
+      const texts = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+      const range = document.createRange();
+      while (texts.nextNode()) {
+        if (!texts.currentNode.data.trim()) continue;
+        const own = texts.currentNode.parentElement;
+        if (solid && (css(own).visibility === 'hidden' || opacity(own) <= 0.95 || ink(own, css(own)) <= FAINT)) continue;
+        range.selectNodeContents(texts.currentNode);
+        for (const r of range.getClientRects()) {
+          const [l, right] = [Math.max(r.left, box.left), Math.min(r.right, box.right)];
+          const [top, bottom] = [Math.max(r.top, box.top), Math.min(r.bottom, box.bottom)];
+          if (right - l < 1 || bottom - top < 1) continue;
+          for (const u of [0.02, 0.5, 0.98]) for (const v of [0.1, 0.5, 0.9]) {
+            const [x, y] = [l + (right - l) * u, top + (bottom - top) * v];
+            if (x < 0 || y < 0 || x >= width || y >= height) continue; // reported as leaving the frame
+            const stack = document.elementsFromPoint(x, y);
+            const at = stack.findIndex((n) => e.contains(n));
+            if (at < 0 || (solid && stack.slice(0, at).some((n) => solid(n, x, y)))) return false;
+            looked = true;
+          }
+        }
+      }
+      return looked;
+    };
+    const hittable = document.head.appendChild(document.createElement('style'));
+    hittable.textContent = '*{pointer-events:auto!important}';
+    // Rule 7: what each <img> shows, and between which frames of the video it goes to another part of its clip.
+    const parts = () => new Map([...document.images].map((e) => [e, clipOf(e.src)]).filter(([, c]) => c));
+    const spans = new Map();
+    let last = { frame: 0, now: new Map() };
+    const note = (at) => {
+      const now = parts();
+      const [from, to] = [last.frame, Math.min(total - 1, Math.ceil(at - 1e-6))];
+      if ([...now].some(([e, c]) => last.now.has(e) && (last.now.get(e).name !== c.name || last.now.get(e).part !== c.part))) spans.set(from, to);
+      last = { frame: Math.min(total - 1, Math.floor(at + 1e-6)), now };
+    };
+    if (!all.length) issues.add('no [data-read] text: mark every line the viewer must read');
+    for (let t = 0; t < window.video.duration; t += STEP) {
+      await seek(t);
+      note(t * fps);
+      for (const e of notices) if (e.textContent.trim()) written.add(e);
+      const now = [];
+      for (const e of all) {
+        const s = seen.get(e);
+        const r = e.getBoundingClientRect();
+        const visible = r.width > 0 && getComputedStyle(e).visibility !== 'hidden' && opacity(e) > 0.95;
+        const key = [r.x, r.y, r.width].map(Math.round).join();
+        s.run = visible && key === s.rect && e.textContent === s.text && uncovered(e, r) ? s.run + STEP : 0;
+        s.rect = key;
+        s.text = e.textContent;
+        s.best = Math.max(s.best, s.run);
+        if (!visible) continue;
+        if (r.left < 0 || r.top < 0 || r.right > width + 1 || r.bottom > height + 1) issues.add(`${name(e)} leaves the frame`);
+        if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline') issues.add(`${name(e)} overflows its box`);
+        now.push([e, r]);
+      }
+      now.forEach(([a, x], i) => now.slice(i + 1).forEach(([b, y]) => {
+        if (a.contains(b) || b.contains(a)) return;
+        if (Math.min(x.right, y.right) - Math.max(x.left, y.left) > 2 && Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top) > 2) {
+          issues.add(`${name(a)} overlaps ${name(b)} at ${t.toFixed(1)} s`);
+        }
+      }));
+    }
+    for (const [e, s] of seen) {
+      const need = Math.max(0.8, e.textContent.trim().split(/\s+/).length * 0.3);
+      if (s.best + STEP < need) issues.add(`${name(e)} holds still and uncovered ${s.best.toFixed(1)} s; it needs ${need.toFixed(1)} s`);
+    }
+    for (const e of notices) {
+      const of = e.dataset.trimmed;
+      const what = `<${e.localName}> with data-trimmed="${of}"`;
+      if (!Object.hasOwn(clips ?? {}, of)) issues.add(`${what}: it is not a clip${clips ? `; there are ${Object.keys(clips).join(', ')}` : ': there is no video/clips.json'}`);
+      if (!e.hasAttribute('data-read')) issues.add(`${what} has no data-read: add it, so that there is time to read it`);
+      if (!written.has(e)) issues.add(`${what} has no text: say that there is a cut in the wait`);
+    }
+    await seek((total - 1) / fps);
+    note(total - 1);
+    // Rule 7, frame by frame where a part changed. Going back is a clip shown again, not a wait left out.
+    for (const [from, to] of spans) {
+      let before;
+      for (let at = from; at <= to; at++) {
+        await seek(at / fps);
+        const { solid, sees } = await look();
+        const now = parts();
+        const tells = new Set(notices.filter((e) => uncovered(e, e.getBoundingClientRect(), solid)).map((e) => e.dataset.trimmed));
+        const seen = new Set([...now.keys()].filter(sees));
+        for (const [e, { name: clip, part }] of now) {
+          const old = before?.now.get(e);
+          if (old?.name !== clip || old.part >= part || !before.seen.has(e) || !seen.has(e) || (before.tells.has(clip) && tells.has(clip))) continue;
+          issues.add(`clip "${clip}" skips a wait at second ${(at / fps).toFixed(2)} and nothing on screen says so: add a text with data-read and data-trimmed="${clip}", in view before and after that jump`);
+        }
+        before = { now, tells, seen };
+      }
+    }
+    hittable.remove();
+    return [...issues];
+  }, { width, height, total });
+}
+
+// Nothing may paint over a visible <img> unless it, or an ancestor that does not hold that image, says data-over.
+// Real stacking order: points of whatever paints are looked up with elementsFromPoint, which follows z-index, clips and shapes.
+async function covers(page) {
+  return page.evaluate(async ({ width, height }) => {
+    const STEP = 0.1;
+    const { FAINT, css, opacity, alpha, ink, matrix, move, pixel, steps, grid, meet, some, look } = window.gwEngine.sight;
+    const { clipOf } = window.gwEngine;
     // Asked at every step, not remembered: a class can add a ::before or ::after later.
     const hasPseudo = (e) => ['::before', '::after'].some((k) => !['none', 'normal'].includes(css(e, k).content));
     const REPLACED = 'canvas,video,iframe,object,embed,input,textarea,select,meter,progress,image,use,foreignObject';
@@ -377,9 +436,7 @@ async function covers(page) {
         return list;
       }
       const texts = [...e.childNodes].filter((n) => n.nodeType === 3 && n.data.trim());
-      const ink = e instanceof SVGElement ? Math.max(alpha(s.fill) * Number(s.fillOpacity), alpha(s.stroke) * Number(s.strokeOpacity))
-        : Math.max(alpha(s.webkitTextFillColor), parseFloat(s.webkitTextStrokeWidth) > 0 ? alpha(s.webkitTextStrokeColor) : 0);
-      if (texts.length && ink > FAINT) {
+      if (texts.length && ink(e, s) > FAINT) {
         list.push((box) => texts.flatMap((n) => {
           const range = document.createRange();
           range.selectNodeContents(n);
@@ -424,24 +481,8 @@ async function covers(page) {
     hittable.textContent = '*{pointer-events:auto!important}';
     for (let step = 0; step * STEP < window.video.duration; step++) {
       await window.gwEngine.seek(step * STEP);
-      const images = [];
-      for (const e of document.querySelectorAll('img')) {
-        const box = meet(e.getBoundingClientRect(), { left: 0, top: 0, right: width, bottom: height });
-        const style = css(e);
-        if (!some(box) || style.visibility === 'hidden' || opacity(e) <= FAINT) continue;
-        const src = e.currentSrc || e.src;
-        const clip = clipOf(e.src);
-        if (!clip && !files.has(src)) files.set(src, await read(src));
-        images.push({ e, box, style, file: clip ? SOLID : files.get(src), local: matrix(e), solid: opacity(e) > 0.99 });
-      }
+      const { images, solid } = await look();
       if (!images.length) continue;
-      const shown = new Map(images.map((i) => [i.e, i]));
-      const opaque = new Map();
-      const solid = (e, x, y) => {
-        if (shown.has(e)) return shown.get(e).solid && pixel(shown.get(e), x, y) > 0.99;
-        if (!opaque.has(e)) opaque.set(e, !(e instanceof SVGElement) && alpha(css(e).backgroundColor) === 1 && opacity(e) > 0.99);
-        return opaque.get(e);
-      };
       for (const e of document.body.querySelectorAll('*')) {
         if (e.matches('img,script,style,template')) continue;
         const targets = images.filter((i) => !declared(e, i.e));
