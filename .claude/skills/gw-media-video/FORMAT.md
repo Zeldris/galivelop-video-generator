@@ -21,6 +21,7 @@ Engine: `scripts/video.mjs check|stills|render|brief|mix <piece>`.
   `type`, `count`, `clamp`, `out`, `inOut`, and the two that give the look:
   - `camera(t, world, [[from, dur, x, y, width], …])` moves a frame-sized layer so that each rectangle fills the frame in turn.
   - `wipe(t, sel, from, to, { side })` uncovers an element from one side and covers it again.
+- Depth, ambient, light, a camera push and recorded footage, for a trailer: [`TRAILER.md`](TRAILER.md).
 - Diagrams and charts, also in `window.kit` (`scripts/diagram.js`). SVG and DOM only; `from` and `dur` in seconds. A selector
   that finds nothing, `NaN`, an infinite or a negative `dur` is an error that names the function.
   - `each(t, sel, from, step, fn)` calls `fn(t, element, from + i·step, i)`, one after another.
@@ -65,7 +66,8 @@ Approved by the user on the reference piece the project note names, if any. The 
 1. **Fill the frame.** The project's art covers it from second 0. A title over an empty background with a box under it is the
    look to avoid.
 2. **One world, one camera.** Art, screen and motif share a layer; `camera` goes into the screen, to the line that matters, and
-   back out. Changes of framing are camera moves or a `wipe` in the accent, not dry cuts. No spins or shakes.
+   back out. Changes of framing are camera moves or a `wipe` in the accent, not dry cuts (a trailer does cut: `Trailer` in
+   [`TYPES.md`](TYPES.md)). No spins or shakes.
 3. **The real thing, close.** A terminal or screen is cropped to the 4 to 8 rows that matter. Never crop a word in half.
 4. **The motif carries the fact.** Real values become shapes, at scale, next to the real output. When the product does not draw
    them, a note on screen says so.
@@ -97,8 +99,12 @@ Music by code was removed: a piece that still has a `video/score.mjs` is rejecte
 
 - **Marks** are the names of `globalThis.CUTS` in `video/cuts.js`, the only place with the times of the piece, loaded by
   `index.html`. `cues` takes marks; `silences` takes marks or seconds, but only marks move with a cut.
+- `pulse` (optional): `{ "bpm": 100, "first": 0, "hits": ["lamp", "take"] }`, for hits on the beat. `bpm` from 40 to 240,
+  `first` the second of the first beat, `hits` marks, each once, within a frame (1/30 s) of a beat: `check` rejects one that
+  is off and gives the nearest beat. `brief` asks for that tempo and those hits. `check` warns, without failing, if it finds
+  no attack in the music within 0.08 s of a hit: listen there. Not with `silent`.
 - `margin`: LU of the music under the voice, 18 by default, from 6 to 40.
-- `musicMarks`: the fingerprint of the brief the music was made from. If the length, a cue or a silence moves later, `check` rejects
+- `musicMarks`: the fingerprint of the brief the music was made from. If the length, a cue, a silence or the pulse moves later, `check` rejects
   the music. Without it, only a warning.
 - `"silent": true`: a video without sound on purpose. It has no audio track, so no music or voice may be there.
 
@@ -124,5 +130,5 @@ whether a declared silence is really silent.
 Versioned: `sheet.md`, `share.md`, `video/index.html`, `video/cuts.js`, `video/sound.json`, `video/fonts/` with the licences, the
 images, music and narration it uses, and `media/poster.jpg`. An `internal` piece has no `share.md`.
 `video/renders.jsonl` is versioned too: `render` adds a line with when it ran, how long it took and whether it worked.
-Not versioned, by `.gitignore` before the first render: `video/work/` and `media/video.mp4`, which `render` makes again. It
+Not versioned, by `.gitignore` before the first render: `video/work/`, `video/clips/` (footage) and `media/video.mp4`, which `render` makes again. It
 replaces `media/` only when the new video is complete and its sound is right.

@@ -26,6 +26,15 @@ Pick the type by what the viewer should take away. One video, one type.
 | `brand` | 3-5 | 3-5 s | 12 | one metaphor that transforms | logo |
 | `internal` | as needed | 5-10 s | what it needs | diagram and screens | what each one does |
 
+## Trailer
+
+A way of telling, not one more type: the piece keeps its type, and adds the pieces of [`TRAILER.md`](TRAILER.md).
+
+- Hard cuts in time with the music, and a short `push` on the hits; no shakes or flashes. Both are for a trailer only.
+- With a voice, the voice leads: the music fits it and only the important hits go in `pulse`. Without one, the music leads.
+- Air without a shape of its own (dust, fog, rain, sparks, light) is made here; what is a drawing is asked for in layers.
+- A wait cut from recorded footage is said on screen.
+
 ## Choosing the recommendation
 
 - A new version → `release`. A measurement → `figure`. A fixed failure or rejected attempts → `workshop`. A new screen or

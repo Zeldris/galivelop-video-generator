@@ -37,6 +37,30 @@ de `t`, como el resto. El pulso y los clips tocan además `sound.mjs` y `video.m
 distancia `q` del centro, en una capa de profundidad `d`, se ve a `(q·d − X) / (D + d − 1)` del centro. Con `d = 1` es `kit.camera`; con una `d` muy
 grande, el cielo no se mueve.
 
+**Cómo se monta** (lo contrario es un error que dice qué poner; está en `TRAILER.md`, en la skill):
+
+- `layers`: el mundo es HTML y no es `static`. Cada hijo directo es una capa HTML o `<svg>`, `position: absolute`, con `data-depth` y sin
+  `scale`, `translate` ni `rotate` propios. `layers` escribe su `transform` encima
+  del que tuviera, sin avisar: uno propio va en un elemento de dentro. Nada de 3D. Se llama después de lo que mueva la escena o los dibujos. Con `kit.show`
+  en la escena, `y: 0`, o se ve el borde.
+- `push`: sobre el mundo o un envoltorio HTML `position: absolute`, dentro de escenas absolutas; nunca sobre una capa, y sin `scale` ni `translate`
+  propios. Una vez por elemento, y después de `camera` o `show`. `dur`, 0,4 s; `hits` vacío es un error. El límite de 1,25 no cuenta el empujón.
+
+**`ambient`: qué admite** (lo demás es un error que dice qué poner; está en `TRAILER.md`, en la skill):
+
+- Un `<canvas>` por ambiente, encima de la escena y con ancho y alto en CSS (`inset: 0` no estira un lienzo); la función le da los píxeles de su caja,
+  antes de cualquier `transform`. Si la caja depende de esos píxeles, error.
+  Tamaños y velocidades van con el alto del lienzo.
+- `amount`, de 0 a 1 (0,5 por defecto). `wind`, de -1 (izquierda) a 1 (derecha); 0 es aire quieto. `color`, cualquier color de CSS; cada clase trae el suyo.
+  `seed`, un número. Los cuatro son fijos en la escena: de ellos y de `t` sale dónde está cada cosa, y cambiar el viento a mitad la hace saltar.
+- Fuera de `from` y `to` no se pinta nada. Entra y sale en 0,5 s; con `from: 0` no entra, ya está. En una escena que empieza por corte se deja
+  `from: 0`, o el ambiente aparece después del corte.
+- **Con `kit.scenes`, antes o después da igual.** Llamada antes, no puede saber si `scenes` va a enseñar el lienzo en ese mismo fotograma. Por eso uno
+  escondido por `scenes` se mide y se pinta como si se viera, y cuesta lo mismo que a la vista. Uno escondido por una hoja de estilo se salta.
+
+**`light`:** anda como `camera`. La primera parada es el valor de salida, se mantiene hasta la segunda, y su `dur` no cuenta. Las demás van en orden y sin
+solaparse. Escribe `opacity`, igual que `kit.show`: sobre el mismo elemento, una de las dos va en un envoltorio.
+
 ### El pulso: `"pulse"` en `video/sound.json`
 
 ```json
@@ -44,6 +68,8 @@ grande, el cielo no se mueve.
 ```
 
 `hits` son marcas de `cuts.js` que caen en un pulso. `brief` las pone en la petición de música. Los demás cortes van libres: con voz, donde diga la voz.
+El tempo, el primer pulso y los segundos de los golpes entran en la huella de las marcas: con otro pulso, la música ya no vale. Sin `pulse`, la huella no
+cambia.
 
 ### Los clips: `video/clips.json`
 
@@ -53,7 +79,18 @@ grande, el cielo no se mueve.
 
 - El motor saca los fotogramas con ffmpeg a `video/work/clips/<nombre>/`, a 30 por segundo, y los guarda mientras no cambien el archivo ni los tramos.
 - Los originales van en `video/clips/`, fuera de git; en git queda la huella. Sin sonido: el de la pieza lo pone `sound.json`.
-- El `seek` de la pieza sigue siendo síncrono: el kit guarda lo que está cargando y el motor lo espera antes de mirar o capturar.
+- `file` va desde `video/` y no puede salir de ahí, tampoco por un enlace. `parts`, en segundos del archivo, en orden y sin solaparse. `width` es optativo:
+  sin él, el del archivo; mayor, error. Pedir solo los píxeles que se van a ver abarata `check` y `render`. El vídeo HDR se rechaza: hay que convertirlo antes.
+  Un archivo sin duración escrita (una grabación cortada o por tubería) también: se rehace con `ffmpeg -c copy`. Ningún clip se llama `__proto__`.
+- Cada fotograma es el del segundo pedido, contado desde el inicio del archivo. Si ffmpeg no sabe saltar a él (`.ts`, `.m2ts`, MP4 fragmentado), se lee el archivo
+  desde el principio: tarda más en sacarse, solo la primera vez.
+- Los fotogramas se sacan en una carpeta aparte que se renombra al acabar: una sesión cortada nunca deja un clip a medias que pase por bueno.
+  De dos ejecuciones a la vez, la segunda en acabar usa lo que sacó la primera.
+- **`clip`: cómo se llama.** Sobre un `<img>`, y antes de `layers`, que mide la imagen. Escribe `src` y `visibility`: mientras no toca verlo está escondido, con
+  su primer o su último fotograma puesto, para que su caja no cambie. `from` admite el redondeo al milésimo. Lo que se escribe encima lleva `data-over`, como sobre cualquier imagen.
+- El `seek` de la pieza sigue siendo síncrono: el motor espera lo que esté cargando y repite ese segundo antes de mirar o capturar. Vale también
+  para cualquier `<img>` que cambie de archivo dentro de `seek`, y las reglas 1 y 2 se juzgan con cada imagen y su caja en su sitio. Un `seek`
+  que pide archivos distintos cada vez para el mismo segundo es un error.
 
 ## Reglas que hace cumplir
 
@@ -66,8 +103,11 @@ El error nombra la función o la marca, y la causa.
 5. **Un golpe cae en su pulso**, con un fotograma de margen. Si no, `check` falla y dice el pulso más cercano.
 6. **La música lleva ese pulso.** `check` mide los ataques de `music.wav` en cada golpe y **avisa**, sin fallar, si no encuentra ninguno a 0,08 s: en una
    música suave la medida puede equivocarse, y decide el oído.
-7. **Una espera recortada se dice.** Un clip con más de un tramo necesita en pantalla, mientras se ve el salto, un texto con `data-trimmed="<nombre>"`.
-   `data-read` lo obliga a poder leerse entero.
+7. **Una espera recortada se dice.** Un clip con más de un tramo necesita en pantalla, mientras se ve el salto, un texto con `data-trimmed="<nombre>"`:
+   en el fotograma de antes y en el de después. `data-read`, obligatorio, exige que dé tiempo a leerlo. Un salto que no se ve no pide nada; cada vez que se ve, sí.
+   Se juzga lo que hay en cada `<img>` en los fotogramas del vídeo, sea cual sea el `t` o el `from` con que se llamó a `clip`. Verse es estar colocado, visible,
+   sin transparencia, dentro del cuadro, sin recortar y sin nada opaco encima, y vale para la imagen y para el aviso. No son saltos un hueco entre
+   tramos menor que un fotograma ni volver atrás para repetir la toma.
 8. **Un clip es el que se dijo:** si el archivo falta, no casa con su huella, o un tramo se sale de él, error antes de dibujar.
 9. Lo de siempre: un selector que no encuentra nada, `NaN` o una duración negativa es un error.
 
@@ -87,6 +127,7 @@ Cada uno, un encargo a un subagente con su commit; la sesión principal revisa e
 ## La muestra: 18 s, a 100 pulsos por minuto
 
 Interna y sin voz. Un pulso, 0,6 s; cada marca cae en uno. Pedidos el 2026-12-26: el dibujo en cuatro capas, `P-s2q7pr`; la música, `P-a3dayv`.
+Esa petición lleva la huella sin pulso (`f9073867`): al recibirla se comprueban el tempo, el primer pulso y los golpes, y `musicMarks` se escribe con la nueva.
 
 | Segundo | Marca | Se ve | Suena |
 |---|---|---|---|

@@ -57,8 +57,8 @@ Piece folder: `<dir>/YYYY-MM-DD/NN-<topic>/`, with the files of [`FORMAT.md`](FO
    `stills <piece> <seconds,...>` with one time inside every scene and one inside every transition. `check` cannot see a
    crop that eats a logo or a row, a text covered by another element, text too small for a phone, or a dull frame: look for
    those.
-4. **Render.** Before the first one, the project's `.gitignore` has `<dir>/**/video/work/` and `<dir>/**/media/video.mp4`; add
-   what is missing. `video.mjs render <piece>` writes `media/video.mp4` and `media/poster.jpg`. Look at the cover and at three
+4. **Render.** Before the first one, the project's `.gitignore` has `<dir>/**/video/work/`, `<dir>/**/video/clips/` and
+   `<dir>/**/media/video.mp4`; add what is missing. `video.mjs render <piece>` writes `media/video.mp4` and `media/poster.jpg`. Look at the cover and at three
    frames taken from the `.mp4` itself. Done when both match the stills.
    The piece keeps its own closing (`FORMAT.md`, `The look`, 7), but carries no card of the parent company before or after it:
    if the note names who adds one, it goes over the finished video.

@@ -19,6 +19,12 @@ const QUIET = 36; // dB under the loudness of a track: silence (-50 dB in a vide
 const SILENCE = 0.5; // s
 const SLACK = 0.3; // s around a declared silence
 const FPS = 30;
+const BPM = [40, 240]; // the range of a metronome: outside it, it is usually half or double time
+const NEAR = 0.08; // s from a hit where its attack is looked for
+const TIGHT = 0.03; // s: how close to its beat the request asks for a hit
+// An attack: 10 ms that rise 6 dB over the 50 ms before (a steady tone never does: its peak power is only twice its mean)
+// and come within 10 dB of the level of the 0.3 s from there. A fade-in does the first after silence, never the second.
+const [BLOCK, BEFORE, RISE, AFTER, SHORT, RATE] = [0.01, 0.05, 4, 0.3, 10, 48000];
 const AUDIO = ['wav', 'flac', 'mp3', 'ogg'];
 
 // ---- Pure: no ffmpeg, no browser
@@ -33,7 +39,7 @@ export function parseSound(text, cuts, duration) {
   const object = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
   if (!object(raw)) throw new Error('sound.json must be an object');
   const errors = [];
-  const known = ['character', 'cues', 'silences', 'margin', 'musicMarks', 'silent'];
+  const known = ['character', 'cues', 'silences', 'margin', 'musicMarks', 'silent', 'pulse'];
   for (const k of Object.keys(raw)) if (!known.includes(k)) errors.push(`"${k}" is not a field; there are ${known.join(', ')}`);
   const mark = (name) => {
     if (!cuts || !Object.hasOwn(cuts, name)) {
@@ -69,15 +75,40 @@ export function parseSound(text, cuts, duration) {
       out.silences.push([a, b]);
     });
   }
+  const pulse = (p) => {
+    const fields = ['bpm', 'first', 'hits'];
+    if (!object(p)) return void errors.push(`"pulse" must be { "bpm", "first", "hits" }`);
+    if (silent === true) errors.push('"pulse" asks for music and "silent" is true');
+    for (const k of Object.keys(p)) if (!fields.includes(k)) errors.push(`"${k}" is not a field of "pulse"; there are ${fields.join(', ')}`);
+    const { bpm, hits } = p;
+    const tempo = typeof bpm === 'number' && bpm >= BPM[0] && bpm <= BPM[1];
+    if (!tempo) errors.push(`"pulse.bpm" is ${bpm}; it must be a number of beats per minute from ${BPM[0]} to ${BPM[1]}`);
+    const first = inside(p.first, '"pulse.first"');
+    out.pulse = { bpm, first, hits: [] };
+    if (!Array.isArray(hits) || !hits.length || hits.some((h) => typeof h !== 'string')) return void errors.push('"pulse.hits" must be a list of marks of cuts.js, at least one');
+    for (const name of new Set(hits.filter((h, i) => hits.indexOf(h) !== i))) errors.push(`"pulse.hits" repeats "${name}"`);
+    for (const name of new Set(hits)) {
+      const at = mark(name);
+      if (!tempo || Number.isNaN(at) || Number.isNaN(first)) continue;
+      const beat = first + Math.max(0, Math.round((at - first) * bpm / 60)) * 60 / bpm;
+      // One frame, with room for the error of floating point.
+      if (Math.abs(at - beat) > 1 / FPS + 1e-9) errors.push(`hit "${name}" is at ${sec(at)} s, off the pulse: the nearest beat is at ${sec(beat)} s`);
+      out.pulse.hits.push({ mark: name, at, beat });
+    }
+    out.pulse.hits.sort((x, y) => x.at - y.at);
+  };
+  if (raw.pulse !== undefined) pulse(raw.pulse);
   if (errors.length) throw new Error(`sound.json: ${errors.join('\nsound.json: ')}`);
   out.cues.sort((x, y) => x.at - y.at);
   out.silences.sort((x, y) => x[0] - y[0]);
   return out;
 }
 
-// Changes when a time the music follows moves: the length, a cue or a silence. Not with names, texts or other marks.
-export function fingerprint(duration, { cues, silences }) {
-  const times = [[duration], cues.map((c) => c.at), silences.flat()].map((l) => l.map((t) => t.toFixed(2)));
+// Changes when what the music follows moves: the length, a cue, a silence or the pulse. Not with names, texts or other marks.
+export function fingerprint(duration, { cues, silences, pulse }) {
+  const lists = [[duration], cues.map((c) => c.at), silences.flat()];
+  if (pulse) lists.push([pulse.bpm, pulse.first, ...pulse.hits.map((h) => h.at)]);
+  const times = lists.map((l) => l.map((t) => t.toFixed(2)));
   return createHash('sha256').update(JSON.stringify(times)).digest('hex').slice(0, 8);
 }
 
@@ -111,8 +142,22 @@ export function undeclared(found, declared) {
   return found.filter(([a, b]) => !joined.some(([x, y]) => a >= x - SLACK && b <= y + SLACK));
 }
 
+const beats = ({ bpm, first, hits }) => `
+## Pulse
+
+${bpm} beats per minute, steady; the first beat at second ${sec(first)}. Each hit is a clear attack on its beat, +-${TIGHT} s.
+
+| Second | Hit |
+|---|---|
+${hits.map((h) => `| ${sec(h.beat)} | ${h.mark} |`).join('\n')}
+
+Deliver with the file its beats per minute and the second of its first beat.
+`;
+
 export function brief(name, duration, sound, spans = []) {
   const list = (rows, none) => (rows.length ? rows : [none]).join('\n');
+  // A hit is asked for on its beat, everywhere: its mark can be a frame away.
+  const due = (t) => sound.pulse?.hits.find((h) => h.at === t)?.beat ?? t;
   return `# Music for ${name}
 
 - **Length:** ${sec(duration)} s exactly, the tail of the last note included.
@@ -122,15 +167,15 @@ export function brief(name, duration, sound, spans = []) {
 
 ## Marks
 
-Each change falls on its second, +-0.2 s.
+Each change falls on its second, +-0.2 s${sound.pulse ? `; a hit of the pulse, on its beat, +-${TIGHT} s` : ''}.
 
-${sound.cues.length ? '| Second | Mark | What sounds |\n|---|---|---|\n' : ''}${list(sound.cues.map((c) => `| ${sec(c.at)} | ${c.mark} | ${c.what.replace(/\|/g, '\\|').replace(/\s+/g, ' ')} |`), 'None: free inside the character.')}
-
+${sound.cues.length ? '| Second | Mark | What sounds |\n|---|---|---|\n' : ''}${list(sound.cues.map((c) => `| ${sec(due(c.at))} | ${c.mark} | ${c.what.replace(/\|/g, '\\|').replace(/\s+/g, ' ')} |`), 'None: free inside the character.')}
+${sound.pulse ? beats(sound.pulse) : ''}
 ## Silences
 
 The last note dies away by itself; no cut. Any other gap of ${SILENCE} s or more is rejected.
 
-${list(sound.silences.map((s) => `- ${span(s)}`), 'None: it sounds from the first second to the last.')}
+${list(sound.silences.map((s) => `- ${span(s.map(due))}`), 'None: it sounds from the first second to the last.')}
 
 ## Voice
 
@@ -140,10 +185,10 @@ ${list(spans.map((s) => `- ${span(s)}: no leading melody`), 'No voice recorded y
 
 // ---- ffmpeg
 
-function run(program, args) {
-  const r = spawnSync(program, args, { encoding: 'utf8', maxBuffer: 1 << 28 });
+function run(program, args, encoding = 'utf8') {
+  const r = spawnSync(program, args, { encoding, maxBuffer: 1 << 28 });
   if (r.error) throw new Error(r.error.code === 'ENOENT' ? `${program} not found; install ffmpeg` : `${program}: ${r.error.message}`);
-  if (r.status !== 0) throw new Error(`${program} ended with ${r.status ?? r.signal}\n${r.stderr.trim().split('\n').slice(-4).join('\n')}`);
+  if (r.status !== 0) throw new Error(`${program} ended with ${r.status ?? r.signal}\n${String(r.stderr).trim().split('\n').slice(-4).join('\n')}`);
   return r;
 }
 const ffmpeg = (...args) => run('ffmpeg', ['-hide_banner', '-nostats', '-nostdin', '-y', ...args]).stderr;
@@ -171,6 +216,23 @@ function silencesOf(file, level, shortest, duration) {
   const at = (label) => [...log.matchAll(new RegExp(`silence_${label}: (-?[\\d.]+)`, 'g'))].map((m) => Math.max(0, Number(m[1])));
   const ends = at('end');
   return at('start').map((a, i) => [a, Math.min(duration, ends[i] ?? duration)]);
+}
+
+// The hits where the music has no attack close by. What the file does not cover counts as silence.
+function unstruck(file, loud, hits, duration) {
+  const pcm = run('ffmpeg', ['-v', 'error', '-nostdin', '-i', file, '-t', String(duration), '-map', '0:a:0', '-af', SAME, '-f', 's16le', '-'], 'buffer').stdout;
+  const power = (from, length) => { // mean square, both channels
+    const [a, n] = [Math.round(from * RATE), Math.round(length * RATE)];
+    let sum = 0;
+    for (let i = Math.max(0, 2 * a); i < Math.min(pcm.length / 2, 2 * (a + n)); i++) sum += (pcm.readInt16LE(2 * i) / 32768) ** 2;
+    return sum / (2 * n);
+  };
+  const floor = 10 ** ((loud - QUIET) / 10); // under this, a rise is not heard
+  const steps = Array.from({ length: 33 }, (_, i) => -NEAR + i * 0.005);
+  return hits.filter(({ at }) => !steps.some((d) => {
+    const now = power(at + d, BLOCK);
+    return now > floor && now >= RISE * power(at + d - BEFORE, BEFORE) && SHORT * now >= power(at + d, AFTER);
+  }));
 }
 
 const find = (piece, name) => AUDIO.map((x) => join(piece, 'video', `${name}.${x}`)).find(existsSync);
@@ -243,6 +305,9 @@ export async function prepare(piece, duration, cuts) {
   if (!musicMarks) warnings.push(`nobody knows which marks ${basename(music)} was made for: write the fingerprint of its brief in "musicMarks" of video/sound.json`);
   else if (musicMarks !== now) issues.push(`${basename(music)} was made for other marks (${musicMarks}; now ${now}): ask for it again with \`brief\``);
   told(undeclared(silencesOf(music, loud - QUIET, SILENCE, Math.min(long, duration)), declared));
+  for (const hit of sound?.pulse ? unstruck(music, loud, sound.pulse.hits, duration) : []) {
+    warnings.push(`${basename(music)} has no attack within ${NEAR} s of hit "${hit.mark}" (${sec(hit.at)} s): listen to it there`);
+  }
 
   plan.music = { file: music, gain: (voice ? VOICE - PAUSE : TARGET) - loud };
   if (voice) {

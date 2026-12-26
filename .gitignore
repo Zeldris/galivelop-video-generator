@@ -1,5 +1,7 @@
 # Se regeneran con video.mjs render
 content/**/video/work/
+# Las tomas grabadas: en git queda su huella, en clips.json
+content/**/video/clips/
 content/**/media/video.mp4
 # Música de galivelop-music-generator: no se publica suelta
 content/**/video/music.wav

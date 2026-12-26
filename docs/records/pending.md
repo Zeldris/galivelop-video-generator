@@ -41,3 +41,13 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - Revisión de los esquemas, leve: `diagram.js`, `along`: rechaza `<img>` y `<svg>` en línea diciendo que no se pueden mover, y sí se mueven. Mientras, se meten en un `div`.
 - Revisión de los esquemas, leve: `diagram.js`: `ease: 'out'`, `[null]` o `sides: 'lr'` dan un `TypeError` sin causa clara, y una opción mal escrita (`gpa: 50`) o un `ease` que no devuelve número pasan en silencio.
 - `video.mjs check`: el mensaje de un error de la página no dice en qué segundo ocurrió.
+- Revisión del pulso, leve: `sound.mjs`, `unstruck`: un golpe que entra sobre una base fuerte se avisa en falso (2 de las 5 marcas de la música del taller), y sin aviso no queda probado que el golpe esté (entre el 14 y el 23 % de los instantes de una música real pasan por ataque). Medir por bandas de frecuencia; se decide con la música de la muestra (GVV-32).
+- Revisión de las capas, leve: `trailer.js`, `layers`: una capa en `direction: rtl` con `left`, `right` y `width` a la vez se coloca mal sin error; un mundo oculto cuesta 11-12 ms por fotograma en el caso más cargado; `covers` repite a mano los 28 px de `kit.show`.
+- Revisión de las capas, leve: `tests/test_trailer.py`: sin prueba propia el error de 3D, `push` cuando no hay nada que ver y un `object-position` que no se sabe leer.
+- Revisión del ambiente, leve: `tests/test_trailer.py`: las pruebas siguen en verde si a la niebla se le quita el desfase por nudo o el grano, si `crowd` pierde el último elemento a medias, o sin `willReadFrequently`.
+- Ambiente (GVV-32, 2026-12-26): a 1920x1080 y `amount: 1`, con la máquina cargada, polvo 8 ms por fotograma, lluvia 14, chispas 21 y niebla 25. Solo alarga el render; bajarlo si molesta.
+- Revisión de los clips, leve: `video.mjs`: una toma más ancha que su caja no da píxeles idénticos entre renders (5 de 54 fotogramas, hasta 7 niveles de 255); con `width` igual a la caja, ninguno. Explicado en `TRAILER.md`.
+- Revisión de los clips, leve: `video.mjs`: un `seek` que alterna dos imágenes ya cargadas según el número de llamada pasa `check` sin error. Ninguna pieza lo hace.
+- Revisión de los clips, leve: `video.mjs`, regla 7: un degradado, un fondo con `url()` o un `<canvas>` opacos encima de la toma o del aviso no cuentan como tapar.
+- Revisión de los clips, leve: `tests/test_clips.py`: sin prueba propia `tpad`, la duración del flujo, `decoding`, `loading`, la segunda llamada con la imagen ya completa, la subida de `VERSION` y que volver atrás en la toma no pida aviso.
+- Clips (GVV-32, 2026-12-26): sin probar con grabaciones de OBS ni de móvil, ni `mix` y `brief` con clips. Con una toma real de 2560x1440, 5 s a 1920x1080: render de 52 s con ella y 14 s sin ella.
