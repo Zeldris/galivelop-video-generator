@@ -37,6 +37,14 @@ de `t`, como el resto. El pulso y los clips tocan además `sound.mjs` y `video.m
 distancia `q` del centro, en una capa de profundidad `d`, se ve a `(q·d − X) / (D + d − 1)` del centro. Con `d = 1` es `kit.camera`; con una `d` muy
 grande, el cielo no se mueve.
 
+**Cómo se monta** (lo contrario es un error que dice qué poner; va a `FORMAT.md` en el paso 5):
+
+- `layers`: el mundo es HTML y no es `static`. Cada hijo directo es una capa HTML o `<svg>`, `position: absolute`, con `data-depth` y sin `transform`,
+  `scale`, `translate` ni `rotate` propios (van en un elemento de dentro). Nada de 3D. Se llama después de lo que mueva la escena o los dibujos. Con `kit.show`
+  en la escena, `y: 0`, o se ve el borde.
+- `push`: sobre el mundo o un envoltorio HTML `position: absolute`, dentro de escenas absolutas; nunca sobre una capa, y sin `scale` ni `translate`
+  propios. Una vez por elemento, y después de `camera` o `show`. `dur`, 0,4 s; `hits` vacío es un error. El límite de 1,25 no cuenta el empujón.
+
 ### El pulso: `"pulse"` en `video/sound.json`
 
 ```json
@@ -44,6 +52,8 @@ grande, el cielo no se mueve.
 ```
 
 `hits` son marcas de `cuts.js` que caen en un pulso. `brief` las pone en la petición de música. Los demás cortes van libres: con voz, donde diga la voz.
+El tempo, el primer pulso y los segundos de los golpes entran en la huella de las marcas: con otro pulso, la música ya no vale. Sin `pulse`, la huella no
+cambia.
 
 ### Los clips: `video/clips.json`
 
@@ -53,7 +63,9 @@ grande, el cielo no se mueve.
 
 - El motor saca los fotogramas con ffmpeg a `video/work/clips/<nombre>/`, a 30 por segundo, y los guarda mientras no cambien el archivo ni los tramos.
 - Los originales van en `video/clips/`, fuera de git; en git queda la huella. Sin sonido: el de la pieza lo pone `sound.json`.
-- El `seek` de la pieza sigue siendo síncrono: el kit guarda lo que está cargando y el motor lo espera antes de mirar o capturar.
+- El `seek` de la pieza sigue siendo síncrono: el kit guarda lo que está cargando y el motor lo espera antes de mirar o capturar. Vale
+  también para cualquier `<img>` que cambie de archivo dentro de `seek`: el motor espera y repite ese segundo. Hoy `check` solo juzga la última, con la
+  caja de otro momento, y las reglas 1 y 2 pueden callar o avisar en falso.
 
 ## Reglas que hace cumplir
 
@@ -87,6 +99,7 @@ Cada uno, un encargo a un subagente con su commit; la sesión principal revisa e
 ## La muestra: 18 s, a 100 pulsos por minuto
 
 Interna y sin voz. Un pulso, 0,6 s; cada marca cae en uno. Pedidos el 2026-12-26: el dibujo en cuatro capas, `P-s2q7pr`; la música, `P-a3dayv`.
+Esa petición lleva la huella sin pulso (`f9073867`): al recibirla se comprueban el tempo, el primer pulso y los golpes, y `musicMarks` se escribe con la nueva.
 
 | Segundo | Marca | Se ve | Suena |
 |---|---|---|---|

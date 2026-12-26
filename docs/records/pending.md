@@ -41,3 +41,6 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - Revisión de los esquemas, leve: `diagram.js`, `along`: rechaza `<img>` y `<svg>` en línea diciendo que no se pueden mover, y sí se mueven. Mientras, se meten en un `div`.
 - Revisión de los esquemas, leve: `diagram.js`: `ease: 'out'`, `[null]` o `sides: 'lr'` dan un `TypeError` sin causa clara, y una opción mal escrita (`gpa: 50`) o un `ease` que no devuelve número pasan en silencio.
 - `video.mjs check`: el mensaje de un error de la página no dice en qué segundo ocurrió.
+- Revisión del pulso, leve: `sound.mjs`, `unstruck`: un golpe que entra sobre una base fuerte se avisa en falso (2 de las 5 marcas de la música del taller), y sin aviso no queda probado que el golpe esté (entre el 14 y el 23 % de los instantes de una música real pasan por ataque). Medir por bandas de frecuencia; se decide con la música de la muestra (GVV-32).
+- Revisión de las capas, leve: `trailer.js`, `layers`: una capa en `direction: rtl` con `left`, `right` y `width` a la vez se coloca mal sin error; un mundo oculto cuesta 11-12 ms por fotograma en el caso más cargado; `covers` repite a mano los 28 px de `kit.show`.
+- Revisión de las capas, leve: `tests/test_trailer.py`: sin prueba propia el error de 3D, `push` cuando no hay nada que ver y un `object-position` que no se sabe leer.
