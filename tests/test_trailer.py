@@ -72,7 +72,7 @@ def canvas(name, css="width:320px;height:180px"):
 class Trailer(Case):
     def page(self, body, checks, size=(320, 180)):
         script = f"<script>const run = () => {{{HARNESS}{TRAILER}{checks}\nif (bad.length) throw new Error(bad.join('\\n'));}};</script>"
-        self.write(f'<div id="stage">{body}</div>{script}', "if (!window.done) { window.done = true; run(); }")
+        self.write(f'<div id="stage">{body}</div>{script}', "if (!window.done) { window.done = true; try { run(); } catch (e) { window.failed = e; } } if (window.failed) throw window.failed;")
         file = self.piece / "video" / "index.html"
         w, h = size
         file.write_text(file.read_text(encoding="utf-8").replace('content="320x180"', f'content="{w}x{h}"')
@@ -589,6 +589,10 @@ check('errors', () => {
         self.fails("is enlarged 10.00 times its pixels at second 0.5", "stills", "0.5")
         scene(320)
         self.passes("stills", "0.5")
+        # El aviso sale también en `check`, que antes solo juzgaba la última imagen que llegaba.
+        self.write(world(layer("lay", 1, inner=img("late", 320, 180, "width:320px"))) + '<p data-read data-over style="left:9px;top:9px">Hola</p>',
+                   f"document.getElementById('late').src = t > .4 && t < .6 ? '{png(32, 18)}' : '{png(320, 180)}'; kit.layers(t, '#world', [[0,0,0,0,320]])")
+        self.fails("is enlarged 10.00 times its pixels at second 0.5", "check")
 
     def test_a_broken_rule_fails_the_check(self):
         self.write(world(layer("sky", 1, 0, 0, 320, 180, "data-fill")) + '<p data-read style="left:9px;top:9px">Hola</p>',
