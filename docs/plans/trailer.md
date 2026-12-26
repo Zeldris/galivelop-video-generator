@@ -86,7 +86,7 @@ Cada uno, un encargo a un subagente con su commit; la sesión principal revisa e
 
 ## La muestra: 18 s, a 100 pulsos por minuto
 
-Interna y sin voz. Un pulso, 0,6 s; cada marca cae en uno.
+Interna y sin voz. Un pulso, 0,6 s; cada marca cae en uno. Pedidos el 2026-12-26: el dibujo en cuatro capas, `P-s2q7pr`; la música, `P-a3dayv`.
 
 | Segundo | Marca | Se ve | Suena |
 |---|---|---|---|
