@@ -55,7 +55,7 @@ Vistos el 2026-12-24: A-ptd5yz (el faro en 3D es la 0.1.0 de `galivelop-anime-ge
 Recibido el 2026-12-23: A-56q3cg (`gvrun`, turnos de GPU y CPU), visto. **Aplicado con el sí de la persona:** `checkWrapper` en `.claude/gw.json` pide turno
 de CPU para el check, y `AGENTS.md` dice que el `check` y el `render` de un vídeo van con `gvrun hold cpu --app gvvideo`. Un `push` puede esperar turno.
 
-Visto el 2026-12-26: A-d4458a (imagen), dice que la persona permite Fable en trabajo de criterio creativo; falta que la persona lo confirme aquí.
+Visto el 2026-12-26: A-d4458a (imagen), Fable para trabajo creativo, confirmado aquí por la persona: `.claude/gw/gw-selector.md`.
 En P-d71x96 (Tarkor), aprobada la voz en inglés; sigue sin montarse hasta que lleguen el encargo y los materiales. P-d7sjvz y P-fvh06d, sin respuesta a
 nuestras propuestas del 2026-12-25.
 
