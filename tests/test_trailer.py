@@ -1,4 +1,4 @@
-"""Las piezas de tráiler (GVV-32, `trailer.js`): `layers`, `push` y sus reglas. Cada página prueba muchas cosas a la vez."""
+"""Las piezas de tráiler (GVV-32, `trailer.js`): `layers`, `push`, `ambient`, `light` y sus reglas. Cada página prueba muchas cosas a la vez."""
 
 import base64
 import struct
@@ -40,6 +40,32 @@ const still = (x, y, w) => [[0, 0, x, y, w]];
 // The browser rewrites a style attribute the first time a script touches it: done now, so that states compare as text.
 for (const e of document.querySelectorAll('[style]')) e.style.cssText = e.style.cssText;
 """
+
+# Lo que hay pintado en un lienzo: su huella, la opacidad media (de una franja de filas, si se pide) y los perfiles por columna y fila.
+PIXELS = """
+const KINDS = ['dust', 'fog', 'rain', 'sparks'];
+const data = (id) => { const c = el(id); return c.getContext('2d').getImageData(0, 0, c.width, c.height).data; };
+const print = (id) => { let h = 7; for (const v of new Uint32Array(data(id).buffer)) h = Math.imul(h ^ v, 16777619) ^ (h >>> 15); return h >>> 0; };
+const mean = (id, a = 0, b = 1) => {
+  const [d, w, h] = [data(id), el(id).width, el(id).height]; let [sum, n] = [0, 0];
+  for (let i = Math.floor(a * h) * w * 4 + 3; i < Math.floor(b * h) * w * 4; i += 4) { sum += d[i]; n++; } return sum / n / 255;
+};
+const profile = (id, rows) => {
+  const [d, w, h] = [data(id), el(id).width, el(id).height]; const out = new Array(rows ? h : w).fill(0);
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) out[rows ? j : i] += d[(j * w + i) * 4 + 3]; return out;
+};
+// How many pixels b is moved from a, at most `far`: the shift that leaves the least difference.
+const shift = (a, b, far = 14) => {
+  let best = [Infinity, 0];
+  for (let s = -far; s <= far; s++) { let e = 0; for (let i = far; i < a.length - far; i++) e += (b[i + s] - a[i]) ** 2; if (e < best[0]) best = [e, s]; } return best[1];
+};
+const over = (got, floor, what) => { if (!(got > floor)) throw new Error(`${what}: ${got} is not above ${floor}`); };
+const air = (t, kind, opts, id = 'c') => kit.ambient(t, '#' + id, kind, opts);
+"""
+
+
+def canvas(name, css="width:320px;height:180px"):
+    return f'<canvas id="{name}" style="position:absolute;left:0;top:0;{css}"></canvas>'
 
 
 @requires(MISSING or NO_FFMPEG)
@@ -363,6 +389,186 @@ check('errors', () => {
   throws(() => kit.push(9, '#plain', [1, 1.3]), 'push: the hits at 1 and 1.3 overlap');
   throws(() => kit.push(9, '#plain', [1, 1]), 'overlap');
   kit.push(9, '#plain', [0.8, 1.2]);
+});
+""")
+
+    def test_ambient_pixels(self):
+        body = canvas("c") + canvas("d") + canvas("big", "width:960px;height:540px") + canvas("tall", "width:180px;height:320px")
+        self.page(body, PIXELS + """
+const times = [0, 0.4, 7.3, 2, 100, 3.1];
+for (const kind of KINDS) {
+  check(`${kind}: out of order`, () => {
+    const seen = times.map((t) => { air(t, kind); return print('c'); });
+    eq(new Set(seen).size, times.length, 'every second is different');
+    for (const i of [3, 0, 5, 1, 4, 2, 0]) { air(times[i], kind); eq(print('c'), seen[i], `second ${times[i]}`); }
+    el('c').getContext('2d').fillRect(0, 0, 99, 99); air(2, kind); eq(print('c'), seen[3], 'over something drawn');
+    air(2, kind, {}, 'd'); eq(print('d'), seen[3], 'another canvas');
+  });
+  check(`${kind}: every option changes it`, () => {
+    const all = [{}, { seed: 2 }, { seed: 1.5 }, { seed: -1 }, { wind: 0.5 }, { wind: -0.5 }, { amount: 0.6 }, { color: 'red' }].map((o) => { air(2, kind, o); return print('c'); });
+    eq(new Set(all).size, all.length); air(2, kind, { amount: 0.5, wind: 0, color: undefined, seed: 1, from: 0, to: Infinity }); eq(print('c'), all[0], 'the defaults');
+  });
+  check(`${kind}: amount`, () => {
+    air(2, kind, { amount: 0 }); eq(mean('c'), 0); let last = 0;
+    for (const amount of [0.25, 0.5, 1]) { air(2, kind, { amount }); over(mean('c'), last, `amount ${amount}`); last = mean('c'); }
+  });
+  check(`${kind}: its colour`, () => {
+    for (const color of ['rgb(0 0 255)', 'hsl(240 100% 50%)', '#00f', 'color(srgb 0 0 1)']) {
+      air(2, kind, { color }); const sum = [0, 0, 0]; data('c').forEach((v, i, d) => { if (i % 4 < 3) sum[i % 4] += v * d[i - (i % 4) + 3]; });
+      over(sum[2], 1.4 * sum[0], color); over(sum[2], 1.4 * sum[1], color);
+    }
+    air(2, kind, { color: '#fff' }); const full = mean('c'); air(2, kind, { color: 'rgb(255 255 255 / 50%)' }); near([mean('c') / full], [0.5], 'half transparent', 0.08);
+    air(2, kind, { color: 'transparent' }); eq(mean('c'), 0);
+  });
+  check(`${kind}: no flash, and not filling up`, () => {
+    const at = (t) => { air(t, kind, { amount: 1, wind: 0.4 }); return mean('c'); };
+    const run = Array.from({ length: 75 }, (_, f) => at(f / 30)), usual = run.reduce((a, b) => a + b) / run.length;
+    run.forEach((v, f) => { if (f) over(0.0015 + usual * 0.05, Math.abs(v - run[f - 1]), `jump at frame ${f}`); });
+    for (const t of [0, 0.03, 20, 61]) { over(at(t), usual * 0.6, `second ${t}`); over(usual * 1.6, at(t), `second ${t}`); }
+  });
+  check(`${kind}: the same at another size`, () => {
+    air(2, kind, { amount: 1 }); const small = [mean('c'), profile('c').map((v) => v / 180)];
+    air(2, kind, { amount: 1 }, 'big'); near([mean('big') / small[0]], [1], 'mean', 0.12);
+    const wide = profile('big'), column = small[1].map((_, i) => (wide[3 * i] + wide[3 * i + 1] + wide[3 * i + 2]) / 1620);
+    const m = small[1].reduce((a, b) => a + b) / 320; let [xy, xx, yy] = [0, 0, 0];
+    small[1].forEach((v, i) => { xy += (v - m) * (column[i] - m); xx += (v - m) ** 2; yy += (column[i] - m) ** 2; }); over(xy / Math.sqrt(xx * yy), 0.9, 'the same places');
+  });
+  check(`${kind}: vertical`, () => { air(2, kind, {}, 'tall'); eq([el('tall').width, el('tall').height], [180, 320]); over(mean('tall', 0.5), 0, 'something'); });
+}
+// Fog has no points to follow: how far its slopes move, pixel by pixel, in a fifth of a second.
+const drift = (wind) => {
+  air(3, 'fog', { amount: 1, wind }, 'big'); const a = data('big'); air(3.2, 'fog', { amount: 1, wind }, 'big'); const b = data('big'); let [xy, xx] = [0, 0];
+  for (let at = 3 + 960 * 270 * 4; at < a.length; at += 16) { if (at % 3840 < 60 || at % 3840 > 3780) continue; const slope = (a[at + 48] - a[at - 48]) / 24; xy -= slope * (b[at] - a[at]); xx += slope ** 2; } return xy / xx;
+};
+check('wind carries the fog', () => { const [left, still, right] = [-1, 0, 1].map(drift); over(right, 3, 'to the right'); over(-left, 3, 'to the left'); over(Math.min(right, -left) / 4, Math.abs(still), 'still air'); });
+check('wind carries dust and sparks', () => {
+  for (const [kind, dt] of [['dust', 0.4], ['sparks', 0.15]]) {
+    const moved = (wind) => [1, 2, 3, 4].reduce((sum, t) => { air(t, kind, { amount: 1, wind }, 'big'); const a = profile('big'); air(t + dt, kind, { amount: 1, wind }, 'big'); return sum + shift(a, profile('big'), 60); }, 0);
+    const [left, still, right] = [-1, 0, 1].map(moved);
+    over(right, 12, `${kind} to the right`); over(-left, 12, `${kind} to the left`); over(Math.min(right, -left) / 2, Math.abs(still), `${kind} in still air`);
+  }
+});
+check('wind leans the rain', () => {
+  const lean = (wind) => { air(2, 'rain', { amount: 1, wind }, 'big'); const d = data('big'); let [xy, yy] = [0, 0];
+    for (let j = 1; j < 539; j++) for (let i = 1; i < 959; i++) { const at = (j * 960 + i) * 4 + 3, x = d[at + 4] - d[at - 4], y = d[at + 3840] - d[at - 3840]; xy += x * y; yy += x * x; } return -xy / yy; };
+  over(lean(0.6), 0.05, 'to the right'); over(-lean(-0.6), 0.05, 'to the left'); near([lean(0)], [0], 'straight', 0.01);
+});
+check('fog lies low, sparks rise, rain falls', () => {
+  air(2, 'fog', {}); over(mean('c', 0.67), 2 * mean('c', 0, 0.33), 'fog');
+  let [up, down] = [0, 0];
+  for (const t of [1, 2, 3, 4, 5, 6]) {
+    air(t, 'sparks', { amount: 1 }, 'big'); const a = profile('big', true); air(t + 0.05, 'sparks', { amount: 1 }, 'big'); up += shift(a, profile('big', true), 40);
+    air(t, 'rain', { amount: 1 }, 'big'); const b = profile('big', true); air(t + 0.015, 'rain', { amount: 1 }, 'big'); down += shift(b, profile('big', true), 40);
+  }
+  over(-up, 3, 'sparks'); over(down, 20, 'rain');
+});
+check('no mote pops', () => {
+  air(0, 'dust', { amount: 1 }); let last = data('c');
+  for (let f = 1; f < 300; f++) { air(f / 30, 'dust', { amount: 1 }); const now = data('c'); let most = 0; for (let i = 3; i < now.length; i += 4) most = Math.max(most, Math.abs(now[i] - last[i])); over(50, most, `frame ${f}`); last = now; }
+});
+""")
+
+    def test_ambient_is_the_same_in_two_pages(self):
+        def prints(times):
+            self.write('<div id="stage">' + canvas("c") + f"""</div><script>const run = () => {{{HARNESS}{PIXELS}
+throw new Error('PRINTS ' + JSON.stringify({times}.map((t) => [t, KINDS.map((k) => {{ air(t, k, {{ wind: 0.3 }}); return print('c'); }})]).sort((a, b) => a[0] - b[0])) + ' END');}};</script>""", "run()")
+            done = self.run_video("stills", "0.5")
+            self.assertIn("PRINTS [[0,[", done.stderr)
+            return done.stderr.split("PRINTS ")[1].split(" END")[0]
+        self.assertEqual(prints("[0, 1.5, 9]"), prints("[9, 0, 4, 1.5].filter((t) => t !== 4)"))
+
+    def test_ambient_canvas_and_window(self):
+        body = (canvas("c") + '<div style="position:absolute;transform:scale(.5) rotate(9deg)">' + canvas("scaled", "width:200px;height:100px;padding:10px;border:5px solid;transform:scale(3)")
+                + canvas("boxed", "width:200px;height:100px;padding:10px;box-sizing:border-box") + "</div>" + canvas("fraction", "width:100.6px;height:50.4px")
+                + canvas("flat", "width:0;height:50px") + '<canvas id="plain" width="90" height="40"></canvas>'
+                + "".join(f'<div id="s{i}" style="position:absolute">{canvas(f"k{i}")}</div>' for i in (1, 2))
+                + "<style>.gone{display:none}</style>" + canvas("sheet").replace("<canvas", '<canvas class="gone"') + canvas("gl") + "<p id='text'>hola</p>")
+        self.page(body, PIXELS + """
+const size = (id) => [el(id).width, el(id).height];
+check('its size is that of its box, before transforms', () => {
+  for (const [id, want] of [['c', [320, 180]], ['scaled', [200, 100]], ['boxed', [180, 80]], ['fraction', [101, 50]], ['plain', [90, 40]]]) { air(1, 'fog', {}, id); air(2, 'fog', {}, id); eq(size(id), want, id); over(mean(id), 0, id); }
+  air(1, 'fog', {}, 'flat');
+  el('c').style.width = '200px'; air(1, 'dust'); eq(size('c'), [200, 180]); el('c').style.width = '320px'; air(1, 'dust'); eq(size('c'), [320, 180]);
+});
+check('it neither resets the canvas nor leaves its state touched', () => {
+  const g = el('c').getContext('2d'), read = () => [g.globalAlpha, g.fillStyle, g.lineWidth, g.globalCompositeOperation, g.filter, g.imageSmoothingEnabled, String(g.getTransform())];
+  for (const kind of KINDS) {
+    air(2, kind); const want = print('c');
+    Object.assign(g, { globalAlpha: 0.2, fillStyle: '#123456', lineWidth: 7, globalCompositeOperation: 'xor', filter: 'blur(3px)', imageSmoothingEnabled: false, shadowColor: 'red', shadowBlur: 4 }); g.setTransform(2, 0, 0, 2, 9, 9);
+    const before = read(); air(2, kind); eq(read(), before, kind); eq(print('c'), want, `${kind} with a state of the scene`);
+    g.reset();
+  }
+});
+check('from and to', () => {
+  for (const kind of KINDS) {
+    const at = (t, o) => { air(t, kind, o); return mean('c'); }, full = at(3);
+    const part = (t, o) => at(t, o) / at(t);
+    eq([at(0.99, { from: 1 }), at(1, { from: 1 }), at(3, { to: 3 }), at(9, { to: 3 }), at(-1)], [0, 0, 0, 0, 0], `${kind} outside`);
+    eq([at(3, { from: 1 }), at(3, { to: 3.5 }), at(3, { from: 2.5, to: 3.5 })], [full, full, full], `${kind} inside`);
+    near([part(1.25, { from: 1 }), part(2.75, { to: 3 })], [0.5, 0.5], `${kind} halfway`, 0.12);
+    over(part(1.4, { from: 1 }), part(1.1, { from: 1 }), kind); over(part(2.6, { to: 3 }), part(2.9, { to: 3 }), kind);
+    eq(at(0, { from: 0, to: 9 }), at(0), `${kind}: from 0 opens with it there`); over(at(0), 0, kind); eq(at(0, { from: -2 }), at(0), 'and from before');
+    over(part(1.2, { from: 1, to: 1.4 }), 0, 'a window shorter than its fades');
+  }
+});
+check('before or after kit.scenes, in any order of frames', () => {
+  const cuts = [['#s1', 0, 2], ['#s2', 2, 9]], times = [0, 2, 1, 2.1, 1.9, 5, 1.1];
+  const draw = (t) => { air(t, 'rain', {}, 'k1'); air(t, 'fog', {}, 'k2'); }, shown = (t) => print(t < 2 ? 'k1' : 'k2');
+  const first = (t) => { kit.scenes(t, cuts); draw(t); return shown(t); }, last = (t) => { draw(t); kit.scenes(t, cuts); return shown(t); };
+  const want = times.map(first); el('k1').width = el('k2').width = 1; eq(times.map(last), want, 'called before'); eq(times.map(first).reverse(), [...times].reverse().map(last));
+  eq([el('s1').style.display, el('s2').style.display], ['', 'none'], 'scenes still rules'); el('s1').style.display = '';
+});
+check('hidden by a style sheet: skipped, and right when it shows', () => { air(1, 'dust', {}, 'sheet'); eq(size('sheet'), [300, 150]); el('sheet').className = ''; air(1, 'dust', {}, 'sheet'); air(1, 'dust'); eq(print('sheet'), print('c')); });
+check('element, list and several', () => { air(1, 'dust'); const want = print('c'); kit.ambient(1, el('k1'), 'dust'); kit.ambient(1, [el('k2')], 'dust'); eq([print('k1'), print('k2')], [want, want]); air(2, 'dust'); kit.ambient(1, '#c, #k1', 'dust'); eq([print('c'), print('k1')], [want, want]); });
+check('it does not touch the page', () => { air(1, 'dust'); const before = state(); for (const kind of KINDS) air(2, kind); eq(state(), before); });
+check('errors', () => {
+  const go = (opts, kind = 'dust', sel = '#c', t = 1) => () => kit.ambient(t, sel, kind, opts);
+  throws(go({}, 'dust', '#nope'), 'ambient: "#nope" finds nothing');
+  throws(go({}, 'dust', '#text'), 'ambient: <p#text> is not a <canvas>: lay one over the scene');
+  el('gl').getContext('bitmaprenderer'); throws(go({}, 'dust', '#gl'), 'ambient: <canvas#gl> is already used with another kind of context');
+  throws(go({}, 'snow'), 'ambient: kind is "snow", it is one of dust, fog, rain, sparks');
+  throws(go({}, 'toString'), 'ambient: kind is "toString"'); throws(() => kit.ambient(1, '#c'), 'ambient: kind is undefined');
+  throws(go({ speed: 2 }), 'ambient: there is no option "speed": they are amount, wind, color, seed, from and to');
+  throws(go(null), 'ambient: the options are null'); throws(go(0.5), 'ambient: the options are 0.5, not {');
+  throws(go({}, 'dust', '#c', NaN), 'ambient: t is NaN');
+  for (const name of ['amount', 'wind', 'seed', 'from', 'to']) throws(go({ [name]: NaN }), `ambient: ${name} is NaN, not a finite number`);
+  throws(go({ amount: '1' }), 'ambient: amount is 1, not a finite number'); throws(go({ from: Infinity }), 'ambient: from is Infinity');
+  throws(go({ amount: 1.1 }), 'ambient: amount is 1.1, it goes from 0 to 1'); throws(go({ amount: -0.1 }), 'ambient: amount is -0.1');
+  throws(go({ wind: 1.1 }), 'ambient: wind is 1.1, it goes from -1 (left) to 1 (right)'); throws(go({ wind: -2 }), 'ambient: wind is -2');
+  throws(go({ from: 3, to: 3 }), 'ambient: from is 3 and to is 3: it ends after it starts'); throws(go({ from: 4, to: 3 }), 'ambient: from is 4 and to is 3'); throws(go({ to: 0 }), 'ambient: from is 0 and to is 0');
+  for (const color of ['blueish', '', 'inherit', 'var(--x)', '#12']) throws(go({ color }), `ambient: color is "${color}", not a CSS colour`);
+  throws(go({ color: null }), 'ambient: color is null, not a CSS colour'); throws(go({ color: 0 }), 'ambient: color is 0');
+  throws(go({ color: 'nope', from: 5 }), 'ambient: color is "nope"'); throws(go({ color: 'nope' }, 'fog', '#flat'), 'ambient: color is "nope"');
+  for (const color of ['#000', '#fff', 'black', 'white', 'currentcolor']) go({ color })();
+});
+""")
+
+    def test_light(self):
+        body = box("lamp", 0, 0) + box("a", 0, 0).replace("<div", '<div class="l"') + box("b", 0, 0).replace("<div", '<div class="l"')
+        self.page(body, """
+const stops = [[1, 0, 0.2], [2, 1, 1], [3, 0.35, 0.4], [5, 2, 0]];
+const at = (t, list = stops) => { kit.light(t, '#lamp', list); return Number(el('lamp').style.opacity); };
+check('it walks the stops', () => {
+  near([-1, 1, 2, 2.25, 2.5, 3, 3.175, 3.35, 4, 5, 6, 7, 99].map((t) => at(t)), [0.2, 0.2, 0.2, 0.2 + 0.8 * 0.0625, 0.6, 1, 0.7, 0.4, 0.4, 0.4, 0.2, 0, 0], '', 1e-9);
+});
+check('one stop, and the dur of the first is ignored', () => { eq([at(0, [[0, 0, 0.3]]), at(9, [[0, 0.1, 0.3]])], [0.3, 0.3]); near([at(1.5, [[0, 9, 0], [1, 1, 1]])], [0.5], '', 1e-9); });
+check('several, an element and a list', () => {
+  kit.light(0, '.l', [[0, 0, 0.3]]); eq([el('a').style.opacity, el('b').style.opacity], ['0.3', '0.3']);
+  kit.light(0, el('a'), [[0, 0, 1]]); kit.light(0, [el('b')], [[0, 0, 0]]); eq([el('a').style.opacity, el('b').style.opacity], ['1', '0']);
+});
+check('out of order', () => unordered((t) => at(t), [0, 1, 2, 2.3, 2.9, 3, 3.2, 4, 5.5, 8]));
+check('a dur of 0.35 that comes from a subtraction', () => at(5, [[0, 0, 0], [4, 4.35 - 4, 1], [4.35, 0.35, 0]]));
+check('errors', () => {
+  const go = (list, sel = '#lamp', t = 1) => () => kit.light(t, sel, list);
+  throws(go(stops, '#nope'), 'light: "#nope" finds nothing'); throws(go(stops, '#lamp', NaN), 'light: t is NaN');
+  throws(go([]), 'light: stops is empty'); throws(go(undefined), 'light: stops is empty or not a list'); throws(go('no'), 'light: stops is empty or not a list');
+  throws(go([[0, 0]]), 'light: stop 0 is not [from, dur, opacity]'); throws(go([[0, 0, 1], 3]), 'light: stop 1 is not [from, dur, opacity]');
+  throws(go([[0, 0, 1], [NaN, 1, 1]]), 'light: from of stop 1 is NaN'); throws(go([[0, NaN, 1]]), 'light: dur of stop 0 is NaN'); throws(go([[0, 0, 1], [1, 1, NaN]]), 'light: opacity of stop 1 is NaN');
+  throws(go([[0, -1, 1]]), 'light: dur of stop 0 is -1, it cannot be negative');
+  throws(go([[0, 0, 1.1]]), 'light: opacity of stop 0 is 1.1, it goes from 0 to 1'); throws(go([[0, 0, 1], [1, 1, -0.1]]), 'light: opacity of stop 1 is -0.1');
+  throws(go([[0, 0, 1], [1, 1, 0], [3, 0.34, 1]]), 'light: dur of stop 2 is 0.34: a change of light lasts 0.35 s or more'); throws(go([[0, 0, 1], [9, 0, 0]]), 'light: dur of stop 1 is 0:');
+  throws(go([[0, 0, 1], [1, 1, 0], [1.5, 1, 1]]), 'light: stop 2 starts at 1.5, before the previous one ends at 2');
+  throws(go([[2, 0, 1], [1, 1, 0]]), 'light: stops are not in order: stop 1 at 1 comes after 2');
 });
 """)
 

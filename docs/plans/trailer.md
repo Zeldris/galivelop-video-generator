@@ -45,6 +45,20 @@ grande, el cielo no se mueve.
 - `push`: sobre el mundo o un envoltorio HTML `position: absolute`, dentro de escenas absolutas; nunca sobre una capa, y sin `scale` ni `translate`
   propios. Una vez por elemento, y después de `camera` o `show`. `dur`, 0,4 s; `hits` vacío es un error. El límite de 1,25 no cuenta el empujón.
 
+**`ambient`: qué admite** (lo demás es un error que dice qué poner; va a `FORMAT.md` en el paso 5):
+
+- Un `<canvas>` por ambiente, encima de la escena y con su tamaño en CSS; la función le da los píxeles de su caja, antes de cualquier `transform`.
+  Tamaños y velocidades van con el alto del lienzo.
+- `amount`, de 0 a 1 (0,5 por defecto). `wind`, de -1 (izquierda) a 1 (derecha); 0 es aire quieto. `color`, cualquier color de CSS; cada clase trae el suyo.
+  `seed`, un número. Los cuatro son fijos en la escena: de ellos y de `t` sale dónde está cada cosa, y cambiar el viento a mitad la hace saltar.
+- Fuera de `from` y `to` no se pinta nada. Entra y sale en 0,5 s; con `from: 0` no entra, ya está. En una escena que empieza por corte se deja
+  `from: 0`, o el ambiente aparece después del corte.
+- **Con `kit.scenes`, antes o después da igual.** Llamada antes, no puede saber si `scenes` va a enseñar el lienzo en ese mismo fotograma. Por eso uno
+  escondido por `scenes` se mide y se pinta como si se viera, y cuesta lo mismo que a la vista. Uno escondido por una hoja de estilo se salta.
+
+**`light`:** anda como `camera`. La primera parada es el valor de salida, se mantiene hasta la segunda, y su `dur` no cuenta. Las demás van en orden y sin
+solaparse. Escribe `opacity`, igual que `kit.show`: sobre el mismo elemento, una de las dos va en un envoltorio.
+
 ### El pulso: `"pulse"` en `video/sound.json`
 
 ```json
