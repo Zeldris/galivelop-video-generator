@@ -176,11 +176,32 @@ class Pure(Case):
             with self.subTest(needle):
                 self.assertIn(needle, parse(at, first).get("error", ""))
 
-    def test_the_fingerprint_ignores_the_pulse(self):
-        body = "return s.fingerprint(4,s.parseSound(JSON.stringify(a[0]),a[1],4))"
-        sound = {"cues": {"uno": "a"}}
-        with_pulse = self.node(body, {**sound, "pulse": PULSE}, CUTS)
-        self.assertEqual(with_pulse, self.node(body, sound, CUTS))
+    def test_the_pulse_is_part_of_the_fingerprint(self):
+        def mark(pulse, at=2.4):
+            sound = {"cues": {"uno": "a"}, **({"pulse": pulse} if pulse else {})}
+            return self.node("return s.fingerprint(4,s.parseSound(JSON.stringify(a[0]),a[1],4))", sound, {"uno": 1, "x": at, "y": 1.2})
+        # Sin pulso, la huella de siempre: las peticiones ya enviadas la llevan.
+        self.assertEqual(mark(None), "fc99c6b3")
+        pulse = {"bpm": 100, "first": 0, "hits": ["x"]}
+        first = mark(pulse)
+        self.assertNotEqual(first, mark(None))
+        for name, other in (("bpm", mark({**pulse, "bpm": 50})), ("first", mark({**pulse, "first": 0.6})),
+                            ("a hit", mark(pulse, 3))):
+            with self.subTest(name):
+                self.assertNotEqual(other, first)
+        both = {**pulse, "hits": ["x", "y"]}
+        self.assertEqual(mark(both), mark({**both, "hits": ["y", "x"]}))
+
+    def test_the_brief_gives_one_second_for_each_hit(self):
+        # A 97 pulsos, el octavo cae en 4,95 y la marca, a menos de un fotograma, en 4,98.
+        e = 60 / 97 * 8 + 0.03
+        got = self.node("return s.brief('pieza',18,s.parseSound(JSON.stringify(a[0]),a[1],18))",
+                        {"cues": {"e": "golpe"}, "silences": [{"from": "m", "to": "e"}, {"from": "e", "to": 6}],
+                         "pulse": {"bpm": 97, "first": 0, "hits": ["e"]}}, {"m": 3, "e": e})
+        for needle in ("| 4.95 | e | golpe |", "| 4.95 | e |\n\nDeliver", "- 3-4.95 s\n- 4.95-6 s\n"):
+            with self.subTest(needle):
+                self.assertIn(needle, got)
+        self.assertNotIn("4.98", got)
 
     def test_the_brief_without_a_pulse_has_not_changed(self):
         got = self.node("const p=s.parseSound(JSON.stringify(a[0]),a[1],4);return [s.brief('pieza',4,p),s.fingerprint(4,p)]",
@@ -200,7 +221,7 @@ class Pure(Case):
 
 @requires("no hay node" if not base.NODE else base.NO_FFMPEG)
 class Attacks(Case):
-    CUTS = {"cero": 0, "uno": 1, "dos": 2.5}
+    CUTS = {"cero": 0, "uno": 1, "dos": 2.5, "cola": 3.5}
 
     def warned(self, expr, hits=("dos",), **track):
         """Las marcas de `hits` sin ataque en la música `expr`."""
@@ -236,6 +257,26 @@ class Attacks(Case):
     def test_a_hit_at_the_start_and_after_a_silence(self):
         self.assertEqual(self.warned(TONE, ["cero"]), [])
         self.assertEqual(self.warned(f"{TONE}*(lt(t,1.5)+gte(t,2.5))", silences=[{"from": 1.5, "to": "dos"}]), [])
+
+    def test_a_slow_rise_is_no_attack(self):
+        silence = [{"from": "uno", "to": "dos"}]
+        for length in (0.5, 1, 2):
+            with self.subTest("after a silence", length=length):
+                self.assertEqual(self.warned(f"{TONE}*(lt(t,1)+gte(t,2.5)*clip((t-2.5)/{length},0,1))", silences=silence), ["dos"])
+            with self.subTest("at the start", length=length):
+                self.assertEqual(self.warned(f"{TONE}*clip(t/{length},0,1)", ["cero"]), ["cero"])
+
+    def test_a_sharp_attack_is_found_wherever_it_is(self):
+        gap = f"{TONE}*lt(t,1)"
+        short = "0.6*sin(2*PI*180*t)*gte(t,2.5)*exp(-60*max(0,t-2.5))"
+        soft = f"{TONE}*gte(t,2.5)*clip((t-2.5)/0.03,0,1)"
+        for name, expr, marks in (("hit after a silence", f"{gap}+{hit(2.5)}", ["dos"]), ("soft attack", soft, ["dos"]),
+                                  ("short hit", f"{TONE}+{short}", ["dos"]), ("short hit alone", short, ["dos"]),
+                                  ("hit at the start", hit(0), ["cero"]), ("note at the start", TONE, ["cero"])):
+            with self.subTest(name):
+                self.assertEqual(self.warned(expr, marks), [])
+        self.tone("music.wav", f"{TONE}+{hit(3.5)}", seconds=3.55)
+        self.assertEqual(self.warned(None, ["cola"]), [])
 
     def test_each_hit_is_measured(self):
         self.assertEqual(self.warned(f"{TONE}+{hit(1)}", ["uno", "dos"]), ["dos"])

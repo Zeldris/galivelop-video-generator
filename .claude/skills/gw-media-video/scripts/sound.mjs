@@ -21,8 +21,10 @@ const SLACK = 0.3; // s around a declared silence
 const FPS = 30;
 const BPM = [40, 240]; // the range of a metronome: outside it, it is usually half or double time
 const NEAR = 0.08; // s from a hit where its attack is looked for
-// An attack: 10 ms that rise 6 dB over the 50 ms before. A steady tone never does: its peak power is only twice its mean.
-const [BLOCK, BEFORE, RISE, RATE] = [0.01, 0.05, 4, 48000];
+const TIGHT = 0.03; // s: how close to its beat the request asks for a hit
+// An attack: 10 ms that rise 6 dB over the 50 ms before (a steady tone never does: its peak power is only twice its mean)
+// and come within 10 dB of the level of the 0.3 s from there. A fade-in does the first after silence, never the second.
+const [BLOCK, BEFORE, RISE, AFTER, SHORT, RATE] = [0.01, 0.05, 4, 0.3, 10, 48000];
 const AUDIO = ['wav', 'flac', 'mp3', 'ogg'];
 
 // ---- Pure: no ffmpeg, no browser
@@ -73,7 +75,6 @@ export function parseSound(text, cuts, duration) {
       out.silences.push([a, b]);
     });
   }
-  // Not part of the fingerprint: its hits are marks the music already follows.
   const pulse = (p) => {
     const fields = ['bpm', 'first', 'hits'];
     if (!object(p)) return void errors.push(`"pulse" must be { "bpm", "first", "hits" }`);
@@ -103,9 +104,11 @@ export function parseSound(text, cuts, duration) {
   return out;
 }
 
-// Changes when a time the music follows moves: the length, a cue or a silence. Not with names, texts or other marks.
-export function fingerprint(duration, { cues, silences }) {
-  const times = [[duration], cues.map((c) => c.at), silences.flat()].map((l) => l.map((t) => t.toFixed(2)));
+// Changes when what the music follows moves: the length, a cue, a silence or the pulse. Not with names, texts or other marks.
+export function fingerprint(duration, { cues, silences, pulse }) {
+  const lists = [[duration], cues.map((c) => c.at), silences.flat()];
+  if (pulse) lists.push([pulse.bpm, pulse.first, ...pulse.hits.map((h) => h.at)]);
+  const times = lists.map((l) => l.map((t) => t.toFixed(2)));
   return createHash('sha256').update(JSON.stringify(times)).digest('hex').slice(0, 8);
 }
 
@@ -142,7 +145,7 @@ export function undeclared(found, declared) {
 const beats = ({ bpm, first, hits }) => `
 ## Pulse
 
-${bpm} beats per minute, steady; the first beat at second ${sec(first)}. Each hit is a clear attack on its beat, +-0.03 s.
+${bpm} beats per minute, steady; the first beat at second ${sec(first)}. Each hit is a clear attack on its beat, +-${TIGHT} s.
 
 | Second | Hit |
 |---|---|
@@ -153,6 +156,8 @@ Deliver with the file its beats per minute and the second of its first beat.
 
 export function brief(name, duration, sound, spans = []) {
   const list = (rows, none) => (rows.length ? rows : [none]).join('\n');
+  // A hit is asked for on its beat, everywhere: its mark can be a frame away.
+  const due = (t) => sound.pulse?.hits.find((h) => h.at === t)?.beat ?? t;
   return `# Music for ${name}
 
 - **Length:** ${sec(duration)} s exactly, the tail of the last note included.
@@ -162,15 +167,15 @@ export function brief(name, duration, sound, spans = []) {
 
 ## Marks
 
-Each change falls on its second, +-0.2 s${sound.pulse ? '; a hit of the pulse, on its beat, +-0.03 s' : ''}.
+Each change falls on its second, +-0.2 s${sound.pulse ? `; a hit of the pulse, on its beat, +-${TIGHT} s` : ''}.
 
-${sound.cues.length ? '| Second | Mark | What sounds |\n|---|---|---|\n' : ''}${list(sound.cues.map((c) => `| ${sec(c.at)} | ${c.mark} | ${c.what.replace(/\|/g, '\\|').replace(/\s+/g, ' ')} |`), 'None: free inside the character.')}
+${sound.cues.length ? '| Second | Mark | What sounds |\n|---|---|---|\n' : ''}${list(sound.cues.map((c) => `| ${sec(due(c.at))} | ${c.mark} | ${c.what.replace(/\|/g, '\\|').replace(/\s+/g, ' ')} |`), 'None: free inside the character.')}
 ${sound.pulse ? beats(sound.pulse) : ''}
 ## Silences
 
 The last note dies away by itself; no cut. Any other gap of ${SILENCE} s or more is rejected.
 
-${list(sound.silences.map((s) => `- ${span(s)}`), 'None: it sounds from the first second to the last.')}
+${list(sound.silences.map((s) => `- ${span(s.map(due))}`), 'None: it sounds from the first second to the last.')}
 
 ## Voice
 
@@ -226,7 +231,7 @@ function unstruck(file, loud, hits, duration) {
   const steps = Array.from({ length: 33 }, (_, i) => -NEAR + i * 0.005);
   return hits.filter(({ at }) => !steps.some((d) => {
     const now = power(at + d, BLOCK);
-    return now > floor && now >= RISE * power(at + d - BEFORE, BEFORE);
+    return now > floor && now >= RISE * power(at + d - BEFORE, BEFORE) && SHORT * now >= power(at + d, AFTER);
   }));
 }
 
