@@ -52,7 +52,7 @@ Toda la línea `0.x` es **beta**: puede romper contratos. `1.0.0` es la primera 
 | GVV-43 | «La misma voz, otra receta», 32 s, LinkedIn y Short vertical (`P-fvh06d`) | aceptado el 2026-12-24: entrega antes del 25 de enero; espera los audios y sus datos de tono |
 | GVV-45 | Bitácora sin los avisos de `gvsd` ya cerrados, que pasan a `docs/records/` (retro de la 0.1.0, P2) | pendiente |
 | GVV-46 | Segunda copia de los vídeos aprobados en la SD, con huellas comparadas y sin borrar nada (retro de la 0.1.0, P3; A-ft2drk) | pendiente |
-| GVV-47 | Motivo animado de la marca de Galivelop Evaluator, en un párrafo (`P-cj8xxg`) | aceptado el 2026-12-26 |
+| GVV-47 | Motivo animado de la marca de Galivelop Evaluator, en un párrafo (`P-cj8xxg`) | hecho (2026-12-26; `docs/motivos.md`) |
 
 **Se cierra** con el vídeo de Tarkor aprobado y su nota en el Marcador.
 
