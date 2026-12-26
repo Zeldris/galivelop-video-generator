@@ -20,3 +20,449 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: Aprobarlo como está y abrir el PR a v/0.1.0
 - Answer: si
 - Answered: 2026-12-22
+
+## Q-3
+- Refs: GVV-3
+- Status: answered
+- Asked: 2026-12-23
+- Question: DDD: ¿quién escribe el guion? a) quien pide el vídeo b) este repo c) depende del tipo
+- Recommendation: a: lo escribe quien pide el vídeo, con su persona; aquí se revisa que cumpla la guía y se ajustan los cortes (así se ha pactado para P-k242e3)
+- Answer: a
+- Answered: 2026-12-23
+
+## Q-4
+- Refs: GVV-3
+- Status: answered
+- Asked: 2026-12-23
+- Question: DDD: ¿cómo piden los demás repos un vídeo? a) solo por gvsd b) también con su copia de la skill
+- Recommendation: a: solo por gvsd; la copia de la skill en otros repos queda para piezas propias sencillas, sin Entrega de este repo
+- Answer: a
+- Answered: 2026-12-24
+
+## Q-5
+- Refs: GVV-3
+- Status: answered
+- Asked: 2026-12-23
+- Question: DDD: ¿los vídeos terminados van fuera de git? a) fuera b) en git
+- Recommendation: a: fuera de git como hoy; en git, las fuentes y la hoja
+- Answer: a
+- Answered: 2026-12-24
+
+## Q-6
+- Refs: GVV-3
+- Status: answered
+- Asked: 2026-12-23
+- Question: DDD: ¿se retira la partitura por código cuando haya música del generador? a) no, respaldo b) sí
+- Recommendation: a: conservarla como respaldo sin red ni generador, y decidir su retirada al hacer GVV-15
+- Answer: b
+- Answered: 2026-12-23
+
+## Q-7
+- Refs: GVV-6
+- Status: answered
+- Asked: 2026-12-23
+- Question: Primer vídeo del canal: a) sigue la historia del icono de Tarkor b) primero una presentación de Galivelop
+- Recommendation: a: es el guion aprobado y ya hay pruebas; la presentación puede ser el segundo vídeo
+- Answer: b
+- Answered: 2026-12-23
+
+## Q-8
+- Refs: GVV-15
+- Status: answered
+- Asked: 2026-12-23
+- Question: Guion de sonido de las escenas 5 a 7 (docs/plans/sonido-y-montaje.md): a) vale b) cambios
+- Recommendation: a: vals lento y limpio, sin golpes, con silencio en «detrás» y antes de la cita
+- Answer: a
+- Answered: 2026-12-23
+
+## Q-9
+- Refs: GVV-5, GVV-15
+- Status: answered
+- Asked: 2026-12-23
+- Question: Volumen de la música bajo la voz: a) elegir de oído entre dos muestras, a 12 y a 18 LU b) fijar 18 sin muestras
+- Recommendation: a: con la voz real de las escenas 6 y 7
+- Answer: a: elegida de oído la muestra de 18 LU
+- Answered: 2026-12-23
+
+## Q-10
+- Refs: GVV-15
+- Status: answered
+- Asked: 2026-12-23
+- Question: Orden: a) pedir ya la música con ese guion y construir el montaje mientras tanto b) construir primero y pedir después
+- Recommendation: a: así no se espera
+- Answer: a
+- Answered: 2026-12-23
+
+## Q-11
+- Refs: GVV-6
+- Status: answered
+- Asked: 2026-12-23
+- Question: El guion de la presentación del canal dura 92 s y nuestra guía pone 45 como máximo; el validador lo rechaza. ¿a) se sube el tope a 95 s, o b) se pide un guion más corto?
+- Recommendation: a) subir el tope de channel a 95 s cuando lleva voz, en la guía y en scripts/encargo.py
+- Answer: a, sin tope: el cliente pone las reglas; se construye lo que pide o mejor
+- Answered: 2026-12-23
+
+## Q-12
+- Refs: GVV-6
+- Status: answered
+- Asked: 2026-12-23
+- Question: El guion escribe en pantalla «Steam Deck», «Z-Image Turbo» y «Qwen3-TTS», y nuestra regla prohíbe empresas ajenas en pantalla. ¿a) se permiten nombres de productos y modelos que usamos de verdad, o b) se dicen solo con la voz?
+- Recommendation: a) sí: solo el nombre escrito, sin logotipos y sin que parezca un patrocinio
+- Answer: a, los modelos y herramientas que usamos no son empresas ajenas
+- Answered: 2026-12-23
+
+## Q-13
+- Refs: GVV-9
+- Status: answered
+- Asked: 2026-12-23
+- Question: ¿Apruebas el guion gráfico y la miniatura de la presentación del canal para empezar a animar? a) sí; b) con cambios
+- Recommendation: a: sí
+- Answer: b, no aprobado: la persona ve más fallos (imágenes que debía hacer gvig, miniatura que no recoge el vídeo) y para la pieza hasta tener un método
+- Answered: 2026-12-23
+
+## Q-14
+- Refs: GVV-9
+- Status: answered
+- Asked: 2026-12-23
+- Question: Este repo es público y la pieza usa un guion de un repo privado e imágenes sin publicar. ¿Dónde se guarda hasta que salga el vídeo? a) solo en local; b) se sube ya aquí
+- Recommendation: a: en local hasta publicar el vídeo
+- Answer: a
+- Answered: 2026-12-23
+
+## Q-15
+- Refs: GVV-9
+- Status: answered
+- Asked: 2026-12-23
+- Question: La captura de Tarkor es pequeña y solo está en español. ¿Pido a World-Maker-Fantasy una grande en es y en, solo con el narrador? a) sí, por gvsd; b) no
+- Recommendation: a: pedirla por gvsd
+- Answer: a
+- Answered: 2026-12-23
+
+## Q-16
+- Refs: GVV-28
+- Status: open
+- Asked: 2026-12-23
+- Question: ¿Qué fallos ves en el guion gráfico de la presentación, además de los que lista el agente? Son los primeros casos del método
+- Recommendation: La lista de fallos del agente, más los que añada la persona
+
+## Q-17
+- Refs: GVV-28
+- Status: answered
+- Asked: 2026-12-23
+- Question: ¿Qué abarca el método? a) desde la idea hasta el guion gráfico, texto incluido; b) solo lo visual, con el texto ya cerrado
+- Recommendation: a: de la idea al guion gráfico; el texto lo sigue escribiendo gvsm
+- Answer: a
+- Answered: 2026-12-23
+
+## Q-18
+- Refs: GVV-28
+- Status: answered
+- Asked: 2026-12-23
+- Question: ¿En qué pasos se hace un guion gráfico? a) 1 idea y tres enfoques distintos con su miniatura, 2 plan por escena, 3 material, 4 guion gráfico montado; b) guion gráfico completo de una vez, como hasta ahora
+- Recommendation: a: cuatro pasos, con la persona en el 1 y en el 4
+- Answer: a, con los cinco pasos de docs/plans/guion-grafico.md
+- Answered: 2026-12-23
+
+## Q-19
+- Refs: GVV-28
+- Status: answered
+- Asked: 2026-12-23
+- Question: ¿Cómo se marca la línea sin limitar? a) pocas líneas fijas y el resto recomendaciones que se rompen diciendo por qué; b) todas las reglas obligatorias
+- Recommendation: a: pocas líneas fijas; lo demás se puede romper diciendo por qué
+- Answer: a
+- Answered: 2026-12-23
+
+## Q-20
+- Refs: GVV-28
+- Status: answered
+- Asked: 2026-12-23
+- Question: ¿Cómo se aprende de cada fallo? a) cada uno se apunta con su caso y acaba en una comprobación automática o en una pregunta de la revisión; b) una lista de consejos en la guía
+- Recommendation: a: cada fallo se convierte en comprobación o en pregunta de revisión, con su caso
+- Answer: a
+- Answered: 2026-12-23
+
+## Q-21
+- Refs: GVV-28
+- Status: answered
+- Asked: 2026-12-23
+- Question: ¿Quién revisa antes de enseñártelo? a) un agente que no ha visto el guion y dice qué entiende con solo los fotogramas y la miniatura; b) el mismo que lo diseña
+- Recommendation: a: un revisor que no ha visto el guion
+- Answer: a
+- Answered: 2026-12-23
+
+## Q-22
+- Refs: GVV-28
+- Status: answered
+- Asked: 2026-12-23
+- Question: ¿Dónde vive el método? a) skill propia de este repo, con los casos en un documento; b) dentro de gw-media-video, que usan también otros proyectos
+- Recommendation: a: una skill propia corta, gvv-guion-grafico, y los casos en docs/guion-grafico.md; gw-media-video queda para montar
+- Answer: a
+- Answered: 2026-12-23
+
+## Q-23
+- Refs: GVV-28
+- Status: answered
+- Asked: 2026-12-23
+- Question: ¿Cómo se controla de dónde sale cada imagen y cuántas veces se repite? a) un plan por escena en un archivo que lee el check: imagen sin origen, fallo; imagen repetida, aviso; b) una tabla que se revisa a mano
+- Recommendation: a: un plan por escena que el check lee: sin origen es fallo, repetida es aviso
+- Answer: a
+- Answered: 2026-12-23
+
+## Q-24
+- Refs: GVV-28
+- Status: answered
+- Asked: 2026-12-23
+- Question: ¿Cómo se estrena con la presentación? a) desde el paso 2: tres enfoques nuevos con el texto aprobado; b) corrigiendo el guion gráfico que hay
+- Recommendation: a: tres enfoques nuevos con el texto ya aprobado; del guion gráfico parado se aprovechan capturas y datos
+- Answer: a
+- Answered: 2026-12-23
+
+## Q-25
+- Refs: GVV-28
+- Status: answered
+- Asked: 2026-12-23
+- Question: ¿Con qué se hacen los bocetos de los tres enfoques? a) una imagen rápida de gvig por miniatura y las escenas en boceto; b) todo en boceto nuestro; c) todo con gvig
+- Recommendation: a: una imagen rápida de gvig para cada miniatura y las escenas en boceto; lo definitivo, solo del enfoque elegido
+- Answer: a
+- Answered: 2026-12-23
+
+## Q-26
+- Refs: GVV-28
+- Status: answered
+- Asked: 2026-12-23
+- Question: ¿Se cuenta a gvsm lo aprendido, para que sus miniaturas pasen por un lector? a) sí, un aviso al terminar la prueba; b) ahora; c) no
+- Recommendation: a: al terminar la prueba, un aviso a gvsm con lo aprendido
+- Answer: a
+- Answered: 2026-12-23
+
+## Q-27
+- Refs: GVV-9
+- Status: answered
+- Asked: 2026-12-24
+- Question: Entrega P-wf1y7h de gvig: las ocho láminas valen, pero el faro de las dos capturas (franjas y nubes) no es el del cierre (torre lisa), y en las escenas 8 y 9 tienen que ser el mismo. a) devolver solo las capturas, para repetirlas con la toma-2 b) aceptar todo, con dos faros distintos c) aceptar las capturas y pedir otro cierre con el faro de franjas
+- Recommendation: a: el programa a 512×512 y 8 pasos, con el texto y la semilla de la toma-2, debería dar el faro liso del cierre; lo demás se acepta
+- Answer: a
+- Answered: 2026-12-24
+
+## Q-28
+- Refs: GVV-9
+- Status: answered
+- Asked: 2026-12-24
+- Question: Guion gráfico nuevo de la presentación (enfoque B, es y en, en media/guion-grafico.jpg de cada pieza): a) aprobado, se anima b) cambiar escenas, decir cuáles c) rechazado
+- Recommendation: a: los lectores entendieron el vídeo sin sonido; las dos capturas provisionales se cambian al llegar, sin tocar las escenas
+- Answer: a
+- Answered: 2026-12-24
+
+## Q-29
+- Refs: GVV-9
+- Status: answered
+- Asked: 2026-12-24
+- Question: Rótulos sin aprobar: «Voz hecha aquí dentro» / «Voice made in here», «Vale la décima» / «The tenth stays», «Pruébalo gratis» / «Try it free», y en la miniatura «Y también dibuja» / «It draws too»: a) valen todos b) cambiar alguno, decir cuál
+- Recommendation: a: los tres rótulos nuevos dicen lo mismo que la voz; en la miniatura, el lector entendió que algo de la consola dibuja, y el título dirá quién
+- Answer: a
+- Answered: 2026-12-24
+
+## Q-30
+- Refs: GVV-9
+- Status: answered
+- Asked: 2026-12-24
+- Question: Animación de la presentación (media/borrador.mp4 de cada pieza, con voz y sin música): a) vale b) cambiar algo, decir qué y en qué segundo
+- Recommendation: a: el movimiento sigue el guion aprobado; faltan la música y las dos capturas
+- Answer: b: genial; solo cambiar el segundo 36, donde las líneas claras del agua se mezclan con las letras blancas. Y pasar el vídeo a música para que valoren qué le va
+- Answered: 2026-12-24
+
+## Q-31
+- Refs: GVV-9
+- Status: answered
+- Asked: 2026-12-24
+- Question: Cierre en inglés: la voz dice «a small software studio» y el rótulo «A software workshop in Galicia»: a) rótulo «A software studio in Galicia» b) dejar «workshop»
+- Recommendation: a: que se lea lo que se oye
+- Answer: retirada por el agente, sin respuesta de la persona: la voz dice «workshop» (transcrita) y el rótulo ya coincide; el error era del subtítulo, corregido
+- Answered: 2026-12-24
+
+## Q-32
+- Refs: GVV-9
+- Status: answered
+- Asked: 2026-12-24
+- Question: En el vídeo inglés, el texto del juego Tarkor sale en español (no estará en inglés hasta su hito 0.7): a) añadir el rótulo «In Spanish for now» b) dejarlo sin aviso
+- Recommendation: a: quien no lea español sabrá que no es un error
+- Answer: a, y además una transición rápida que deja el texto traducido al inglés encima de la captura
+- Answered: 2026-12-24
+
+## Q-33
+- Refs: GVV-9
+- Status: answered
+- Asked: 2026-12-24
+- Question: Entrada nueva de Galivelop en la presentación: a) al principio de todo, unos 3 s b) la presentación empieza por el pitido y lleva solo el cierre nuevo; la entrada, en los demás vídeos c) tras la primera frase, moviendo los tiempos y la música ya pedida
+- Recommendation: b: gvsm pidió empezar por algo nuestro funcionando, sin logotipo, y así el pitido engancha antes de decir quiénes somos
+- Answer: a
+- Answered: 2026-12-24
+
+## Q-34
+- Refs: GVV-9
+- Status: answered
+- Asked: 2026-12-24
+- Question: Aspecto de la entrada y el cierre nuevos: a) el mar grabado y el faro de la presentación para todos los vídeos, con sonido de mar, gaviota y unas notas propias b) ver antes tres ideas distintas en imágenes fijas
+- Recommendation: a: una sola identidad que se reconoce; cada proyecto la tiñe con su color en la ola que une las dos partes
+- Answer: a
+- Answered: 2026-12-24
+
+## Q-35
+- Refs: GVV-29
+- Status: answered
+- Asked: 2026-12-24
+- Question: Primera versión muda de la entrada (3,2 s) y el cierre (6 s) nuevos: a) vale así b) cambiar algo (qué)
+- Recommendation: a: con el sí se monta en la presentación y se fijan los tiempos del sonido (P-afnkdj)
+- Answer: a, para los vídeos del taller y la presentación; cada tipo de vídeo tendrá su propia intro
+- Answered: 2026-12-24
+
+## Q-36
+- Refs: GVV-6
+- Status: answered
+- Asked: 2026-12-24
+- Question: ¿Aceptamos P-d71x96 de gvsm (vídeo de Tarkor «Soy fan de la simetría»: prueba de las escenas 5 a 7 con voz y luego el vídeo entero en es y en, objetivo 2026-12-29) y va antes que lo que falta de GVV-29? a) sí b) sí, pero primero GVV-29 c) no
+- Recommendation: a: es lo más urgente y la prueba de las escenas 5 a 7 tiene todo su material; al 29 se llega solo si la voz y la música del resto llegan a tiempo, y así se le dice a gvsm
+- Answer: sin aceptar todavía: el vídeo no le convence y quiere rehacerlo (2026-12-24); avisado a gvsm en el hilo
+- Answered: 2026-12-24
+
+## Q-37
+- Refs: GVV-6
+- Status: open
+- Asked: 2026-12-24
+- Question: ¿Retiramos P-ghffwg, la música de 70,4 s que pedimos a galivelop-music-generator para la prueba de Tarkor sin voz? a) sí b) no
+- Recommendation: a: la prueba con voz ya tiene su música (B-5-7-sin-golpes, 46,5 s) y la versión sin voz deja de hacer falta
+
+## Q-38
+- Refs: GVV-6
+- Status: answered
+- Asked: 2026-12-24
+- Question: Vídeo de Tarkor «Soy fan de la simetría»: ¿qué no te convence? (varias) a) la historia: un icono da para poco b) el ritmo: largo o tarda en arrancar c) el tono o la voz d) cómo se ve e) otra cosa
+- Recommendation: Ninguna: es el gusto de la persona. Pista de los lectores en frío: lo mejor es la moneda (escena 7) y la parte de las notas suena a manual
+- Answer: a: habla más de lo que hace gvig que de Tarkor en sí; se puede mejorar si la persona da pautas más claras
+- Answered: 2026-12-24
+
+## Q-39
+- Refs: GVV-6
+- Status: answered
+- Asked: 2026-12-24
+- Question: ¿Cuánto cambiamos del vídeo de Tarkor? a) la misma historia contada de otra forma, con la moneda en el centro y más corta b) otra historia sobre Tarkor c) empezar de cero, sin dar nada por fijo
+- Recommendation: a: la historia es real, tiene sorpresa y ya están los diez dibujos; si lo que falla es la propia historia, b
+- Answer: el vídeo tiene que hablar de Tarkor; el resto se decide con las pautas de la persona
+- Answered: 2026-12-24
+
+## Q-40
+- Refs: GVV-30
+- Status: answered
+- Asked: 2026-12-24
+- Question: ¿Qué es este repo cuando llegue a la 1.0.0? a) el estudio de vídeo de Galivelop: recibe un encargo de cualquiera de tus repos y entrega el vídeo terminado, del más sencillo al de más nivel b) además, un programa que pueda usar gente de fuera
+- Recommendation: a: es lo que ya hacemos y lo que piden los encargos; que lo use gente de fuera puede ser una 2.0
+- Answer: a
+- Answered: 2026-12-24
+
+## Q-41
+- Refs: GVV-30
+- Status: answered
+- Asked: 2026-12-24
+- Question: ¿Qué piezas de alto nivel quieres poder hacer? (varias) a) objetos y marca en 3D: el faro, los logotipos, una pantalla o un aparato girando con luz de verdad b) tráiler de juego o de producto: cámara, ambiente y ritmo de cine, por ejemplo Tarkor c) personajes animados que actúan d) explicaciones animadas: esquemas y datos que se mueven e) otra, o un vídeo que te guste como ejemplo
+- Recommendation: a y b: son las que más enseñan de lo que hace Galivelop y sirven para el vídeo nuevo de Tarkor; c pide mucho más trabajo y puede llegar después
+- Answer: todo: un estudio que lo prueba todo y ve en qué es fuerte y en qué no
+- Answered: 2026-12-24
+
+## Q-42
+- Refs: GVV-30
+- Status: answered
+- Asked: 2026-12-24
+- Question: Hoy la regla es que aquí no se genera nada: imágenes, voz y música se piden a su repo. ¿Quién hace el 3D? a) este repo: escena, luz, cámara y render, con modelos propios o de licencia libre b) un repo nuevo, generador de 3D, al que se le pide como a los demás
+- Recommendation: a: la cámara, la luz y los tiempos van atados al montaje; si un día los modelos los crea una IA, eso sí iría en su propio repo
+- Answer: b: repo propio, galivelop-anime-generator; la persona lo deja a criterio del agente y pide crearlo ya con su DDD
+- Answered: 2026-12-24
+
+## Q-43
+- Refs: GVV-30
+- Status: answered
+- Asked: 2026-12-24
+- Question: ¿Cómo se reparten entregas y mejoras? a) la entrega con fecha va primero, y cada versión trae una mejora grande que se estrena en un vídeo real b) primero las mejoras, y mientras tanto solo entregas urgentes c) solo entregas, y las mejoras cuando haya hueco
+- Recommendation: a: así cada mejora se prueba en un vídeo real y las entregas no se paran
+- Answer: a
+- Answered: 2026-12-24
+
+## Q-44
+- Refs: GVV-30
+- Status: answered
+- Asked: 2026-12-24
+- Question: ¿Puedo descargar Blender (versión oficial, sin instalar nada en el sistema, en una carpeta fuera del repo) y hacer una prueba corta en la Deck, con el faro de Galivelop, para medir calidad y tiempos? a) sí b) no, decidir solo con lo investigado
+- Recommendation: a: sin probarlo en esta máquina, elegir herramienta sería adivinar
+- Answer: a: sí; y valorar más herramientas
+- Answered: 2026-12-24
+
+## Q-45
+- Refs: GVV-30
+- Status: answered
+- Asked: 2026-12-24
+- Question: ¿Cuánto puede tardar la Deck en sacar una pieza 3D? a) una noche entera por vídeo b) un par de horas como mucho c) lo que haga falta, aunque sean varias noches
+- Recommendation: a: con borradores rápidos para decidir de día; sin ese margen, el 3D se queda en piezas muy cortas o sencillas
+- Answer: el tiempo que se necesite: empezar por cosas simples, subir la calidad midiéndola y buscar el mínimo estable para ser productivo
+- Answered: 2026-12-24
+
+## Q-46
+- Refs: GVV-30
+- Status: answered
+- Asked: 2026-12-24
+- Question: ¿Cuándo se cierra la 0.1.0? a) al poner la entrada y el cierre nuevos en los vídeos del taller; el vídeo de Tarkor pasa a la 0.2.0 b) cuando esté entregado también el de Tarkor
+- Recommendation: a: la presentación ya está publicada y Tarkor espera a su guion; no conviene tener la versión abierta por eso
+- Answer: a
+- Answered: 2026-12-24
+
+## Q-47
+- Refs: GVV-30
+- Status: answered
+- Asked: 2026-12-24
+- Question: ¿Te vale este orden de versiones, cada una estrenada en un vídeo real? 0.2.0 Movimiento: esquemas y datos animados, y tráiler con cámara y ritmo de cine (Tarkor). 0.3.0 Comprobado: lo que hoy se mira a ojo lo mira un script, y formatos vertical y cuadrado. 0.4.0 Volumen: montar objetos y marca en 3D de galivelop-anime-generator. 0.5.0 Tutoriales: pantalla grabada, voz y capítulos. 0.6.0 Personajes: el primero que actúa, también del repo nuevo. 0.7.0 Taller en orden: saber de qué salió cada vídeo, cola de renders, cortos sacados de un largo y ajustes con las cifras de redes. a) sí b) sí, cambiando algo
+- Recommendation: a: el 2D animado y el tráiler se pueden hacer ya y sirven a Tarkor; el 3D entra cuando el repo nuevo tenga su primer plano, y los personajes, lo más difícil, al final. Si algo no está listo, pasa delante la versión siguiente
+- Answer: a: sí, ese orden
+- Answered: 2026-12-24
+
+## Q-48
+- Refs: GVV-30
+- Status: answered
+- Asked: 2026-12-24
+- Question: ¿Cómo medimos en qué somos fuertes? a) al aprobar cada vídeo pones una nota del 1 al 5 a imagen, movimiento, sonido, ritmo y claridad, y el repo apunta solo las rondas de corrección y las horas de render; una pieza es fuerte con 4 o más de media en dos vídeos seguidos b) solo tu opinión en una frase por vídeo c) otra forma
+- Recommendation: a: son pocos datos, salen de cada entrega y dicen si mejoramos y a qué coste
+- Answer: a
+- Answered: 2026-12-24
+
+## Q-49
+- Refs: GVV-30
+- Status: answered
+- Asked: 2026-12-24
+- Question: ¿Qué cierra la 1.0.0? a) un vídeo real aprobado de cada clase (esquemas animados, tráiler, 3D, tutorial y personaje), al menos tres de ellas fuertes; dos repos que han pedido y recibido; el formato del encargo y de la entrega fijo y con pruebas; y ningún fallo grave ni medio abierto. La clase que no llegue a fuerte sale marcada como en pruebas b) lo mismo, pero con todas las clases fuertes c) solo contrato fijo, dos repos y sin fallos, como estaba
+- Recommendation: a: así la 1.0.0 significa que el estudio cumple lo que ofrece, y una pieza que se resista no la bloquea
+- Answer: a
+- Answered: 2026-12-24
+
+## Q-50
+- Refs: GVV-29
+- Status: answered
+- Asked: 2026-12-24
+- Question: Las ilustraciones del faro (content/marca/faro/img, de P-wf1y7h) se subieron a este repo público sin preguntar, y su petición pedía no hacerlo hasta que saliera el vídeo. a) se quedan b) se quitan, también de la historia de la rama
+- Recommendation: a: la presentación ya está publicada y la herramienta las necesita
+- Answer: a
+- Answered: 2026-12-24
+
+## Q-51
+- Refs: GVV-29
+- Status: answered
+- Asked: 2026-12-24
+- Question: El vídeo del taller de Galivelop IG acaba con zeldris.github.io/Portal-Galivelop y el faro añade galivelop.com/es/taller. a) quitar la primera b) dejar las dos
+- Recommendation: a: una sola dirección, la del cierre
+- Answer: a
+- Answered: 2026-12-24
+
+## Q-57
+- Refs: GVV-29
+- Status: answered
+- Asked: 2026-12-25
+- Question: Vídeo del taller de Galivelop IG con su música y el faro (34,2 s): a) vale b) vale, pero con la música más baja, cerca de como la oíste c) cambiar otra cosa (qué)
+- Recommendation: a: imagen comprobada; lo que falta es tu oído, sobre todo el volumen, porque la música suena unos 4 dB más fuerte que cuando la elegiste y lleva los picos recortados
+- Answer: a
+- Answered: 2026-12-26

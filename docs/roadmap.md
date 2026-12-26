@@ -1,10 +1,17 @@
 # Roadmap
 
-> Reparto por versiones aprobado por la persona el 2026-12-22. El porqué de cada tarea está en `docs/research/` y el diseño en `docs/ddd.md`.
+> Aprobado por la persona el 2026-12-24 (GVV-30, Q-40 a Q-49). El porqué de cada tarea está en `docs/research/`; el diseño, en `docs/ddd.md`, y las
+> funciones del repo, en `docs/plans/maquetador.md`.
 
 ## Regla de versiones
 
 Toda la línea `0.x` es **beta**: puede romper contratos. `1.0.0` es la primera versión final y estable.
+
+## Cómo se avanza
+
+- **La entrega con fecha va primero**, y cada versión estrena su mejora en un vídeo real (Q-43).
+- **Si algo no está listo, pasa delante la versión siguiente** (Q-47). Lo que depende de otro repo no para a este.
+- Se empieza por lo sencillo y la calidad sube midiéndola con el Marcador (`docs/ddd.md`, sección 8).
 
 ## `0.0.0` «Base» — el repo montado
 
@@ -12,58 +19,99 @@ Toda la línea `0.x` es **beta**: puede romper contratos. `1.0.0` es la primera 
 |---|---|---|
 | GVV-1 | Flujo de trabajo, skill de vídeo, piezas de prueba y `main` | hecho |
 | GVV-2 | Investigación de campo y encaje con los demás repos | hecho |
-
-## `0.1.0` «Primera entrega» — un repo pide un vídeo y lo recibe
-
-| Id | Tarea | Estado |
-|---|---|---|
-| GVV-3 | Revisar `docs/ddd.md` con la persona | pendiente |
-| GVV-4 | Formato cerrado del Encargo, que otro repo rellena al pedir por `gvsd` | pendiente |
-| GVV-5 | Igualar el volumen del motor y de la guía (-14 LUFS) | pendiente |
-| GVV-6 | Vídeo de apertura del canal, es y en | pendiente |
-
-## `0.2.0` «Comprobado» — lo que hoy se mira a ojo lo mira un script
+## `0.1.0` «Primera entrega» — la presentación de Galivelop, pedida y entregada
 
 | Id | Tarea | Estado |
 |---|---|---|
-| GVV-7 | Comprobar contraste, tamaño de letra, zonas seguras, destellos y volumen | pendiente |
-| GVV-8 | Hallazgos leves de la primera revisión (`docs/records/pending.md`) | pendiente |
+| GVV-3 | Revisar `docs/ddd.md` con la persona | hecho el 2026-12-24: sin preguntas abiertas |
+| GVV-15 | Montar música y sonidos de `galivelop-music-generator` | hecho el 2026-12-24: estrenado en la presentación (`P-h7jkhy`) |
+| GVV-5 | Igualar el volumen del motor y de la guía (-14 LUFS) | hecho, con GVV-15 |
+| GVV-4 | Formato cerrado del Encargo, que otro repo rellena al pedir por `gvsd` (`docs/encargo.md`) | hecho |
+| GVV-28 | Método para llegar de la idea al guion gráfico, que aprenda de cada fallo sin limitar | hecho: el método, con su comprobador, usado en la presentación; avisado a gvsm (`A-ychfsp`) |
+| GVV-9 | Guion gráfico con fotogramas fijos, para aprobar antes de animar | aprobado el 2026-12-24 (enfoque B); hecho el 2026-12-24 |
+| GVV-29 | Entrada y cierre nuevos para los vídeos del taller y la presentación, con sonido de casa (mar, gaviotas) pedido a `galivelop-music-generator`: `docs/entradas-y-cierres.md` | hecho el 2026-12-26: en la presentación, aprobada el 2026-12-24, y en el vídeo del taller de Galivelop IG, con su música (`P-rcq2hn`), aprobado el 2026-12-26 (Q-57) |
+| GVV-40 | Retirar la música por código (Q-6): ni el motor ni la cartela generan sonido; una pieza sin música de `galivelop-music-generator` se rechaza y se dice cómo pedirla | hecho |
+| GVV-16 | Voz desde `galivelop-voice-generator`, con los tiempos de cada frase | hecho el 2026-12-24 (`scripts/voz.py`) |
+| GVV-12 | Subtítulos `.srt` | hecho el 2026-12-24 (`scripts/subtitulos.py`) |
+| GVV-14 | Imágenes desde `galivelop-image-generator`, y miniatura montada aquí | hecho (2026-12-24; `scripts/imagenes.py` y `scripts/miniatura.mjs`) |
+| GVV-6 | Presentación de Galivelop, es y en (`P-k242e3`) | hecho el 2026-12-24: publicada |
+| GVV-30 | Roadmap de la 0.0.0 a la 1.0.0 con la persona | hecho el 2026-12-24 |
 
-## `0.3.0` «Visto bueno» — se aprueba antes de animar
+**Se cierra** con la pareja de GVV-29 puesta en los vídeos del taller (Q-46) y con GVV-40. No espera al 3D ni a Tarkor.
+
+## `0.2.0` «Movimiento» — esquemas que se mueven y ritmo de cine
 
 | Id | Tarea | Estado |
 |---|---|---|
-| GVV-9 | Guion con fotogramas fijos para aprobar antes de animar | pendiente |
-| GVV-10 | Hoja de revisión con candidatas, descartes con motivo y elegido | pendiente |
-| GVV-11 | Manifiesto por vídeo: commit de las fuentes, marca, imágenes, voz y música | pendiente |
+| GVV-31 | Esquemas y datos animados: piezas del motor para diagramas, cifras y gráficas que cambian con el tiempo | pendiente |
+| GVV-32 | Tráiler: cámara, profundidad por capas, ambiente y cortes a ritmo de la música | pendiente |
+| GVV-33 | Vídeo de Tarkor (`P-d71x96`) | aceptado el 2026-12-24, con guion nuevo («Grito mi nombre», objetivo 14 de enero): espera sus materiales |
+| GVV-34 | Marcador: un script apunta rondas de corrección y horas de render, y guarda las cinco notas de la persona | pendiente |
+| GVV-41 | Clip «It drew a coin», 26 s, en, sin voz, Mastodon y Discord (`P-7yh927`) | aceptado el 2026-12-24: montaje mudo antes del 5 de enero; el final, antes del 9, con su música |
+| GVV-42 | «La misma escena, cuatro veces», 28 s, LinkedIn (`P-d7sjvz`) | aceptado el 2026-12-24: entrega antes del 24 de enero; espera ilustración, música y voz |
+| GVV-43 | «La misma voz, otra receta», 32 s, LinkedIn y Short vertical (`P-fvh06d`) | aceptado el 2026-12-24: entrega antes del 25 de enero; espera los audios y sus datos de tono |
 
-## `0.4.0` «Formatos»
+**Se cierra** con el vídeo de Tarkor aprobado y su nota en el Marcador.
+
+## `0.3.0` «Comprobado» — lo que hoy se mira a ojo lo mira un script
 
 | Id | Tarea | Estado |
 |---|---|---|
-| GVV-12 | Subtítulos `.srt` | pendiente |
+| GVV-7 | Comprobar contraste, tamaño de letra, zonas seguras y destellos | pendiente |
+| GVV-8 | Hallazgos leves de las revisiones (`docs/records/pending.md`) | pendiente |
 | GVV-13 | Variantes 9:16 y 1:1 | pendiente |
 
-## `0.5.0` «Proveedores» — imágenes, música y voz de sus repos
+**Se cierra** con un vídeo real entregado también en vertical, con todas las comprobaciones pasadas.
+
+## `0.4.0` «Volumen» — el 3D de `galivelop-anime-generator`, montado aquí
 
 | Id | Tarea | Estado |
 |---|---|---|
-| GVV-14 | Imágenes, portadas y miniaturas desde el generador de imágenes | pendiente |
-| GVV-15 | Música desde el generador de música | pendiente |
-| GVV-16 | Narración con `gvoice` | pendiente |
-| GVV-17 | Cola de render y turno de GPU | pendiente |
+| GVV-35 | Montar Planos 3D: pedirlos, comprobar la entrega y componer sus capas (fondo, haz, ola y máscara) con textos y sonido | pendiente |
+| GVV-36 | Entrada y cierre del taller en 3D | pendiente: pedidos el 2026-12-24 (`P-m0jhh7`) |
+| GVV-37 | Un objeto o la marca en 3D dentro de un vídeo real | pendiente |
 
-## `0.6.0` «Tutoriales»
+**Se cierra** con un vídeo del taller con la entrada y el cierre en 3D, aprobado.
+
+## `0.5.0` «Tutoriales» — pantalla grabada
 
 | Id | Tarea | Estado |
 |---|---|---|
 | GVV-18 | Capturas de terminal reproducibles | pendiente |
+| GVV-23 | Capturas de aplicaciones web, con cámara y ratón | pendiente |
+| GVV-25 | Grabar aplicaciones de escritorio en la Deck | pendiente |
+| GVV-24 | Cortes, esperas recortadas y capítulos | pendiente |
 | GVV-19 | Primer tutorial largo, con voz y subtítulos | pendiente |
+
+**Se cierra** con el primer tutorial largo aprobado.
+
+## `0.6.0` «Personajes» — el primero que actúa
+
+| Id | Tarea | Estado |
+|---|---|---|
+| GVV-38 | Pedir y montar un personaje de `galivelop-anime-generator` que actúe con los tiempos de la voz | pendiente: depende de ese repo |
+
+**Se cierra** con un vídeo real con un personaje, aprobado.
+
+## `0.7.0` «Taller en orden» — de qué salió cada vídeo, y sacar más de cada uno
+
+| Id | Tarea | Estado |
+|---|---|---|
+| GVV-10 | Hoja de revisión con candidatas, descartes con motivo y elegido | pendiente |
+| GVV-11 | Manifiesto por vídeo: commit de las fuentes, marca, imágenes, voz, música y Planos 3D | pendiente |
+| GVV-17 | Cola de render y turno de GPU | pendiente |
+| GVV-26 | Cortos sacados de un largo | pendiente |
+| GVV-27 | Ajustar duración y ritmo de cada tipo con las cifras que traiga `galivelop-social-manage` | pendiente |
+
+**Se cierra** con un vídeo que se puede volver a sacar solo con su manifiesto.
 
 ## `1.0.0` «Estable»
 
 | Id | Tarea | Estado |
 |---|---|---|
+| GVV-39 | Un vídeo real aprobado de cada Clase (esquemas, tráiler, 3D, tutorial y personaje), con al menos tres Clases fuertes en el Marcador | pendiente |
 | GVV-20 | Contrato del Encargo y de la Entrega documentado y probado por un test | pendiente |
 | GVV-21 | Al menos dos repos han pedido y recibido vídeos aprobados | pendiente |
 | GVV-22 | Sin hallazgos graves ni medios abiertos | pendiente |
+
+La Clase que no llegue a fuerte sale marcada «en pruebas» y no bloquea la versión (Q-49).

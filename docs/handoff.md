@@ -8,20 +8,36 @@
 
 | Campo | Valor |
 |---|---|
-| **Rama** | `claude/0.1.0-roadmap` (sale de `v/0.1.0`) |
-| **Fase / tarea** | 0.1.0: roadmap aprobado; PR a `v/0.1.0` |
-| **Último punto estable** | El commit «Fuentes dentro de cada pieza y pruebas de vídeo en CI»: 4 hallazgos de la revisión arreglados, check en verde; los menores, en `docs/records/pending.md` |
-| **Siguiente paso** | Fusionar el PR del roadmap en `v/0.1.0` (CI verde). Después, GVV-3 (revisar el DDD). GVV-6 (`P-k242e3`, aceptada) espera las indicaciones de social-manage, pedidas en su hilo, para coordinar la música (`P-nqezbg`) |
-| **Check** | `python3 -B -m unittest discover -s tests`, `python3 .claude/gw/scripts/config.py validate`: verde (21 pruebas, unos 5 min) |
+| **Rama** | `claude/0.1.0-ddd` (sale de `v/0.1.0`) |
+| **Fase / tarea** | 0.1.0: todas sus tareas, hechas (la última, GVV-29, aprobada por la persona el 2026-12-26, Q-57). Roadmap hasta la 1.0.0, aprobado (GVV-30, `docs/roadmap.md`) |
+| **Último punto estable** | La fusión de GVV-40, `e5fd1ce`, revisada y con el check completo en verde |
+| **Siguiente paso** | PR de esta rama a `v/0.1.0`; luego `v/0.1.0` a `main` con sus tres fases y el sí de la persona. La 0.2.0 sigue en `claude/0.2.0-esquemas`, con su bitácora. `galivelop-anime-generator` lo trabaja la persona en su sesión: aquí no se toca; pedida allí la pareja en 3D (`P-m0jhh7`). No borrar `entrega/` (Q-14) ni `marca/` (`P-m0jhh7`) de `content/proyectos/galivelop/2026-12-23/`. `P-aaxqv7`: `gvsd close` cuando su repo entregue. |
+| **Check** | `python3 -B -m unittest discover -s tests`, `python3 .claude/gw/scripts/config.py validate`: verde sobre `e5fd1ce` |
 
 ## Decisiones de la persona (2026-12-22)
 
 - La regla «Nunca en pantalla» dice «clientes y empresas ajenas», sin nombres de empresas; el historial de git no se reescribe.
 - `main` se crea esta vez sin retro; la primera retro completa, en el PR `v/0.1.0` → `main`.
 
+- **2026-12-23: quien pide un vídeo es el cliente.** Se construye todo lo que pide, o mejor, sin perder nada; nuestras guías recomiendan y no ponen
+  topes. Los modelos y herramientas que usamos no son «empresas ajenas». Aplicado en `scripts/encargo.py`, `docs/encargo.md`, la guía y el DDD.
+
 ## Avisos por gvsd
 
 Enviados el 2026-12-22, sin respuesta aún: A-93ev87, A-xwfb4k, A-cc9kjv, A-akg0nq, A-zqcq88, A-w1g6v3, A-a6nkty, A-1vgrkf (social), A-brrnen (imagen), A-9z2d9s (música), A-ftk5n0 (voz).
+
+Enviado el 2026-12-24: A-ychfsp (social), el método del guion gráfico (GVV-28).
+
+Pedido el 2026-12-24: P-rcq2hn (música), la del vídeo del taller de Galivelop IG, 25 s, huella `c4b9baf6` (GVV-29).
+
+Aceptadas por la persona el 2026-12-24 («revisa el inbox y acepta las peticiones»), de `galivelop-social-manage`: P-7yh927 (GVV-41), P-d7sjvz (GVV-42), P-fvh06d (GVV-43) y
+P-d71x96 (GVV-33, Tarkor, guion nuevo; sin montar hasta que lleguen los materiales). Contestado en los cuatro hilos qué hace falta de los materiales. P-ghffwg (música de Tarkor),
+entregada, comprobada y cerrada: Q-37, retirarla, ya no aplica.
+
+Vistos el 2026-12-24: A-ptd5yz (el faro en 3D es la 0.1.0 de `galivelop-anime-generator`, sin fecha) y A-ft2drk (lo generado y pesado, a `/run/media/deck/SD128/galivelop/<repo>/`).
+
+Recibido el 2026-12-23: A-56q3cg (`gvrun`, turnos de GPU y CPU), visto. **Aplicado con el sí de la persona:** `checkWrapper` en `.claude/gw.json` pide turno
+de CPU para el check, y `AGENTS.md` dice que el `check` y el `render` de un vídeo van con `gvrun hold cpu --app gvvideo`. Un `push` puede esperar turno.
 
 ## Para la próxima publicación
 
@@ -29,9 +45,11 @@ El primer commit: flujo, skill de vídeo, piezas de prueba y licencias.
 
 ## Hecho (5 últimas)
 
-1. 2026-12-22 — 4 hallazgos de la revisión: fuentes y licencias dentro de cada pieza, `ciInstall` con ffmpeg y Playwright, las pruebas de vídeo fallan en CI si falta una herramienta y encuentran Playwright desde un worktree.
-2. 2026-12-22 — investigación de campo en `docs/research/video-campo-2026-12.md`; `gvsd` dado de alta.
-3. 2026-12-22 — instalado Galivelop-workflow v0.11.0 con licencia dual.
+1. 2026-12-25 — GVV-40: fuera la música por código. El motor y la cartela rechazan `video/score.mjs`; la cartela monta la música que se le pasa (quinto argumento), medida en lo que suena, y sin ella solo acepta una pieza muda. La imagen de la cartela no cambia ni un fotograma. Revisado: 1 hallazgo, arreglado.
+2. 2026-12-24 — GVV-30: roadmap de la 0.0.0 a la 1.0.0 en dos rondas con la persona (Q-40 a Q-49; D-11 a D-14). El 3D sale a un repo nuevo, `galivelop-anime-generator`.
+3. 2026-12-24 — GVV-14: `scripts/imagenes.py` pide a `gvig` las imágenes del plan y monta la entrega comprobada (`docs/imagenes.md`); `scripts/miniatura.mjs` saca la miniatura en cada idioma y comprueba texto, tamaño y contraste (`docs/miniatura.md`). Probadas juntas con una pieza de mentira, no con una petición real a `gvig`. Revisado: 23 hallazgos, arreglados; los leves, en pendientes.
+4. 2026-12-24 — GVV-16: `scripts/voz.py pide` escribe la petición de la locución y `monta` comprueba la entrega y saca `voice.wav`, `cuts.js`, `onda.js` y el guion de los subtítulos (`docs/voz.md`). Con la voz de la presentación da los mismos cortes y la misma onda que los hechos a mano. Revisado: 9 hallazgos, arreglados. Sin arreglar, dos avisos menores: el `pause` de la última frase se ignora sin decirlo, y una carpeta de entrega cuyo nombre empieza por `--` saca la ayuda.
+5. 2026-12-24 — GVV-12: `scripts/subtitulos.py` hace el `.srt` con el guion, los tiempos por frase y las pausas reales de la voz; `|` en el guion marca un cambio a mano. Con la presentación, los comienzos quedan a 150 ms o menos de los hechos a mano. Revisado: 6 hallazgos, arreglados.
 
 ## Pendiente
 

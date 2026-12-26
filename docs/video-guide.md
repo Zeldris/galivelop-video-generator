@@ -5,7 +5,7 @@ Pedida por la persona el 2026-12-22. Decide qué vídeo toca, cuánto dura y con
 [nota del proyecto](../.claude/gw/gw-media-video.md)); los largos aún no tienen skill (SM-126). Normas de cada red:
 `docs/social-guide.md` de `galivelop-social-manage`.
 
-**Las duraciones y el ritmo son reglas nuestras de partida**, no de YouTube. Se revisan con las cifras de los cinco primeros largos.
+**Las duraciones, las medidas y el ritmo son recomendaciones nuestras**, no de YouTube ni un tope: manda el Encargo. Se revisan con las cifras de los cinco primeros largos.
 
 ## Qué vídeo toca
 
@@ -16,7 +16,7 @@ Pedida por la persona el 2026-12-22. Decide qué vídeo toca, cuánto dura y con
 | **Demo larga** | Enseñar qué hace, sin enseñar a hacerlo | 3-6 min | 16:9 | YouTube, Portal | sí |
 | **Devlog** | Cómo se hizo algo, con lo que falló | 5-10 min | 16:9 | YouTube | sí |
 | **Novedades** | Una versión con varios cambios que se ven | 2-4 min | 16:9 | YouTube, Discord | sí |
-| **Presentación del canal** | Una vez; se rehace si cambia el canal | 45-60 s | 16:9 | YouTube | sí |
+| **Presentación del canal** | Una vez; se rehace si cambia el canal | 35-95 s; unos 45 si no se pide otra cosa | 16:9 | YouTube | sí |
 | **Short** | Un momento de un largo, que se entiende solo | 20-45 s | 9:16 | YouTube | opcional |
 | **Corto de redes** (taller, novedad, demo, dato, marca) | Lo de `TYPES.md` | 10-40 s | 16:9 o 1:1 | Mastodon, Discord, LinkedIn | opcional |
 | **Comercial** | Una oferta viva | 15-25 s | 16:9 | solo galivelop.com | sí |
@@ -34,8 +34,17 @@ Un vídeo 16:9 de 3 minutos o menos sigue siendo normal; cuadrado o vertical, Yo
 4. **Lo que suele fallar**, y cómo se arregla. En un devlog, lo que falló de verdad.
 5. **Cierre, 10-20 s:** el resultado y un solo sitio adonde ir. Los últimos 5-20 s quedan sin texto importante, por si lleva pantalla final.
 
-Ritmo: algo cambia en pantalla cada 5-10 s; las esperas (instalar, generar) se cortan y se dice cuánto duraron. La
-[cartela](../content/marca/cartela/README.md) de entrada y cierre se mantiene.
+Ritmo: algo cambia en pantalla cada 5-10 s; las esperas (instalar, generar) se cortan y se dice cuánto duraron.
+
+## Entrada y cierre por tipo
+
+Este es el único sitio donde se reparten (la decisión, Q-35 en [`questions.md`](questions.md)):
+
+| Tipo | Entrada | Cierre |
+|---|---|---|
+| `taller` | [faro](../content/marca/faro/README.md) | faro |
+| presentación | faro, delante | el suyo, dentro de la pieza |
+| los demás | [cartela](../content/marca/cartela/README.md) | cartela |
 
 ## Medidas
 
@@ -60,8 +69,8 @@ nada de notificaciones, correos, rutas personales, claves ni otros proyectos.
 - **Título:** tope 100 caracteres; el nuestro, 60, con la tarea primero («Instalar X en la Steam Deck»). Promete solo lo que se ve.
 - **Descripción:** tope 5.000. Dos líneas con lo que se consigue, enlace a la aplicación, versión usada, capítulos y, si la hay, voz generada.
 - **Capítulos:** desde 00:00, tres o más, en orden y de 10 s o más cada uno. Obligatorios en todo largo de más de 3 minutos.
-- **Miniatura:** captura real más 2-4 palabras, distintas del título; se tiene que leer en un móvil.
-- **Subtítulos:** siempre, `.srt` en español sacado del guion y corregido con lo que se oye. En inglés, solo si el tema tiene público fuera.
+- **Miniatura:** captura real más 2-4 palabras, distintas del título; se tiene que leer en un móvil. La saca y la comprueba `node scripts/miniatura.mjs <pieza>` ([`miniatura.md`](miniatura.md)). Las imágenes se piden y se montan con `scripts/imagenes.py` ([`imagenes.md`](imagenes.md)).
+- **Subtítulos:** siempre, `.srt` en español sacado del guion y corregido con lo que se oye. En inglés, solo si el tema tiene público fuera. Los hace `python3 scripts/subtitulos.py <guion.txt> <tiempos.tsv> <voz.wav> <salida.srt>` (el que se da a [`faro.mjs`](../content/marca/faro/README.md) se hace sin `--desde`, porque ya suma los 3,2 s; `--desde 3.2`, solo si la entrada va delante y no la pone él, como en la presentación). La locución se pide y se monta con `scripts/voz.py` ([`voz.md`](voz.md)).
 - **Etiquetas:** pocas; YouTube dice que casi no cuentan, y meter muchas en la descripción es spam.
 - **Contenido sintético:** se declara lo que parezca real. Pantalla real con voz generada: se dice en la descripción aunque no lo exija.
 - **Pantalla final:** no se ha visto cómo ponerla por la API. Sin ella por defecto; si se quiere, la pone la persona en Studio.
@@ -72,7 +81,7 @@ nada de notificaciones, correos, rutas personales, claves ni otros proyectos.
 2. **Se comprueba antes de grabar:** los pasos del guion se hacen desde cero, y el vídeo enseña esa pasada.
 3. **Cada largo aporta algo propio.** Nada de series casi iguales ni guion leído sobre imágenes de IA: es el ejemplo de spam de YouTube.
 4. **No se vende.** Enseñar una aplicación propia vale; ofertas y llamadas a contratar, no.
-5. **Nunca en pantalla:** clientes y empresas ajenas, correos, precios ni personas reales.
+5. **Nunca en pantalla:** clientes y empresas ajenas, correos, precios ni personas reales. Los modelos y herramientas que usamos y nombra el guion no son empresas ajenas.
 6. **Dos aprobaciones de la persona en un largo:** el guion, antes de grabar, y el vídeo terminado con título, miniatura y descripción.
 7. **De cada largo salen 1-3 cortos** (Short y redes), cada uno entendible sin ver el largo.
 8. **Ritmo:** un largo al mes como mucho hasta tener las cifras de cinco. Sin tema bueno, no hay vídeo.

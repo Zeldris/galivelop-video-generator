@@ -8,3 +8,25 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - Revisión, menor 6: `AGENTS.md`, `REVIEW.md` y `docs/handoff.md` listan dos órdenes de check y `.claude/gw.json` tiene tres.
 - Revisión, menor 7: `.claude/gw/gw-media-video.md` remite la marca de GVSocial a «el de este repo» y `docs/entradas-y-cierres.md` dice que este repo publica.
 - Revisión, menor 8: `docs/ddd.md:18` lista siete tipos de vídeo y `TYPES.md` tiene ocho (falta presentación).
+- Revisión del sonido, leve 7: `sound.mjs`, `prepare`: si la voz suma menos de 0,4 s, la distancia con la música no se mide de verdad: rechaza música buena o da por buena una mala. Ampliar el tramo a 0,4 s.
+- Revisión del sonido, leve 8: `video.mjs`, `covers`: no ve un `::before` o `::after` del `body`. Mirarlo, o decirlo en «Not checked» de `FORMAT.md`.
+- Revisión del sonido, leve 9: `FPS` está repetido en `sound.mjs` y `video.mjs`.
+- La cartela no sabe montar una pieza con `voice.*` (GVV-6).
+- Revisión del plan por escena, leve: `scripts/plan.py`, `files_on_disk`: no entra en una subcarpeta enlazada de `video/img/`, así que sus archivos sin declarar no se ven.
+- Revisión de la miniatura, leve: `scripts/miniatura.mjs`, `writeAll`: si falla la escritura dice «todo queda como estaba», pero deja creada la carpeta `media/` vacía.
+- Revisión de la miniatura, leve: `tests/test_miniatura.py`: falta el caso de `zoom` (sigue en verde al quitarlo del script), y el `timeout` de `subprocess.run` mata solo a node, no a su grupo de procesos (`start_new_session` y `killpg`).
+- `tests/test_miniatura.py` es lo más lento del check (140-250 s con el equipo cargado): recortar casos o medir los idiomas en paralelo.
+- Miniatura: un borde que tape el relleno de la letra pasa sin aviso (`docs/miniatura.md`, «Lo que no se comprueba»).
+- Revisión de las imágenes, leve: `scripts/imagenes.py pide`: los textos del plan van sin escapar al principio de línea (`~~~`, tres acentos graves, `<!--`, `# Entrega`) y pueden romper el Markdown de la petición.
+- Revisión de las imágenes, leve: `scripts/imagenes.py monta`: un PNG animado o un MP4 llamado `a.png` se monta con su primer fotograma sin aviso, y un WebP animado se rechaza con «¿está entero?».
+- Revisión de las imágenes, leve: `scripts/imagenes.py`, `target_of`: si la carpeta (`días`) existe en NFD y el archivo es nuevo, se crea otra al lado en NFC.
+- Revisión de las imágenes, leve: `scripts/imagenes.py`: al fallar una conversión el mensaje dice «no puede leer el audio». Pasa con más de 16383 px de ancho en WebP, y `plan.py` acepta 17000.
+- Imágenes: con calidad 90, `#fbfcfd` sale `#f9fafd` y `#13212b` sale `#12202c`: podría notarse la costura contra un fondo del color exacto. Mirarlo en la próxima ilustración con zona lisa.
+- El check toma Playwright de `../galivelop/node_modules`: si otra sesión reinstala allí los paquetes a mitad de la tanda, fallan de golpe las pruebas de vídeo con «Playwright not found» (pasó el 2026-12-24). Se evita con una copia de `playwright` y `playwright-core` en otra carpeta y `GW_PLAYWRIGHT_DIR`.
+- Llevar a la SD lo generado y pesado de este repo (renders, `entrega/`, muestras), con ruta configurable y comprobando que está montada: aviso A-ft2drk, 2026-12-24. Mover solo tras copiar y comparar huellas
+- Revisión del faro, leve: `faro.mjs`: dos subtítulos idénticos seguidos se rechazan diciendo que hay alguno vacío o mal escrito, que no es la causa; y un texto que empieza por un rango de tiempos completo también se rechaza.
+- Ningún documento dice con qué se monta la entrada sola de la presentación, sin su cierre (GVV-29).
+- `ffmpeg` abortó una vez (código 134) al crear los vídeos de prueba con la máquina cargada (2026-12-24); no se ha repetido.
+- Flujo: `ci-status.py --failed` no pudo leer un registro con secuencias de escape, y el `pre-commit` mete el ledger en el commit y lo deja otra vez modificado.
+- Revisión de GVV-40, leve: la cartela solo rechaza la música muda entera; un tramo largo en silencio dentro de ella pasa sin aviso.
+- Revisión de GVV-40, leve: con `video/score.mjs`, la cartela manda a `video.mjs brief`, que pide la duración del vídeo y no la del montaje (2,7 s más): la música llega corta y se rechaza.

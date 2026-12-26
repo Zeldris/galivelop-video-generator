@@ -1,0 +1,12 @@
+{
+  "title": "Cómo regamos el huerto de prueba",
+  "voice": {"es": "lectora-es", "en": "lectora-es"},
+  "tone": "tranquilo, de quien cuenta algo; no de anuncio",
+  "pause": 1.2,
+  "tail": 8,
+  "phrases": [
+    {"mark": "semillas", "pause": 1.0, "es": "Sembramos doce tomates en una caja de madera.", "en": "We sowed twelve tomatoes in a wooden box."},
+    {"es": "Los regamos cada mañana | antes de que apriete el sol.", "en": "We water them every morning | before the sun gets strong."},
+    {"mark": "cosecha", "es": "En verano recogimos los primeros.", "en": "In summer we picked the first ones."}
+  ]
+}

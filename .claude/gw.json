@@ -74,7 +74,7 @@
     "python3 .claude/gw/scripts/config.py validate",
     "python3 .claude/gw/scripts/ci-local.py --validate"
   ],
-  "checkWrapper": "",
+  "checkWrapper": "sh -c 'if command -v gvrun >/dev/null; then exec gvrun hold cpu --app gvvideo -- \"$@\"; fi; exec \"$@\"' sh",
   "checkLockWait": 0,
   "checkReuseMark": true,
   "branchCheck": "full",

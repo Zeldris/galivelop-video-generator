@@ -38,6 +38,7 @@ Pick the type by what the viewer should take away. One video, one type.
 - **`commercial`:** find on the company's own site what is offered **today** and how it is requested; if the offer is not
   live, say so and propose `presentation`. Every promise on screen has as its source the published wording or the product's
   code. Prices, deadlines, results, customers and comparisons appear only when that source states them. No superlatives.
+- **`presentation`:** a channel trailer runs 45 s with a voice, 35 s without, and may speak in first person.
 - **`brand`:** no price, no offer, no "follow us" and no "share".
 - **`release`:** only merged work, with its version number; plans stay out.
 - **`figure`:** the method is on screen, next to the figure.

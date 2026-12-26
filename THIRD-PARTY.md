@@ -14,3 +14,5 @@
 | IBM Plex Sans | IBM | SIL OFL 1.1, `content/marca/cartela/fonts/IBMPlexSans-OFL.txt` |
 | Literata | The Literata Project Authors | SIL OFL 1.1, junto a la fuente (`*-OFL.txt`) |
 | JetBrains Mono | JetBrains | SIL OFL 1.1, junto a la fuente (`*-OFL.txt`) |
+| Arpa de concierto (VCSL) y contrabajo (VSCO 2 Community Edition), en el sonido del faro | Versilian Studios, <https://github.com/sgossner/VCSL> y <https://github.com/sgossner/VSCO-2-CE> | CC0 1.0, `content/marca/faro/sonido/fuentes.json` |
+| Olas en la playa de Seaia (Malpica) y gaviotas en Aldeburgh, en el sonido del faro | Nicolas Germain y david.j.pitt, <https://archive.org/details/aporee_45977_52245> y <https://archive.org/details/aporee_53971_61695> | Public Domain Mark 1.0, `content/marca/faro/sonido/fuentes.json` |

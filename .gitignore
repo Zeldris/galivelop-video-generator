@@ -1,6 +1,8 @@
 # Se regeneran con video.mjs render
 content/**/video/work/
 content/**/media/video.mp4
+# Música de galivelop-music-generator: no se publica suelta
+content/**/video/music.wav
 __pycache__/
 # galivelop-workflow:gitignore begin (managed block; rerun apply.py --init to refresh it)
 # common

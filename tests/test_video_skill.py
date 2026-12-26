@@ -1,11 +1,15 @@
 """El motor de vídeo de la skill `gw-media-video` (SM-124): piezas mínimas en una carpeta temporal."""
 
+import io
 import json
+import math
 import os
 import shutil
 import subprocess
 import tempfile
 import unittest
+import wave
+import zlib
 from pathlib import Path
 
 from media_tools import playwright_dir, requires
@@ -14,7 +18,6 @@ ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / ".claude" / "skills" / "gw-media-video" / "scripts"
 PLAYWRIGHT = playwright_dir()
 NODE = shutil.which("node")
-SCORE = "export default (track, d) => { track.pluck(0, 60); };\n"
 CARD = '<p id="a" data-read style="left:20px;top:20px">Hola mundo</p>'
 
 
@@ -34,7 +37,24 @@ MISSING = _missing()
 NO_FFMPEG = "" if shutil.which("ffmpeg") and shutil.which("ffprobe") else "no hay ffmpeg y ffprobe"
 
 
+def tone(seconds):
+    """Un WAV de prueba de `seconds` segundos, en bytes: la música de la pieza base."""
+    rate, out = 48000, io.BytesIO()
+    with wave.open(out, "wb") as wav:
+        wav.setnchannels(1)
+        wav.setsampwidth(2)
+        wav.setframerate(rate)
+        wav.writeframes(b"".join(int(3000 * math.sin(2 * math.pi * 330 * n / rate)).to_bytes(2, "little", signed=True)
+                                 for n in range(round(seconds * rate))))
+    return out.getvalue()
+
+
 class Case(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.music = tone(1.2)
+
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -42,13 +62,18 @@ class Case(unittest.TestCase):
         self.piece = self.tmp / "piece"
         (self.piece / "video").mkdir(parents=True)
 
-    def write(self, body=CARD, seek="", *, duration="1.2", poster="0.5", score=SCORE):
+    def write(self, body=CARD, seek="", *, duration="1.2", poster="0.5", score=None):
         (self.piece / "video" / "index.html").write_text(
             '<!doctype html><meta charset="utf-8"><meta name="gw-size" content="320x180"><style>*{margin:0}'
             "body{position:relative;width:320px;height:180px;overflow:hidden;background:#fff}"
             f"p{{position:absolute;font:24px/1 sans-serif}}</style><body>{body}"
             f"<script>window.video={{duration:{duration},poster:{poster},seek(t){{{seek}}}}}</script>", encoding="utf-8")
-        (self.piece / "video" / "score.mjs").write_text(score, encoding="utf-8")
+        (self.piece / "video" / "music.wav").write_bytes(self.music)
+        score_file = self.piece / "video" / "score.mjs"
+        if score is None:
+            score_file.unlink(missing_ok=True)
+        else:
+            score_file.write_text(score, encoding="utf-8")
 
     def run_video(self, mode, *args, cwd=None, **env):
         env = {**os.environ, "GW_PLAYWRIGHT_DIR": PLAYWRIGHT, "GW_VIDEO_WORKERS": "2", **env}
@@ -68,25 +93,6 @@ class Case(unittest.TestCase):
 
 @requires("" if NODE else "no hay node")
 class NoBrowser(Case):
-    def test_score_with_nan_is_an_error(self):
-        code = ("import(process.argv[1]).then(({track,wav})=>{const s=track(.2);s.pluck(0,Number(process.argv[2]));"
-                "console.log(wav(s).length)}).catch(e=>{console.error(e.message);process.exit(1)})")
-        run = [NODE, "-e", code, (SCRIPTS / "synth.mjs").as_uri()]
-        self.assertEqual(subprocess.run([*run, "60"], capture_output=True, text=True).stdout.strip(), "35324")
-        bad = subprocess.run([*run, "x"], capture_output=True, text=True)
-        self.assertIn("the score is not a finite sound", bad.stderr)
-        self.assertEqual(bad.returncode, 1)
-
-    def test_note_with_an_invalid_start_length_or_pan_is_an_error(self):
-        code = ("import(process.argv[1]).then(({track})=>{const s=track(.2);s.pluck(...JSON.parse(process.argv[2])"
-                ".map(Number))}).catch(e=>{console.error(e.message);process.exit(1)})")
-        run = [NODE, "-e", code, (SCRIPTS / "synth.mjs").as_uri()]
-        for field, note in (("start", ["x", 60]), ("length", [0, 60, 0.1, 0, "x"]), ("pan", [0, 60, 0.1, "x"])):
-            with self.subTest(field):
-                bad = subprocess.run([*run, json.dumps(note)], capture_output=True, text=True, timeout=60)
-                self.assertIn("a note has an invalid start, length or pan", bad.stderr)
-                self.assertEqual(bad.returncode, 1)
-
     def test_playwright_dir_wins_over_the_current_folder(self):
         for name in ("here", "there"):
             package = self.tmp / name / "node_modules" / "playwright"
@@ -97,7 +103,7 @@ class NoBrowser(Case):
         self.fails("playwright of there", "check", cwd=self.tmp / "here", GW_PLAYWRIGHT_DIR=str(self.tmp / "there"))
 
 
-@requires(MISSING)
+@requires(MISSING or NO_FFMPEG)
 class Check(Case):
     def test_text_under_a_wipe_is_not_readable(self):
         self.write(CARD, "kit.wipe(t,'#a',0,1.2,{dur:.5,leave:.5})")
@@ -143,6 +149,69 @@ class Check(Case):
         self.fails('wipe: side "up" is not left, right, top or bottom', "check")
 
 
+    def drawing(self):
+        """d.png: 100x100, la mitad izquierda transparente y la derecha opaca."""
+        def chunk(kind, data):
+            return len(data).to_bytes(4, "big") + kind + data + zlib.crc32(kind + data).to_bytes(4, "big")
+        rows = (b"\0" + b"\0\0\0\0" * 50 + b"\x20\x60\xa0\xff" * 50) * 100
+        (self.piece / "video" / "d.png").write_bytes(
+            b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", bytes([0, 0, 0, 100, 0, 0, 0, 100, 8, 6, 0, 0, 0]))
+            + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b""))
+
+    def scene(self, before="", after="", *, box="", seek=""):
+        """El dibujo ocupa x 100-200 (opaco desde 150) e y 60-160, entre lo que va detrás y lo que va delante."""
+        self.drawing()
+        img = '<img src="d.png" style="position:absolute;left:100px;top:60px">'
+        self.write(f"{CARD}{before}<div {box}>{img}</div>{after}", seek)
+
+    def line(self, d, extra=""):
+        return ('<svg width="320" height="180" style="position:absolute;left:0;top:0">'
+                f'<path id="l" {extra} d="{d}" fill="none" stroke="#c90" stroke-width="4"/></svg>')
+
+    def test_a_line_over_a_drawing_is_an_error(self):
+        self.scene(after=self.line("M0 100H320"), seek="document.getElementById('l').style.visibility=t>.35&&t<.75?'':'hidden'")
+        self.fails("- path#l paints over d.png at 0.4-0.7 s: put it behind, or declare it with data-over", "check")
+
+    def test_whatever_paints_over_a_drawing_is_an_error(self):
+        at = "position:absolute;left:160px;top:80px"
+        cases = {"text": (f'<div id="o" style="{at}">Hola</div>', "div#o"),
+                 "background": (f'<div id="o" style="{at};width:9px;height:9px;background:#c90"></div>', "div#o"),
+                 "border": ('<div id="o" style="position:absolute;inset:5px;top:100px;border-top:2px solid #c90"></div>', "div#o"),
+                 "moved line": (f'<div style="position:absolute;transform:translate(150px) scale(.5)">{self.line("M0 160H320")}</div>',
+                                "path#l"),
+                 "before": ('<style>#o::before{content:"";position:absolute;inset:0;background:#c90}</style>'
+                            f'<div id="o" style="{at};width:30px;height:30px"></div>', "div#o")}
+        for name, (after, who) in cases.items():
+            with self.subTest(name):
+                self.scene(after=after)
+                self.fails(f"{who} paints over d.png at 0.0-1.1 s", "check")
+
+    def test_a_pseudo_element_that_appears_later(self):
+        self.scene(before='<style>#o.on::after{content:"";position:absolute;inset:0;background:#c90}</style>',
+                   after='<div id="o" style="position:absolute;left:160px;top:80px;width:30px;height:30px"></div>',
+                   seek="document.getElementById('o').classList.toggle('on',t>.55)")
+        self.fails("div#o paints over d.png at 0.6-1.1 s", "check")
+
+    def test_data_over_around_the_drawing_itself_does_not_declare(self):
+        self.drawing()
+        self.write(f'{CARD}<div data-over><img src="d.png" style="position:absolute;left:100px;top:60px">'
+                   f'{self.line("M0 100H320")}</div>')
+        self.fails("path#l paints over d.png", "check")
+
+    def test_what_does_not_cover_a_drawing_is_fine(self):
+        cases = {"behind": {"before": self.line("M0 100H320")},
+                 "declared": {"after": self.line("M0 100H320", "data-over")},
+                 "declared by an ancestor": {"after": f'<div data-over>{self.line("M0 100H320")}</div>'},
+                 "transparent pixels": {"after": self.line("M0 100H140")},
+                 "gap of a dash": {"after": self.line("M0 100H320", 'stroke-dasharray="140 70"')},
+                 "faint": {"after": f'<div style="opacity:.01">{self.line("M0 100H320")}</div>'},
+                 "empty container": {"after": '<div style="position:absolute;inset:0"></div>'}}
+        for name, parts in cases.items():
+            with self.subTest(name):
+                self.scene(**parts)
+                self.assertIn("check OK", self.passes("check"))
+
+
 @requires(MISSING or NO_FFMPEG)
 class Render(Case):
     def fake_path(self, **programs):
@@ -168,7 +237,7 @@ class Render(Case):
         # El fotograma 1 no cae en los pasos de `check` y lo dibuja la segunda página.
         late = "if(Math.abs(t-1/30)<.005)document.getElementById('b').style.background='url(late.png)'"
         cases = (("late.png", {"seek": late}, {}),
-                 ("the score is not a finite sound", {"score": SCORE.replace("60", "NaN")}, {}),
+                 ("music by code was removed", {"score": "export default () => {};\n"}, {}),
                  ("ffmpeg not found", {}, {"PATH": self.fake_path()}),
                  ("ffmpeg ended with 3", {}, {"PATH": self.fake_path(ffmpeg="exit 3")}))
         for needle, page, env in cases:
