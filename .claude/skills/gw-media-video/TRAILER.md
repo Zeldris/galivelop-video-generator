@@ -155,7 +155,7 @@ in `render`. The `push` is not counted.
 
 | It fails when | Fix |
 |---|---|
-| a `data-fill` layer shows nothing: its clip has not started or is over, and no other `data-fill` layer of its world is in view | start the clip with the scene; cut before it ends, or `hold: true` |
+| a `data-fill` layer shows nothing: its clip has not started or is over, and no other `data-fill` layer of its world is in view | start the clip with the scene; cut before it ends, or `hold: true`. Also when another world covers it: hide it with `kit.scenes` |
 | the frame shows past a `data-fill` layer | a larger layer, or keep still what holds the world (`show` with `y: 0`) |
 | an image of `layers` is enlarged over 1.25 times its pixels (SVG files aside) | a larger file, or `data-soft` |
 | `width / frame width + data-depth - 1` is 0.1 or less: the camera goes through the layer | a wider stop or a larger depth |
