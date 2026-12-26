@@ -102,6 +102,13 @@ Cada sesión puede correr en un contenedor temporal: **lo que no está subido no
   (el mensaje acaba con el trailer que exige el `commit-msg`), que corre el check y los tests relacionados, y limpia su
   worktree.
 
+## Versiones
+
+- Camino: **rama de trabajo → PR → rama de versión `v/X.Y.Z` → PR → `main`**. Nada va directo a `main` ni a una rama de versión.
+- La rama de versión se crea desde `main` y se sube al empezar la versión. La rama de trabajo sale de ella: `claude/<versión>-<tema>`.
+- La revisión de código (fase 1 de abajo) va en cada PR a la rama de versión; la retro y la marca (fases 2 y 3), en el PR a `main`.
+- `0.x` es beta; `1.0.0`, la primera estable. El reparto está en `docs/roadmap.md`. Al entrar una versión en `main` se etiqueta `vX.Y.Z`.
+
 ## Antes de ir a `main`: tres fases
 
 Nunca sobre trabajo ya fusionado.
@@ -143,6 +150,8 @@ planea, decide y revisa. Esta línea es la autorización que piden las instrucci
 
 - Instalar: —.
 - Qué es: los vídeos de los proyectos Galivelop. Diseño y decisiones en `docs/ddd.md`; reglas de vídeo en `docs/video-guide.md`.
-- Necesita node, ffmpeg y Playwright con Chromium, que se toma de `../galivelop` (`GW_PLAYWRIGHT_DIR`).
-- Nunca en pantalla: clientes y empresas ajenas, correos, precios ni personas reales. No se publica en ninguna red desde aquí.
+- Necesita node, ffmpeg y Playwright con Chromium, que se toma de `../galivelop` (`GW_PLAYWRIGHT_DIR`). Con `gvrun` instalado, el `check` y el `render` de un vídeo
+  piden turno: `gvrun hold cpu --app gvvideo -- …`, en segundo plano. El check del proyecto ya lo pide solo (`checkWrapper`): no se envuelve.
+- **Quien pide un vídeo es el cliente:** se construye todo lo que pide, o mejor, sin perder nada; se recomienda, no se le ponen topes.
+- Nunca en pantalla: clientes y empresas ajenas (los modelos y herramientas que usamos no lo son), correos, precios ni personas reales. No se publica en ninguna red desde aquí.
 - El original de la skill `gw-media-video` está aquí. Prefijo de las skills propias nuevas: `gvv-`. Tareas: `GVV-N`.

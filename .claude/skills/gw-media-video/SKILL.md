@@ -49,10 +49,11 @@ Piece folder: `<dir>/YYYY-MM-DD/NN-<topic>/`, with the files of [`FORMAT.md`](FO
 
 1. **Facts, `sheet.md`.** Every sentence and figure on screen is a row of `## Verified facts` with its source (path and
    commit). Except for `internal`, material is already public or cleared by the user. Done when no claim lacks a row.
-2. **Scenes, `video/index.html`, and score, `video/score.mjs`**, in the shape of the chosen type and the look of
+2. **Scenes, `video/index.html`, and sound script, `video/sound.json`**, in the shape of the chosen type and the look of
    [`FORMAT.md`](FORMAT.md), `The look`. Done when every fact shown is in the sheet, every colour, typeface and logo comes from
    `## Brand`, and the motif carries the main fact.
-3. **Check.** `node .claude/skills/gw-media-video/scripts/video.mjs check <piece>` prints `check OK`, and you have looked at
+3. **Music and check.** Once the cuts are final, ask for the music with `video.mjs brief <piece>` ([`CONTENTS.md`](CONTENTS.md)).
+   `node .claude/skills/gw-media-video/scripts/video.mjs check <piece>` prints `check OK`, and you have looked at
    `stills <piece> <seconds,...>` with one time inside every scene and one inside every transition. `check` cannot see a
    crop that eats a logo or a row, a text covered by another element, text too small for a phone, or a dull frame: look for
    those.

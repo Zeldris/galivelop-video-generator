@@ -2,6 +2,8 @@
 
 Prueba de `gw-media-video-comercial` (SM-120). 21 s, 1920×1080, es. Sin publicar.
 
+Se hizo con música por código, retirada en GVV-40: para volver a renderizarla hay que pedir su música.
+
 ## Verified facts
 
 | Dato | Fuente |

@@ -25,8 +25,8 @@ h1,h2{font-family:T;font-weight:800;line-height:1;text-transform:uppercase}
 </div>
 <div id="s2" class="scene">
   <div class="card" id="c2" style="left:0;top:0;width:1920px;height:1080px;clip-path:none"><img id="i2" src="img/portal-r1.webp" alt=""></div>
-  <h2 class="abs" id="h2" data-read style="left:96px;top:400px;font-size:150px;color:#fff;width:820px">Salió una esfera&nbsp;de&nbsp;luz.</h2>
-  <p class="abs" id="p2" data-read style="left:96px;top:740px;font-size:46px;color:#e6eef3;width:760px">Bonita, pero no dice «portal».</p>
+  <h2 class="abs" id="h2" data-over data-read style="left:96px;top:400px;font-size:150px;color:#fff;width:820px">Salió una esfera&nbsp;de&nbsp;luz.</h2>
+  <p class="abs" id="p2" data-over data-read style="left:96px;top:740px;font-size:46px;color:#e6eef3;width:760px">Bonita, pero no dice «portal».</p>
 </div>
 <div id="s3" class="scene">
   <div class="round" style="top:300px"><span id="n3">1</span></div><p class="abs mono" style="left:100px;top:250px">ronda</p>
@@ -37,7 +37,7 @@ h1,h2{font-family:T;font-weight:800;line-height:1;text-transform:uppercase}
 <div id="s4" class="scene">
   <div class="card" id="c4a" style="left:96px;top:190px;width:840px;height:441px"><img src="img/tarkor-r1.webp" alt=""></div>
   <div class="card" id="c4b" style="left:984px;top:190px;width:840px;height:441px"><img src="img/tarkor-r7.webp" alt=""></div>
-  <div class="no" id="n4" style="left:716px;top:540px">No</div>
+  <div class="no" id="n4" data-over style="left:716px;top:540px">No</div>
   <p class="abs" id="p4a" data-read style="left:96px;top:740px;width:800px;font-size:46px;line-height:1.28;text-wrap:balance">Tarkor, ronda 1: una postal de fantasía.</p>
   <p class="abs" id="p4b" data-read style="left:984px;top:740px;width:800px;font-size:46px;line-height:1.28;text-wrap:balance">Ronda 7: el lápiz gustó, pero no se quedó.</p>
 </div>
@@ -50,15 +50,15 @@ h1,h2{font-family:T;font-weight:800;line-height:1;text-transform:uppercase}
   <div class="card" id="c6" style="left:780px;top:0;width:1140px;height:1080px;clip-path:none"><img src="img/hoy.webp" alt="" style="object-position:70% 50%"></div>
   <h2 class="abs" id="h6" data-read style="left:96px;top:330px;font-size:130px;width:640px">Aprendí a&nbsp;pedir.</h2>
   <p class="abs" id="p6" data-read style="left:96px;top:620px;width:620px;font-size:40px;line-height:1.35">Las pruebas están en el diario&nbsp;del&nbsp;Portal.</p>
-  <p class="abs mono" id="m6" data-read style="left:96px;top:850px;font-size:25px;line-height:1.6;color:#0072a8">zeldris.github.io/<br>Portal-Galivelop</p>
 </div>
-<div id="head" class="abs mono"><i></i><span>Galivelop · el taller</span></div>
-<div id="bar" class="abs"></div>
+<div id="head" data-over class="abs mono"><i></i><span>Galivelop · el taller</span></div>
+<div id="bar" data-over class="abs"></div>
+<script src="cuts.js"></script>
 <script>
-const {show,scenes,p,count,clamp}=kit, $=id=>document.getElementById(id), D=25;
+const {show,scenes,p,count,clamp}=kit, $=id=>document.getElementById(id), D=25, C=globalThis.CUTS;
 $('grid').innerHTML=['portal-r1','portal-r3','portal-r5','portal-r7','tarkor-r1','tarkor-r6','tarkor-r7','tarkor-acuarela'].map(n=>`<div class="tile" style="height:220px;overflow:hidden;background:#13212b"><img src="img/${n}.webp" alt="" style="width:100%;height:100%;object-fit:${n==="portal-r5"?"contain":"cover"}"></div>`).join('');
 window.video={duration:D,poster:5.6,seek(t){
-  scenes(t,[['#s1',0,1.875],['#s2',1.875,6.25],['#s3',6.25,12.5],['#s4',12.5,17.5],['#s5',17.5,21.25],['#s6',21.25,D]]);
+  scenes(t,[['#s1',0,C.esfera],['#s2',C.esfera,C.rondas],['#s3',C.rondas,C.tarkor],['#s4',C.tarkor,C.ocho],['#s5',C.ocho,C.aprendi],['#s6',C.aprendi,D]]);
   $('head').style.color=t>=1.875&&t<6.25?'#fff':'';
   $('bar').style.width=1920*t/D+'px';
   $('h1').style.transform=`translateX(${-40*(1-p(t,-.2,.6))}px)`;
@@ -73,6 +73,6 @@ window.video={duration:D,poster:5.6,seek(t){
   document.querySelectorAll('.tile').forEach((e,i)=>{show(t,e,17.5+i*.078,Infinity,{y:20,dur:.3}); e.style.filter=`grayscale(${p(t,18.75+i*.05,.4)})`; if(t>18.75) e.style.opacity=1-.55*p(t,18.75+i*.05,.4)});
   show(t,'#h5',17.9); show(t,'#p5',18.1);
   $('c6').style.clipPath=`inset(0 0 0 ${100*(1-p(t,21.25,.8,kit.inOut))}%)`;
-  show(t,'#h6',21.45); show(t,'#p6',21.7); show(t,'#m6',22.5);
+  show(t,'#h6',21.45); show(t,'#p6',21.7);
 }};
 </script></body></html>

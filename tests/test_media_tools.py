@@ -21,7 +21,7 @@ class Tools(unittest.TestCase):
     def test_a_missing_tool_skips_outside_ci_and_fails_in_it(self):
         empty = self.tmp / "bin"
         empty.mkdir()
-        for name in ("test_cartela.py", "test_video_skill.py"):
+        for name in ("test_cartela.py", "test_video_skill.py", "test_sound.py"):
             for ci, code, needle in (("", 0, "skipped="), ("true", 1, "CI: no hay node")):
                 with self.subTest(name, ci=ci):
                     done = subprocess.run([sys.executable, "-B", str(TESTS / name)], capture_output=True, text=True,

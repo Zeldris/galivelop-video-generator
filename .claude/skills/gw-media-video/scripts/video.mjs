@@ -1,20 +1,24 @@
 #!/usr/bin/env node
-// Renders the video of a piece: <piece>/video/index.html (picture) + <piece>/video/score.mjs (music)
-// + <piece>/video/voice.wav, .flac, .ogg or .mp3 (optional narration, mixed over the music from second 0).
+// Renders the video of a piece: <piece>/video/index.html (picture) + <piece>/video/music.wav (music) + <piece>/video/voice.wav
+// (optional narration, from second 0), or .flac, .mp3, .ogg. The sound follows <piece>/video/sound.json: see sound.mjs.
 //
-//   node video.mjs check  <piece>              reading time, frame limits and overlaps of every [data-read] text
+//   node video.mjs check  <piece>              reading time, frame limits and overlaps of every [data-read] text;
+//                                             nothing painted over an <img> without data-over; music and voice;
+//                                             the sound of media/video.mp4, if there is one
 //   node video.mjs stills <piece> 1.2,4,9.5    <piece>/video/work/stills.jpg, a contact sheet of those seconds
 //   node video.mjs render <piece>              check, then media/video.mp4 and media/poster.jpg
+//   node video.mjs brief  <piece>              the request for the music, in Markdown
+//   node video.mjs mix    <piece>              new sound for media/video.mp4; its image is copied, not drawn again
 //
 // The page sets window.video = { duration, poster, seek(t) }; seek draws the frame of second t and nothing else moves.
 // Size: <meta name="gw-size" content="1920x1080">. Network is blocked; fonts and images are local files.
 // Playwright is resolved from GW_PLAYWRIGHT_DIR if set, then from the current folder. Also needs ffmpeg and ffprobe.
-import { execFileSync, spawn } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { spawn } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { track, wav } from './synth.mjs';
+import { master, mount, prepare, probe, request, verify } from './sound.mjs';
 
 const FPS = 30;
 const WORKERS = Number(process.env.GW_VIDEO_WORKERS) || 3;
@@ -24,7 +28,7 @@ const die = (m) => { console.error(`video.mjs: ${m}`); process.exit(1); };
 const fail = (m) => { throw new Error(m); };
 
 const [, , mode, folder, times] = process.argv;
-if (!['check', 'stills', 'render'].includes(mode) || !folder) die('usage: node video.mjs check|stills|render <piece> [seconds,...]');
+if (!['check', 'stills', 'render', 'brief', 'mix'].includes(mode) || !folder) die('usage: node video.mjs check|stills|render|brief|mix <piece> [seconds,...]');
 const piece = resolve(folder);
 const source = join(piece, 'video', 'index.html');
 const work = join(piece, 'video', 'work');
@@ -38,14 +42,6 @@ function playwright() {
     try { return createRequire(join(resolve(d), 'x.js'))('playwright'); } catch { /* next */ }
   }
   return die('Playwright not found; set GW_PLAYWRIGHT_DIR to a folder that has it');
-}
-
-function probe(...args) {
-  try {
-    return execFileSync('ffprobe', ['-v', 'error', ...args], { encoding: 'utf8' });
-  } catch (e) {
-    return fail(e.code === 'ENOENT' ? 'ffprobe not found; install ffmpeg' : e.message);
-  }
 }
 
 let browser;
@@ -156,6 +152,239 @@ async function check(page) {
   }, { width, height });
 }
 
+// Nothing may paint over a visible <img> unless it, or an ancestor that does not hold that image, says data-over.
+// Real stacking order: points of whatever paints are looked up with elementsFromPoint, which follows z-index, clips and shapes.
+async function covers(page) {
+  // A file:// image taints the canvas; the same bytes as a data: URL do not.
+  const types = { png: 'png', jpg: 'jpeg', jpeg: 'jpeg', webp: 'webp', gif: 'gif', avif: 'avif', svg: 'svg+xml' };
+  await page.exposeFunction('gwImage', (src) => {
+    if (!src.startsWith('file:')) return src;
+    const file = fileURLToPath(src.split(/[?#]/)[0]);
+    return `data:image/${types[file.split('.').pop().toLowerCase()] ?? 'png'};base64,${readFileSync(file).toString('base64')}`;
+  });
+  return page.evaluate(async ({ width, height }) => {
+    const STEP = 0.1;
+    const FAINT = 0.05;
+    const css = (e, pseudo) => getComputedStyle(e, pseudo);
+    const opacity = (e) => { let o = 1; for (let n = e; n; n = n.parentElement) o *= Number(css(n).opacity); return o; };
+    const alpha = (c) => {
+      if (c === 'none' || c === 'transparent') return 0;
+      const m = /^rgba\(.*,\s*([\d.]+)\)$|\/\s*([\d.]+)\)$/.exec(c);
+      return m ? Number(m[1] ?? m[2]) : 1;
+    };
+    // Alpha of each image file; null (not readable) counts as opaque.
+    const files = new Map();
+    const read = async (src) => {
+      try {
+        const i = new Image();
+        i.src = await window.gwImage(src);
+        await i.decode();
+        const k = Math.min(1, 1024 / Math.max(i.naturalWidth, i.naturalHeight));
+        const c = document.createElement('canvas');
+        [c.width, c.height] = [i.naturalWidth, i.naturalHeight].map((n) => Math.max(1, Math.round(n * k)));
+        const g = c.getContext('2d', { willReadFrequently: true });
+        g.drawImage(i, 0, 0, c.width, c.height);
+        return { w: c.width, h: c.height, data: g.getImageData(0, 0, c.width, c.height).data };
+      } catch { return null; }
+    };
+    // Screen <-> local matrix of an HTML box: offsetX/Y of an event undo every transform. Far points hide their rounding.
+    const matrix = (e) => {
+      const at = (clientX, clientY) => {
+        const v = new MouseEvent('gw-probe', { clientX, clientY });
+        e.dispatchEvent(v);
+        return [v.offsetX, v.offsetY];
+      };
+      const F = 1e5;
+      const [o, x, y, z] = [at(0, 0), at(F, 0), at(0, F), at(-F, -F)];
+      const [a, b, c, d] = [(x[0] - o[0]) / F, (x[1] - o[1]) / F, (y[0] - o[0]) / F, (y[1] - o[1]) / F];
+      return new DOMMatrix([a, b, c, d, (x[0] + y[0] + z[0]) / 3, (x[1] + y[1] + z[1]) / 3]);
+    };
+    const move = (m, x, y) => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f];
+    // Alpha (0 to 1) of the image at a point of the screen, following object-fit and object-position.
+    const pixel = (i, x, y) => {
+      if (!i.file) return 1;
+      const [px, py] = move(i.local, x, y);
+      const s = i.style;
+      const n = (k) => parseFloat(s[k]) || 0;
+      const [w, h] = [i.e.clientWidth - n('paddingLeft') - n('paddingRight'), i.e.clientHeight - n('paddingTop') - n('paddingBottom')];
+      let [dw, dh] = [w, h];
+      if (s.objectFit !== 'fill' && i.e.naturalWidth) {
+        const [kx, ky] = [w / i.e.naturalWidth, h / i.e.naturalHeight];
+        const k = { cover: Math.max(kx, ky), contain: Math.min(kx, ky), none: 1 }[s.objectFit] ?? Math.min(1, kx, ky);
+        [dw, dh] = [i.e.naturalWidth * k, i.e.naturalHeight * k];
+      }
+      const [ox, oy] = s.objectPosition.split(' ').map((v, k) => (v.endsWith('%') ? ([w - dw, h - dh][k] * parseFloat(v)) / 100 : parseFloat(v) || 0));
+      const [u, v] = [(px - n('paddingLeft') - ox) / dw, (py - n('paddingTop') - oy) / dh];
+      if (u < 0 || v < 0 || u >= 1 || v >= 1) return 0;
+      return i.file.data[(Math.floor(v * i.file.h) * i.file.w + Math.floor(u * i.file.w)) * 4 + 3] / 255;
+    };
+    const steps = (a, b, gap, most) => {
+      const n = Math.max(2, Math.min(most, Math.ceil((b - a) / gap)));
+      return Array.from({ length: n + 1 }, (_, i) => a + (b - a) * Math.min(0.99, Math.max(0.01, i / n)));
+    };
+    const grid = (r) => {
+      const xs = steps(Math.max(0, r.left), Math.min(width, r.right), 12, 40);
+      return steps(Math.max(0, r.top), Math.min(height, r.bottom), 12, 40).flatMap((y) => xs.map((x) => [x, y]));
+    };
+    const meet = (a, b) => ({ left: Math.max(a.left, b.left), top: Math.max(a.top, b.top), right: Math.min(a.right, b.right), bottom: Math.min(a.bottom, b.bottom) });
+    const some = (r) => r.right > r.left && r.bottom > r.top;
+    // Asked at every step, not remembered: a class can add a ::before or ::after later.
+    const hasPseudo = (e) => ['::before', '::after'].some((k) => !['none', 'normal'].includes(css(e, k).content));
+    const REPLACED = 'canvas,video,iframe,object,embed,input,textarea,select,meter,progress,image,use,foreignObject';
+
+    // What an element paints: one function per kind, which gives the points of the screen to look at over an image box.
+    const paints = (e, s) => {
+      const list = [];
+      if (e instanceof SVGGeometryElement) {
+        const stroke = alpha(s.stroke) * Number(s.strokeOpacity) > FAINT && parseFloat(s.strokeWidth) > 0;
+        const fill = alpha(s.fill) * Number(s.fillOpacity) > FAINT;
+        if (!stroke && !fill) return list;
+        const m = e.getScreenCTM();
+        if (!m) return list;
+        if (stroke) {
+          let points;
+          list.push((box) => {
+            if (!points) {
+              const total = e.getTotalLength();
+              const scale = Math.sqrt(Math.abs(m.a * m.d - m.b * m.c)) || 1;
+              const n = Math.min(1500, Math.ceil((total * scale) / 6) + 1);
+              // Dashes: the hit test ignores them, so gaps are skipped here.
+              const unit = e.pathLength.baseVal > 0 ? total / e.pathLength.baseVal : 1;
+              let dash = s.strokeDasharray === 'none' ? [] : s.strokeDasharray.split(/[\s,]+/).map((v) => parseFloat(v) * unit);
+              if (dash.length % 2) dash = [...dash, ...dash];
+              const round = dash.reduce((a, b) => a + b, 0);
+              const drawn = (at) => {
+                if (!(round > 0)) return true;
+                let r = (((at + parseFloat(s.strokeDashoffset) * unit) % round) + round) % round;
+                for (let k = 0; k < dash.length; k++) { if (r < dash[k]) return k % 2 === 0; r -= dash[k]; }
+                return false;
+              };
+              points = [];
+              for (let k = 0; k < n; k++) {
+                const at = (total * (k + 0.5)) / n;
+                if (!drawn(at)) continue;
+                const q = e.getPointAtLength(at);
+                points.push(move(m, q.x, q.y));
+              }
+            }
+            return points.filter(([x, y]) => x >= box.left && x <= box.right && y >= box.top && y <= box.bottom);
+          });
+        }
+        if (fill) {
+          const back = m.inverse();
+          list.push((box) => grid(meet(e.getBoundingClientRect(), box)).filter(([x, y]) => e.isPointInFill(new DOMPoint(...move(back, x, y)))));
+        }
+        return list;
+      }
+      const texts = [...e.childNodes].filter((n) => n.nodeType === 3 && n.data.trim());
+      const ink = e instanceof SVGElement ? Math.max(alpha(s.fill) * Number(s.fillOpacity), alpha(s.stroke) * Number(s.strokeOpacity))
+        : Math.max(alpha(s.webkitTextFillColor), parseFloat(s.webkitTextStrokeWidth) > 0 ? alpha(s.webkitTextStrokeColor) : 0);
+      if (texts.length && ink > FAINT) {
+        list.push((box) => texts.flatMap((n) => {
+          const range = document.createRange();
+          range.selectNodeContents(n);
+          return [...range.getClientRects()].map((r) => meet(r, box)).filter(some).flatMap(grid);
+        }));
+      }
+      if (e.matches(REPLACED) || alpha(s.backgroundColor) > FAINT || s.backgroundImage !== 'none') {
+        list.push((box) => [...e.getClientRects()].map((r) => meet(r, box)).filter(some).flatMap(grid));
+      } else if (!(e instanceof SVGElement) || e.matches('svg')) {
+        const [t, r, b, l] = ['Top', 'Right', 'Bottom', 'Left'].map((k) => (alpha(s[`border${k}Color`]) > FAINT ? parseFloat(s[`border${k}Width`]) : 0));
+        if (t || r || b || l) {
+          list.push((box) => {
+            const m = matrix(e).inverse(); // local 0,0 is the inner corner of the border
+            const [L, T] = [-e.clientLeft, -e.clientTop];
+            const [R, B] = [L + (e.offsetWidth || e.clientWidth), T + (e.offsetHeight || e.clientHeight)];
+            const [xs, ys] = [steps(L, R, 6, 300), steps(T, B, 6, 300)];
+            const points = [];
+            if (t) points.push(...xs.map((x) => [x, T + t / 2]));
+            if (b) points.push(...xs.map((x) => [x, B - b / 2]));
+            if (l) points.push(...ys.map((y) => [L + l / 2, y]));
+            if (r) points.push(...ys.map((y) => [R - r / 2, y]));
+            return points.map(([x, y]) => move(m, x, y)).filter(([x, y]) => x >= box.left && x <= box.right && y >= box.top && y <= box.bottom);
+          });
+        }
+      }
+      // Where a ::before or ::after is cannot be asked: its element is looked up over the whole image.
+      if (hasPseudo(e)) list.push((box) => grid(box));
+      return list;
+    };
+    const declared = (e, img) => { for (let n = e; n && !n.contains(img); n = n.parentElement) if (n.hasAttribute('data-over')) return true; return false; };
+    const file = (e) => (e.currentSrc || e.src).startsWith('data:') ? 'data: image' : decodeURIComponent((e.currentSrc || e.src).split(/[?#]/)[0].split('/').pop());
+    const label = (e) => {
+      const own = e.closest('[id]');
+      const tag = e.tagName.toLowerCase();
+      const text = [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) ? ` "${e.textContent.trim().replace(/\s+/g, ' ').slice(0, 40)}"` : '';
+      const kind = e.classList.length ? `${tag}.${[...e.classList].join('.')}` : tag;
+      return own === e ? `${tag}#${e.id}` : (own ? `#${own.id} ${kind}` : kind) + text;
+    };
+
+    const found = new Map(); // what covers -> image -> steps
+    const hittable = document.head.appendChild(document.createElement('style'));
+    hittable.textContent = '*{pointer-events:auto!important}';
+    for (let step = 0; step * STEP < window.video.duration; step++) {
+      window.video.seek(step * STEP);
+      const images = [];
+      for (const e of document.querySelectorAll('img')) {
+        const box = meet(e.getBoundingClientRect(), { left: 0, top: 0, right: width, bottom: height });
+        const style = css(e);
+        if (!some(box) || style.visibility === 'hidden' || opacity(e) <= FAINT) continue;
+        const src = e.currentSrc || e.src;
+        if (!files.has(src)) files.set(src, await read(src));
+        images.push({ e, box, style, file: files.get(src), local: matrix(e), solid: opacity(e) > 0.99 });
+      }
+      if (!images.length) continue;
+      const shown = new Map(images.map((i) => [i.e, i]));
+      const opaque = new Map();
+      const solid = (e, x, y) => {
+        if (shown.has(e)) return shown.get(e).solid && pixel(shown.get(e), x, y) > 0.99;
+        if (!opaque.has(e)) opaque.set(e, !(e instanceof SVGElement) && alpha(css(e).backgroundColor) === 1 && opacity(e) > 0.99);
+        return opaque.get(e);
+      };
+      for (const e of document.body.querySelectorAll('*')) {
+        if (e.matches('img,script,style,template')) continue;
+        const targets = images.filter((i) => !declared(e, i.e));
+        if (!targets.length) continue;
+        const s = css(e);
+        if (s.visibility === 'hidden' || s.display === 'none') continue;
+        const kinds = paints(e, s);
+        if (!kinds.length || opacity(e) <= FAINT) continue;
+        for (const i of targets) {
+          let hit = false;
+          for (const points of kinds) {
+            for (const [x, y] of points(i.box)) {
+              if (pixel(i, x, y) < 0.2) continue;
+              const stack = document.elementsFromPoint(x, y);
+              const [top, under] = [stack.indexOf(e), stack.indexOf(i.e)];
+              if (top < 0 || under < 0) continue;
+              if (top > under) break; // the order of two elements is the same at every point
+              if (stack.slice(top + 1, under).some((n) => solid(n, x, y))) continue; // the image is already hidden there
+              hit = true;
+              break;
+            }
+            if (hit) break;
+          }
+          if (!hit) continue;
+          const [over, img] = [label(e), file(i.e)];
+          if (!found.has(over)) found.set(over, new Map());
+          const by = found.get(over);
+          if (!by.has(img)) by.set(img, new Set());
+          by.get(img).add(step);
+        }
+      }
+    }
+    hittable.remove();
+    const spans = (set) => {
+      const out = [];
+      for (const n of [...set].sort((a, b) => a - b)) {
+        if (out.length && n === out.at(-1)[1] + 1) out.at(-1)[1] = n; else out.push([n, n]);
+      }
+      return out.map(([a, b]) => (a === b ? `${(a * STEP).toFixed(1)}` : `${(a * STEP).toFixed(1)}-${(b * STEP).toFixed(1)}`)).join(', ');
+    };
+    return [...found].map(([over, by]) => `${over} paints over ${[...by].map(([img, set]) => `${img} at ${spans(set)} s`).join('; ')}: put it behind, or declare it with data-over`);
+  }, { width, height });
+}
+
 const frame = async (page, t) => {
   await page.evaluate((s) => window.video.seek(s), t);
   return page.screenshot({ type: 'jpeg', quality: 95 });
@@ -178,24 +407,15 @@ async function stills(page, duration) {
 }
 
 // Everything is written in video/work/ and moved to media/ at the end: a render that fails leaves the previous video as it was.
-async function render(page, { duration, poster }, total, voice) {
+async function render(page, poster, total, sound) {
   mkdirSync(work, { recursive: true });
-  const score = track(duration);
-  (await import(pathToFileURL(join(piece, 'video', 'score.mjs')).href)).default(score, duration);
-  writeFileSync(join(work, 'score.wav'), wav(score));
-
+  const heard = master(sound, work); // a sound that cannot be right stops here, before the frames are drawn
   const cover = await frame(page, poster);
   writeFileSync(join(work, 'poster.jpg'), cover);
-  const out = join(work, 'video.mp4');
-  const LOUD = 'loudnorm=I=-16:TP=-1.5:LRA=11';
-  // With narration the music drops to a bed and ducks further while someone speaks.
-  const sound = voice
-    ? ['-i', voice, '-filter_complex', `[2:a]aresample=48000,aformat=channel_layouts=stereo,apad,asplit[v][key];[1:a]aresample=48000,volume=0.5[m];[m][key]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=350[bed];[bed][v]amix=inputs=2:duration=first:normalize=0,${LOUD}[a]`, '-map', '0:v', '-map', '[a]']
-    : ['-af', LOUD];
+  const picture = join(work, 'picture.mp4');
   ffmpeg = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(FPS), '-i', '-',
-    '-i', join(work, 'score.wav'), ...sound, '-ar', '48000',
     '-vf', 'scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
-    '-c:v', 'libx264', '-crf', '18', '-preset', 'medium', '-threads', '4', '-c:a', 'aac', '-b:a', '192k', '-t', String(duration), '-movflags', '+faststart', out],
+    '-c:v', 'libx264', '-crf', '18', '-preset', 'medium', '-threads', '4', picture],
   { stdio: ['pipe', 'inherit', 'inherit'] });
   let over = false;
   const done = new Promise((r) => {
@@ -217,37 +437,57 @@ async function render(page, { duration, poster }, total, voice) {
   if (reason) fail(reason);
   await settled();
 
-  const info = JSON.parse(probe('-count_packets', '-show_entries', 'stream=codec_type,nb_read_packets:format=duration,size', '-of', 'json', out));
-  const frames = Number(info.streams.find((s) => s.codec_type === 'video')?.nb_read_packets);
-  if (frames !== total) fail(`${out} has ${frames} frames, expected ${total}`);
-  if (!info.streams.some((s) => s.codec_type === 'audio')) fail(`${out} has no sound`);
-  const media = join(piece, 'media');
+  const frames = framesOf(picture);
+  if (frames !== total) fail(`${picture} has ${frames} frames, expected ${total}`);
+  finish(picture, total, sound, heard);
+  rmSync(picture);
+  renameSync(join(work, 'poster.jpg'), join(piece, 'media', 'poster.jpg'));
+}
+
+const framesOf = (file) => Number(probe('-select_streams', 'v:0', '-count_packets', '-show_entries', 'stream=nb_read_packets', '-of', 'csv=p=0', file).split(',')[0]);
+
+function finish(picture, total, sound, mastered) {
+  mkdirSync(work, { recursive: true });
+  const out = join(work, 'video.mp4');
+  const heard = mount(sound, picture, out, work, mastered);
+  const [media, { size: bytes }] = [join(piece, 'media'), statSync(out)];
   mkdirSync(media, { recursive: true });
-  renameSync(join(work, 'poster.jpg'), join(media, 'poster.jpg'));
   renameSync(out, join(media, 'video.mp4'));
-  console.log(`${join(media, 'video.mp4')}: ${frames} frames, ${Number(info.format.duration).toFixed(2)} s, ${(info.format.size / 1e6).toFixed(1)} MB`);
+  console.log(`${join(media, 'video.mp4')}: ${total} frames, ${(total / FPS).toFixed(2)} s, ${(bytes / 1e6).toFixed(1)} MB; ${heard}`);
 }
 
 async function main() {
   browser = await playwright().chromium.launch();
   const page = await open();
-  const video = await page.evaluate(() => ({ duration: window.video.duration, poster: window.video.poster }));
-  const { duration, poster } = video;
+  const video = await page.evaluate(() => ({
+    duration: window.video.duration, poster: window.video.poster, cuts: typeof CUTS === 'undefined' ? null : CUTS,
+  }));
+  const { duration, poster, cuts } = video;
   if (!Number.isFinite(duration) || duration <= 0) fail(`window.video.duration is ${duration}; it must be a number of seconds greater than 0`);
   if (!Number.isFinite(poster) || poster < 0 || poster >= duration) fail(`window.video.poster is ${poster}; it must be a second from 0 to less than ${duration}`);
   if (mode === 'stills') return stills(page, duration);
 
   const total = Math.round(duration * FPS);
-  const voice = ['wav', 'flac', 'ogg', 'mp3'].map((x) => join(piece, 'video', `voice.${x}`)).find(existsSync);
-  const issues = await check(page);
+  if (mode === 'brief') return console.log(request(piece, basename(piece), total / FPS, cuts));
+  const film = join(piece, 'media', 'video.mp4');
+  if (mode === 'mix') {
+    if (!existsSync(film)) fail(`${film} does not exist: render it first`);
+    if (framesOf(film) !== total) fail(`${film} has ${framesOf(film)} frames and the page ${total}: render it again`);
+  }
+  const issues = mode === 'mix' ? [] : [...await check(page), ...await covers(page)];
   await settled();
-  if (voice) {
-    const spoken = Number(probe('-show_entries', 'format=duration', '-of', 'csv=p=0', voice));
-    if (!(spoken <= duration)) issues.push(`${voice} lasts ${spoken.toFixed(1)} s and the video ${duration} s: the end would be cut`);
+  const sound = await prepare(piece, total / FPS, cuts);
+  for (const w of sound.warnings) console.error(`warning: ${w}`);
+  issues.push(...sound.issues);
+  // Only here: an old video must not stop `render` or `mix` from making it again.
+  if (mode === 'check' && existsSync(film)) {
+    const old = verify(film, sound.silent).issues;
+    if (old.length) issues.push(`${film}: ${old.join(', ')}; render it again, or mix`);
   }
   if (issues.length) fail(`${issues.length} to fix\n- ${issues.join('\n- ')}`);
+  if (mode === 'mix') return finish(film, total, sound);
   console.log(`check OK: ${duration} s, ${total} frames, ${width}x${height}`);
-  return mode === 'render' ? render(page, video, total, voice) : undefined;
+  return mode === 'render' ? render(page, poster, total, sound) : undefined;
 }
 
 let error;
