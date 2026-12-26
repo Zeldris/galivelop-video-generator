@@ -466,3 +466,21 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: a: imagen comprobada; lo que falta es tu oído, sobre todo el volumen, porque la música suena unos 4 dB más fuerte que cuando la elegiste y lleva los picos recortados
 - Answer: a
 - Answered: 2026-12-26
+
+## Q-58
+- Refs: GVV-4
+- Status: answered
+- Asked: 2026-12-26
+- Question: ¿Qué se hace con la retro de la 0.1.0 (docs/records/retro-2026-12-26-0.1.0.md): P1 pruebas en paralelo, P2 bitácora sin avisos cerrados, P3 copia de los vídeos en la SD, P4 barrido de imagenes.py, y W1 a W3 para el flujo?
+- Recommendation: Sí a las siete: P1 a P4 como tareas de la 0.2.0 y la 0.3.0, sin frenar el paso a main; W1 a W3, al flujo
+- Answer: ok
+- Answered: 2026-12-26
+
+## Q-59
+- Refs:
+- Status: answered
+- Asked: 2026-12-26
+- Question: ¿Aceptamos la petición P-cj8xxg de galivelop-evaluator, definir el motivo animado de su marca?
+- Recommendation: Aceptarla: es solo un párrafo, sin vídeo, y encaja con nuestro papel de diseño
+- Answer: ok
+- Answered: 2026-12-26

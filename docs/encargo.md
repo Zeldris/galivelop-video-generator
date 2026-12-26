@@ -28,7 +28,7 @@ Quien pide es el cliente: los tipos, duraciones, tamaños y destinos de abajo so
 | `presentation`, `workshop`, `release`, `demo`, `figure`, `commercial`, `brand`, `internal` | Los cortos de [`TYPES.md`](../.claude/skills/gw-media-video/TYPES.md) | los de esa tabla |
 
 La voz se calcula a 2,3 palabras por segundo: si el guion no cabe en la duración, el vídeo dura lo que la voz, y se avisa.
-Un campo que no está en el formato no se descarta: se avisa y se lee como nota.
+Un campo que no está en el formato no se descarta: se avisa y se lee como nota. Un texto en un idioma que no está en `languages` también se avisa.
 
 **Qué no comprueba:** que un hecho sea cierto, que la fuente exista ni que el guion sea bueno. Eso se mira al hacer la Hoja.
 

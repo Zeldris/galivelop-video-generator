@@ -50,6 +50,9 @@ Toda la línea `0.x` es **beta**: puede romper contratos. `1.0.0` es la primera 
 | GVV-41 | Clip «It drew a coin», 26 s, en, sin voz, Mastodon y Discord (`P-7yh927`) | aceptado el 2026-12-24: montaje mudo antes del 5 de enero; el final, antes del 9, con su música |
 | GVV-42 | «La misma escena, cuatro veces», 28 s, LinkedIn (`P-d7sjvz`) | aceptado el 2026-12-24: entrega antes del 24 de enero; espera ilustración, música y voz |
 | GVV-43 | «La misma voz, otra receta», 32 s, LinkedIn y Short vertical (`P-fvh06d`) | aceptado el 2026-12-24: entrega antes del 25 de enero; espera los audios y sus datos de tono |
+| GVV-45 | Bitácora sin los avisos de `gvsd` ya cerrados, que pasan a `docs/records/` (retro de la 0.1.0, P2) | pendiente |
+| GVV-46 | Segunda copia de los vídeos aprobados en la SD, con huellas comparadas y sin borrar nada (retro de la 0.1.0, P3; A-ft2drk) | pendiente |
+| GVV-47 | Motivo animado de la marca de Galivelop Evaluator, en un párrafo (`P-cj8xxg`) | hecho (2026-12-26; `docs/motivos.md`) |
 
 **Se cierra** con el vídeo de Tarkor aprobado y su nota en el Marcador.
 
@@ -58,7 +61,8 @@ Toda la línea `0.x` es **beta**: puede romper contratos. `1.0.0` es la primera 
 | Id | Tarea | Estado |
 |---|---|---|
 | GVV-7 | Comprobar contraste, tamaño de letra, zonas seguras y destellos | pendiente |
-| GVV-8 | Hallazgos leves de las revisiones (`docs/records/pending.md`) | pendiente |
+| GVV-44 | Pruebas por módulos y en paralelo, con tope de procesos (retro de la 0.1.0, P1) | pendiente |
+| GVV-8 | Hallazgos leves de las revisiones (`docs/records/pending.md`). Primero, los 4 de `scripts/imagenes.py` (retro de la 0.1.0, P4) | pendiente |
 | GVV-13 | Variantes 9:16 y 1:1 | pendiente |
 
 **Se cierra** con un vídeo real entregado también en vertical, con todas las comprobaciones pasadas.
