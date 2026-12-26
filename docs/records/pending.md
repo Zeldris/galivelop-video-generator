@@ -30,3 +30,5 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - Flujo: `ci-status.py --failed` no pudo leer un registro con secuencias de escape, y el `pre-commit` mete el ledger en el commit y lo deja otra vez modificado.
 - Revisión de GVV-40, leve: la cartela solo rechaza la música muda entera; un tramo largo en silencio dentro de ella pasa sin aviso.
 - Revisión de GVV-40, leve: con `video/score.mjs`, la cartela manda a `video.mjs brief`, que pide la duración del vídeo y no la del montaje (2,7 s más): la música llega corta y se rechaza.
+- Revisión de cierre de la 0.1.0, leve: `scripts/encargo.py`: `"facts": null` en una escena se contesta como «usa el hecho «None»».
+- Revisión de cierre de la 0.1.0, leve: `scripts/encargo.py`: un tipo que no es de la guía y sin `size` pasa sin preguntar el tamaño, aunque `docs/encargo.md` dice «sin él, el normal del tipo» y ahí no hay tipo.

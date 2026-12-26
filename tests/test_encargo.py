@@ -73,6 +73,10 @@ class Encargo(unittest.TestCase):
         self.advises("`publico` no está en el formato", publico="todos")
         self.advises("Escena 1: `dice` no está en el formato", scenes=[{"shows": "x", "dice": {"es": "hola"}}])
         self.advises("Hecho 1: `nota` no está en el formato", facts=[{**EXAMPLE["facts"][0], "nota": "x"}])
+        self.advises("Escena 1: `screen` trae «en», que no está en `languages`",
+                     scenes=[{"shows": "x", "screen": {"es": "a", "en": "b"}}])
+        self.advises("Escena 1: `says` trae «en», que no está en `languages`", voice=True,
+                     scenes=[{"shows": "x", "says": {"es": "a", "en": "b"}}])
 
     def test_facts_and_scenes(self):
         fact = EXAMPLE["facts"][0]

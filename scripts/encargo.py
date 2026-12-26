@@ -142,6 +142,8 @@ def check(order):
             if not isinstance(texts, dict):
                 out.append(f"Escena {n}: `{key}` va por idioma, por ejemplo {{\"es\": \"…\"}}.")
                 continue
+            advice.extend(f"Escena {n}: `{key}` trae «{language}», que no está en `languages`: no saldrá en el vídeo. ¿Lo añadimos?"
+                          for language in sorted(set(texts) - set(languages)))
             for language in languages:
                 if not text(texts.get(language)):
                     out.append(f"Escena {n}: falta `{key}` en «{language}».")
