@@ -534,35 +534,45 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-60
 - Refs: GVV-32
-- Status: open
+- Status: answered
 - Asked: 2026-12-26
 - Question: ¿Entra también en esta tarea montar trozos de vídeo grabado (partidas, pantallas), con su corte y la espera recortada avisada en pantalla? a) sí, aquí; b) no, en una tarea aparte antes de Tarkor
 - Recommendation: a: el motor hoy no sabe meter vídeo grabado, y las escenas 6, 8 y 9 de Tarkor son partida grabada
+- Answer: a
+- Answered: 2026-12-26
 
 ## Q-61
 - Refs: GVV-32
-- Status: open
+- Status: answered
 - Asked: 2026-12-26
 - Question: En un tráiler con voz, ¿quién marca los cortes? a) la voz; la música se ajusta a ella y solo los golpes importantes caen en su pulso. Sin voz, manda la música; b) siempre la música, y la voz se coloca en los huecos
 - Recommendation: a: en un tráiler narrado se tiene que entender lo que se dice; la música se pide con esos tiempos y los golpes fuertes caen en su pulso
+- Answer: a
+- Answered: 2026-12-26
 
 ## Q-62
 - Refs: GVV-32
-- Status: open
+- Status: answered
 - Asked: 2026-12-26
 - Question: ¿Qué ambiente se hace aquí y qué se pide? a) aquí, lo que no tiene forma propia: polvo, niebla, lluvia, chispas, luz que cambia. Todo lo que sea un dibujo (nubes, fuego, criaturas) se pide por capas al generador de imágenes o al de animación; b) todo el ambiente se pide fuera
 - Recommendation: a: respeta la norma de que aquí se anima en 2D y lo dibujado se pide a su repo
+- Answer: a
+- Answered: 2026-12-26
 
 ## Q-63
 - Refs: GVV-32
-- Status: open
+- Status: answered
 - Asked: 2026-12-26
 - Question: El estilo aprobado prohíbe los cortes secos y las sacudidas. ¿Qué se permite en un tráiler? a) cortes secos al ritmo y un empujón corto de cámara en los golpes; siguen fuera las sacudidas y los destellos; b) además, sacudidas cortas; c) nada nuevo: solo cámara y barridos
 - Recommendation: a: da ritmo de cine sin marear, y los destellos rápidos pueden hacer daño a personas con epilepsia
+- Answer: a
+- Answered: 2026-12-26
 
 ## Q-64
 - Refs: GVV-32
-- Status: open
+- Status: answered
 - Asked: 2026-12-26
 - Question: ¿Con qué se prueba, si los dibujos de Tarkor aún no están? a) una muestra interna de 15-20 s con el faro de noche: pedir el dibujo por capas a galivelop-image-generator y la música a galivelop-music-generator; b) esperar a Tarkor y probarlo en sus escenas 1 a 4; c) una muestra muda con formas sencillas
 - Recommendation: a: prueba todo a la vez, no espera a Tarkor, y el faro por capas sirve luego para los vídeos del taller
+- Answer: a
+- Answered: 2026-12-26
