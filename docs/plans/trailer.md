@@ -37,15 +37,16 @@ de `t`, como el resto. El pulso y los clips tocan además `sound.mjs` y `video.m
 distancia `q` del centro, en una capa de profundidad `d`, se ve a `(q·d − X) / (D + d − 1)` del centro. Con `d = 1` es `kit.camera`; con una `d` muy
 grande, el cielo no se mueve.
 
-**Cómo se monta** (lo contrario es un error que dice qué poner; va a `FORMAT.md` en el paso 5):
+**Cómo se monta** (lo contrario es un error que dice qué poner; está en `TRAILER.md`, en la skill):
 
-- `layers`: el mundo es HTML y no es `static`. Cada hijo directo es una capa HTML o `<svg>`, `position: absolute`, con `data-depth` y sin `transform`,
-  `scale`, `translate` ni `rotate` propios (van en un elemento de dentro). Nada de 3D. Se llama después de lo que mueva la escena o los dibujos. Con `kit.show`
+- `layers`: el mundo es HTML y no es `static`. Cada hijo directo es una capa HTML o `<svg>`, `position: absolute`, con `data-depth` y sin
+  `scale`, `translate` ni `rotate` propios. `layers` escribe su `transform` encima
+  del que tuviera, sin avisar: uno propio va en un elemento de dentro. Nada de 3D. Se llama después de lo que mueva la escena o los dibujos. Con `kit.show`
   en la escena, `y: 0`, o se ve el borde.
 - `push`: sobre el mundo o un envoltorio HTML `position: absolute`, dentro de escenas absolutas; nunca sobre una capa, y sin `scale` ni `translate`
   propios. Una vez por elemento, y después de `camera` o `show`. `dur`, 0,4 s; `hits` vacío es un error. El límite de 1,25 no cuenta el empujón.
 
-**`ambient`: qué admite** (lo demás es un error que dice qué poner; va a `FORMAT.md` en el paso 5):
+**`ambient`: qué admite** (lo demás es un error que dice qué poner; está en `TRAILER.md`, en la skill):
 
 - Un `<canvas>` por ambiente, encima de la escena y con ancho y alto en CSS (`inset: 0` no estira un lienzo); la función le da los píxeles de su caja,
   antes de cualquier `transform`. Si la caja depende de esos píxeles, error.
