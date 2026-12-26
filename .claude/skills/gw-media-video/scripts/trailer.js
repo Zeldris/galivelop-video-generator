@@ -543,6 +543,7 @@
   // scene, since where everything is comes from them and t. Before or after kit.scenes is the same: a canvas that scenes
   // hides is measured and drawn as if shown, because scenes may be about to show it, so its frame is right in any order.
   // It costs its time there too; before `from` and from `to` on it costs almost nothing. One hidden by a style sheet is skipped.
+  const sized = new WeakSet();
   const ambient = (t, sel, kind, opts = {}) => {
     finite('ambient', 't', t);
     if (!Object.hasOwn(kinds, kind)) fail('ambient', `kind is ${typeof kind === 'string' ? `"${kind}"` : String(kind)}, it is one of ${Object.keys(kinds).join(', ')}`);
@@ -563,7 +564,16 @@
       if (!g) fail('ambient', `${tag(e)} is already used with another kind of context: give ambient its own <canvas>`);
       return g;
     });
-    const boxes = bare(list, () => list.map((e) => (laidOut(e) ? sizes('ambient', e) : null)));
+    const boxes = bare(list, () => list.map((e) => {
+      if (!laidOut(e)) return null;
+      if (!sized.has(e)) {
+        // A box that follows the pixels of the canvas would change with each size written to it: two shapes, one box.
+        const [one, other] = [1, 3].map((w) => { Object.assign(e, { width: w, height: 1 }); return sizes('ambient', e); });
+        if (one.W !== other.W || one.H !== other.H) fail('ambient', `the size of ${tag(e)} comes from its own pixels: give it both width and height in CSS (inset does not stretch a canvas)`);
+        sized.add(e);
+      }
+      return sizes('ambient', e);
+    }));
     // At 0 there is no scene before it to come from.
     const k = t < from || t >= to ? 0 : Math.min(from <= 0 ? 1 : smooth((t - from) / 0.5), smooth((to - t) / 0.5));
     const bits = [...new Uint32Array(new Float64Array([seed + 0]).buffer)];

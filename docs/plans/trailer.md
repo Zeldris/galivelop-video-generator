@@ -47,7 +47,8 @@ grande, el cielo no se mueve.
 
 **`ambient`: qué admite** (lo demás es un error que dice qué poner; va a `FORMAT.md` en el paso 5):
 
-- Un `<canvas>` por ambiente, encima de la escena y con su tamaño en CSS; la función le da los píxeles de su caja, antes de cualquier `transform`.
+- Un `<canvas>` por ambiente, encima de la escena y con ancho y alto en CSS (`inset: 0` no estira un lienzo); la función le da los píxeles de su caja,
+  antes de cualquier `transform`. Si la caja depende de esos píxeles, error.
   Tamaños y velocidades van con el alto del lienzo.
 - `amount`, de 0 a 1 (0,5 por defecto). `wind`, de -1 (izquierda) a 1 (derecha); 0 es aire quieto. `color`, cualquier color de CSS; cada clase trae el suyo.
   `seed`, un número. Los cuatro son fijos en la escena: de ellos y de `t` sale dónde está cada cosa, y cambiar el viento a mitad la hace saltar.

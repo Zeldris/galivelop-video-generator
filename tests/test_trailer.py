@@ -466,6 +466,12 @@ check('no mote pops', () => {
   air(0, 'dust', { amount: 1 }); let last = data('c');
   for (let f = 1; f < 300; f++) { air(f / 30, 'dust', { amount: 1 }); const now = data('c'); let most = 0; for (let i = 3; i < now.length; i += 4) most = Math.max(most, Math.abs(now[i] - last[i])); over(50, most, `frame ${f}`); last = now; }
 });
+check('no spark pops when it is born or dies', () => {
+  // Steps so short that none has time to move: in them, dozens are born and die.
+  let last, worst = 0;
+  for (let f = 0; f < 400; f++) { air(3 + f / 1000, 'sparks', { amount: 1 }); const now = data('c'); if (last) for (let i = 3; i < now.length; i += 4) worst = Math.max(worst, Math.abs(now[i] - last[i])); last = now; }
+  over(45, worst, 'the largest change');
+});
 """)
 
     def test_ambient_is_the_same_in_two_pages(self):
@@ -481,12 +487,14 @@ throw new Error('PRINTS ' + JSON.stringify({times}.map((t) => [t, KINDS.map((k) 
         body = (canvas("c") + '<div style="position:absolute;transform:scale(.5) rotate(9deg)">' + canvas("scaled", "width:200px;height:100px;padding:10px;border:5px solid;transform:scale(3)")
                 + canvas("boxed", "width:200px;height:100px;padding:10px;box-sizing:border-box") + "</div>" + canvas("fraction", "width:100.6px;height:50.4px")
                 + canvas("flat", "width:0;height:50px") + '<canvas id="plain" width="90" height="40"></canvas>'
+                + "".join(f'<canvas id="{name}" width="90" height="160" style="position:absolute;{css}"></canvas>' for name, css in (
+                    ("wide", "width:33.3%"), ("high", "height:50%"), ("inset", "inset:0"), ("ratio", "width:90px;aspect-ratio:2/1")))
                 + "".join(f'<div id="s{i}" style="position:absolute">{canvas(f"k{i}")}</div>' for i in (1, 2))
                 + "<style>.gone{display:none}</style>" + canvas("sheet").replace("<canvas", '<canvas class="gone"') + canvas("gl") + "<p id='text'>hola</p>")
         self.page(body, PIXELS + """
 const size = (id) => [el(id).width, el(id).height];
 check('its size is that of its box, before transforms', () => {
-  for (const [id, want] of [['c', [320, 180]], ['scaled', [200, 100]], ['boxed', [180, 80]], ['fraction', [101, 50]], ['plain', [90, 40]]]) { air(1, 'fog', {}, id); air(2, 'fog', {}, id); eq(size(id), want, id); over(mean(id), 0, id); }
+  for (const [id, want] of [['c', [320, 180]], ['scaled', [200, 100]], ['boxed', [180, 80]], ['fraction', [101, 50]], ['ratio', [90, 45]]]) { air(1, 'fog', {}, id); air(2, 'fog', {}, id); eq(size(id), want, id); over(mean(id), 0, id); }
   air(1, 'fog', {}, 'flat');
   el('c').style.width = '200px'; air(1, 'dust'); eq(size('c'), [200, 180]); el('c').style.width = '320px'; air(1, 'dust'); eq(size('c'), [320, 180]);
 });
@@ -526,6 +534,7 @@ check('errors', () => {
   throws(go({}, 'dust', '#nope'), 'ambient: "#nope" finds nothing');
   throws(go({}, 'dust', '#text'), 'ambient: <p#text> is not a <canvas>: lay one over the scene');
   el('gl').getContext('bitmaprenderer'); throws(go({}, 'dust', '#gl'), 'ambient: <canvas#gl> is already used with another kind of context');
+  for (const id of ['plain', 'wide', 'high', 'inset']) for (const again of [1, 2]) throws(go({}, 'dust', `#${id}`), `ambient: the size of <canvas#${id}> comes from its own pixels: give it both width and height in CSS`);
   throws(go({}, 'snow'), 'ambient: kind is "snow", it is one of dust, fog, rain, sparks');
   throws(go({}, 'toString'), 'ambient: kind is "toString"'); throws(() => kit.ambient(1, '#c'), 'ambient: kind is undefined');
   throws(go({ speed: 2 }), 'ambient: there is no option "speed": they are amount, wind, color, seed, from and to');
