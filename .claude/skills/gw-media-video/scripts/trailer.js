@@ -532,7 +532,7 @@
   };
 
   // Air over a scene, in a <canvas> laid over it: dust, fog, rain or sparks. One kind per canvas: each call clears it and
-  // draws second t, at the size of its box before any transform. `amount`, `wind` and `seed` stay the same for the whole
+  // draws second t, at the size of its box before any transform. `wind` and `seed` stay the same for the whole
   // scene, since where everything is comes from them and t. Before or after kit.scenes is the same: a canvas that scenes
   // hides is measured and drawn as if shown, because scenes may be about to show it, so its frame is right in any order.
   // It costs its time there too; before `from` and from `to` on it costs almost nothing. One hidden by a style sheet is skipped.

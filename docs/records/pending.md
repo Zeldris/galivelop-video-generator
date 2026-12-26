@@ -51,3 +51,7 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - Revisión de los clips, leve: `video.mjs`, regla 7: un degradado, un fondo con `url()` o un `<canvas>` opacos encima de la toma o del aviso no cuentan como tapar.
 - Revisión de los clips, leve: `tests/test_clips.py`: sin prueba propia `tpad`, la duración del flujo, `decoding`, `loading`, la segunda llamada con la imagen ya completa, la subida de `VERSION` y que volver atrás en la toma no pida aviso.
 - Clips (GVV-32, 2026-12-26): sin probar con grabaciones de OBS ni de móvil, ni `mix` y `brief` con clips. Con una toma real de 2560x1440, 5 s a 1920x1080: render de 52 s con ella y 14 s sin ella.
+- Cierre del tráiler (GVV-32, 2026-12-26), leve: `trailer.js`: `push` acepta en silencio una opción mal escrita; `ambient` y `clip` la rechazan.
+- Muestra del tráiler (GVV-32): con capas de 3840 px en un cuadro de 1920, la cámara no baja de 768 px de ancho para el faro (profundidad 1) ni de 1114 para las rocas a 0,7: en el plano de la linterna, las rocas se quitan o llevan `data-soft`.
+- Revisión del hueco de las tomas, leve: `video.mjs`, `gap`: si `kit.wipe` esconde una toma `data-fill` que aún corre, el error culpa al clip.
+- Hueco de las tomas: uno más corto que 0,1 s pasa `check` y lo para `render`, que mira cada fotograma. No sale ningún vídeo con él.
