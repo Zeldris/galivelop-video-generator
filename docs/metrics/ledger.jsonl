@@ -773,3 +773,4 @@
 {"agent":"main","branch":"claude/0.2.0-esquemas","cacheRead":604732,"cacheWrite":16054,"date":"2026-12-27","input":12,"model":"claude-sonnet-5-6","output":3843,"recorded":"2026-12-27T17:57:01Z","refs":["GVV-51"],"session":"085ff5fb"}
 {"agent":"gw-worker","branch":"claude/0.2.0-esquemas","cacheRead":1069667,"cacheWrite":77811,"date":"2026-12-27","input":28,"model":"claude-sonnet-5-6","output":22912,"recorded":"2026-12-27T18:07:34Z","refs":["GVV-51"],"session":"085ff5fb"}
 {"agent":"main","branch":"claude/0.2.0-esquemas","cacheRead":262923,"cacheWrite":2141,"date":"2026-12-27","input":6,"model":"claude-sonnet-5-6","output":317,"recorded":"2026-12-27T18:07:34Z","refs":["GVV-51"],"session":"085ff5fb"}
+{"agent":"main","branch":"claude/0.2.0-esquemas","cacheRead":401340,"cacheWrite":3019,"date":"2026-12-27","input":6,"model":"claude-sonnet-5-6","output":1273,"recorded":"2026-12-27T18:07:56Z","refs":["GVV-51"],"session":"085ff5fb"}

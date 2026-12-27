@@ -18,7 +18,7 @@ una bitácora, unas reglas
 y unos ganchos de Git.
 
 5
-00:00:16,315 --> 00:00:18,115
+00:00:16,316 --> 00:00:18,116
 Vamos a verlo con un cambio pequeño.
 
 6
@@ -49,11 +49,11 @@ de descuento a partir de tres productos.
 El agente lo escribe y hace el commit.
 
 12
-00:00:43,434 --> 00:00:45,328
+00:00:43,437 --> 00:00:45,331
 Rechazado: falta decir el siguiente paso.
 
 13
-00:00:45,395 --> 00:00:46,720
+00:00:45,398 --> 00:00:46,720
 Lo añade, y entra.
 
 14
@@ -120,7 +120,7 @@ a otro agente le pides
 que lea la bitácora.
 
 28
-00:01:29,660 --> 00:01:31,142
+00:01:29,660 --> 00:01:31,140
 Es libre y está en GitHub.
 
 29

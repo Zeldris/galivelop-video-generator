@@ -43,7 +43,7 @@ writeFileSync(join(VIDEO, 'cuts.js'), `// Generado por montar.mjs a partir de la
 const have = wavs.map((f, i) => [f, i]).filter(([f]) => existsSync(f));
 const out = join(VIDEO, 'voice.wav');
 run('ffmpeg', ['-v', 'error', '-y', ...have.flatMap(([f]) => ['-i', f]), '-filter_complex',
-  `${have.map(([, i], n) => `[${n}:a]aresample=48000,adelay=${Math.round((start[i] + ANTES) * 1000)}:all=1[a${n}]`).join(';')};${have.map((_, n) => `[a${n}]`).join('')}amix=inputs=${have.length}:normalize=0,apad=whole_dur=${end}[a]`,
+  `${have.map(([, i], n) => `[${n}:a]aresample=24000,adelay=${Math.round((start[i] + ANTES) * 1000)}:all=1[a${n}]`).join(';')};${have.map((_, n) => `[a${n}]`).join('')}amix=inputs=${have.length}:normalize=0,apad=whole_dur=${end}[a]`,
   '-map', '[a]', '-t', String(end), '-ac', '1', '-c:a', 'pcm_s16le', '-bitexact', out]);
 
 // Pausas largas: los huecos de las frases que faltan y los márgenes de las entregadas. Se declaran; no se rellenan.
