@@ -1,0 +1,29 @@
+{
+  "promise": "Un desarrollador entiende que Galivelop-workflow deja en su repositorio el estado del trabajo, para que otra sesión siga donde iba, y frena lo que no pasa las pruebas o no se ha revisado",
+  "thumbnail": { "text": "SIGUE DONDE IBA", "shows": ["mar", "ventanas"] },
+  "scenes": [
+    { "id": "corte", "from": 0, "to": 8.2, "adds": "el problema: la sesión se corta y la nueva pregunta por dónde iba", "shows": ["mar", "ventanas"] },
+    { "id": "carpeta", "from": 8.2, "to": 18.4, "adds": "el nombre y qué deja en el repositorio: reglas, bitácora y ganchos", "shows": ["mar", "carpeta"] },
+    { "id": "instalar", "from": 18.4, "to": 34.9, "adds": "cómo se instala: clonar, pedirlo al agente y qué averigua", "shows": ["instalar"] },
+    { "id": "commit", "from": 34.9, "to": 47.1, "adds": "el primer freno: un commit sin siguiente paso se rechaza y con él entra", "shows": ["codigo", "commit"] },
+    { "id": "pruebas", "from": 47.1, "to": 56.1, "adds": "el segundo freno: una prueba rota impide la subida", "shows": ["push"] },
+    { "id": "relevo", "from": 56.1, "to": 69.1, "adds": "tras /clear la conversación se borra y vuelven el siguiente paso y el check", "shows": ["bitacora", "recuperado"] },
+    { "id": "main", "from": 69.1, "to": 77.3, "adds": "arreglado sube a la rama, pero a main sin revisar no entra", "shows": ["codigo", "subidas"] },
+    { "id": "limites", "from": 77.3, "to": 88.1, "adds": "los límites: los ganchos se saltan y la recuperación automática es de Claude Code", "shows": ["limites"] },
+    { "id": "cierre", "from": 88.1, "to": 96, "adds": "dónde está y con qué licencia", "shows": ["mar", "cierre"] }
+  ],
+  "images": {
+    "mar": { "origin": "gvig", "source": "Portal-Galivelop/public/proyectos/galivelop-workflow/portada.webp (entrega q1779 de gvig)", "file": "video/img/portada.webp", "repeat": "es la portada del proyecto: abre, presenta el nombre y cierra" },
+    "ventanas": { "origin": "montage", "source": "video/index.html", "why": "una sesión que se corta no tiene salida real; son ventanas sin texto inventado" },
+    "carpeta": { "origin": "montage", "source": "video/index.html", "why": "tres nombres de archivo que tienen que leerse nítidos" },
+    "instalar": { "origin": "montage", "source": "video/index.html", "why": "orden, frase y lo que infiere apply.md: texto de sheet.md" },
+    "codigo": { "origin": "capture", "source": "2026-12-guia/es-4-tienda-mal.py y es-7-tienda-bien.py", "repeat": "es el mismo archivo antes y después del arreglo" },
+    "commit": { "origin": "capture", "source": "2026-12-guia/es-4a.txt y es-4b.txt, recortadas" },
+    "push": { "origin": "capture", "source": "2026-12-guia/es-5.txt, recortada" },
+    "bitacora": { "origin": "capture", "source": "2026-12-guia/es-6.txt, la bitácora, en filas" },
+    "recuperado": { "origin": "capture", "source": "2026-12-guia/es-6.txt, salida de recover.py --state, recortada" },
+    "subidas": { "origin": "capture", "source": "2026-12-guia/es-7b.txt y es-7c.txt, recortadas" },
+    "limites": { "origin": "montage", "source": "video/index.html", "why": "es una orden y una nota sobre qué no cubre" },
+    "cierre": { "origin": "montage", "source": "video/index.html", "why": "dirección y licencia: texto" }
+  }
+}

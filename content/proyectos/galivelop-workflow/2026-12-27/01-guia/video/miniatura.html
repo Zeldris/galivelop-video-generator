@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Guía de Galivelop-workflow</title><style>
+@font-face{font-family:T;src:url(fonts/BigShouldersDisplay.ttf);font-weight:100 900}
+@font-face{font-family:M;src:url(fonts/JetBrainsMono.ttf);font-weight:100 800}
+*{box-sizing:border-box;margin:0;padding:0;font-variant-ligatures:none!important}
+body{position:relative;width:1920px;height:1080px;overflow:hidden;background:#0d171e;color:#fff}
+div,img,svg{position:absolute}
+.art{left:0;top:0;width:1920px;height:1080px}
+.t{font:900 270px/1.02 T;text-transform:uppercase;white-space:nowrap}
+.v{display:none;left:0;top:0;width:1920px;height:1080px}
+</style></head><body data-v="a">
+<!-- Tres variantes: se elige con data-v (a, b, c). -->
+<div class="v" id="a">
+  <img class="art" src="img/portada.webp" alt="">
+  <div style="inset:0;background:rgba(13,23,30,.6)"></div>
+  <div class="t" style="left:80px;top:70px">Sigue</div>
+  <div class="t" style="left:80px;top:345px">donde iba</div>
+  <svg width="1920" height="1080" viewBox="0 0 1920 1080">
+    <path d="M460 850 C 700 700, 760 1010, 960 870 S 1260 760, 1460 850" fill="none" stroke="#ffd166" stroke-width="26"/>
+    <g stroke="#8db0ff" stroke-width="10" fill="#111f29"><path d="M80 700H450V1000H80Z"/><path d="M1470 700H1840V1000H1470Z"/></g>
+    <g fill="#2b4a7c"><rect x="120" y="750" width="270" height="34"/><rect x="120" y="820" width="210" height="34"/><rect x="120" y="890" width="250" height="34"/></g>
+    <path d="M1570 850l60 62 110-130" fill="none" stroke="#8fd0a8" stroke-width="44"/>
+    <path d="M70 690L460 1010" stroke="#f27ab0" stroke-width="34"/>
+  </svg>
+</div>
+<div class="v" id="b">
+  <div style="left:150px;top:110px;width:1620px;height:860px;background:#111f29;border:8px solid #3D6FD9"></div>
+  <div class="t" style="left:260px;top:190px;font-size:300px">¿Por dónde</div>
+  <div class="t" style="left:260px;top:530px;font-size:300px">íbamos?</div>
+  <div style="left:1360px;top:600px;width:70px;height:230px;background:#8db0ff"></div>
+</div>
+<div class="v" id="c">
+  <div style="inset:0;background:#3D6FD9"></div>
+  <div class="t" style="left:90px;top:80px;font-size:310px">No empieza</div>
+  <div class="t" style="left:90px;top:390px;font-size:310px">de cero</div>
+  <div style="left:90px;top:760px;width:1740px;height:230px;background:#0d171e"></div>
+  <svg width="1920" height="1080" style="left:0;top:0"><rect x="140" y="795" width="700" height="36" fill="#2b4a7c"/><rect x="140" y="860" width="1400" height="80" fill="#8db0ff"/><path d="M1590 870l45 48 100-115" fill="none" stroke="#8fd0a8" stroke-width="34"/></svg>
+</div>
+<script>document.getElementById(document.body.dataset.v).style.display='block';</script>
+</body></html>
