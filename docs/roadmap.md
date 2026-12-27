@@ -53,7 +53,7 @@ Toda la línea `0.x` es **beta**: puede romper contratos. `1.0.0` es la primera 
 | GVV-45 | Bitácora sin los avisos de `gvsd` ya cerrados, que pasan a `docs/records/` (retro de la 0.1.0, P2) | hecho el 2026-12-27 (`docs/records/avisos-2026-12.md`) |
 | GVV-46 | Segunda copia de los vídeos aprobados en la SD, con huellas comparadas y sin borrar nada (retro de la 0.1.0, P3; A-ft2drk) | hecho el 2026-12-27 (`scripts/copia.py`, `docs/copia.md`) |
 | GVV-47 | Motivo animado de la marca de Galivelop Evaluator, en un párrafo (`P-cj8xxg`) | hecho (2026-12-26; `docs/motivos.md`) |
-| GVV-48 | «It drew a coin» en español, clip y portada para YouTube (`P-2tbqrk`) | aceptada el 2026-12-27; rótulos aprobados (Q-68); hecho el 2026-12-27, a la espera de que la persona lo vea |
+| GVV-48 | «It drew a coin» en español, clip y portada para YouTube (`P-2tbqrk`) | aceptada el 2026-12-27; rótulos aprobados (Q-68); montado el 2026-12-27; petición retirada por social-manage antes de entregar, sin motivo |
 
 **Se cierra** con el vídeo de Tarkor aprobado y su nota en el Marcador.
 
