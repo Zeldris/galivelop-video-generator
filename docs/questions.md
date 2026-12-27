@@ -621,3 +621,12 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: a: el encargo ya fija cómo se ve y la fecha es el 29
 - Answer: a
 - Answered: 2026-12-27
+
+## Q-70
+- Refs: GVV-51
+- Status: answered
+- Asked: 2026-12-27
+- Question: Guía del Workflow: ¿a) aprobar guion gráfico, textos en pantalla, 96 s y miniatura a; b) cambiar algo?
+- Recommendation: a
+- Answer: a
+- Answered: 2026-12-27
