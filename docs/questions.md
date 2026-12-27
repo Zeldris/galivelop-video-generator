@@ -576,3 +576,17 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: a: prueba todo a la vez, no espera a Tarkor, y el faro por capas sirve luego para los vídeos del taller
 - Answer: a
 - Answered: 2026-12-26
+
+## Q-65
+- Refs: GVV-43
+- Status: open
+- Asked: 2026-12-27
+- Question: Enfoque de «La misma voz, otra receta» (content/proyectos/galivelop-voice-generator/2026-12-27/01-la-misma-voz/enfoques/enfoques.html): a) B, la máquina de tiques, con la palabra gigante de C en las escenas 2 y 5; b) A, la onda en el mar; c) C, solo letras; d) B tal cual
+- Recommendation: a: B es la que mejor entendió el lector sin título; de C, la palabra cortada encima de la entera, letra sobre letra; el fondo (máquina y papel) se pide a gvig
+
+## Q-66
+- Refs: GVV-43
+- Status: open
+- Asked: 2026-12-27
+- Question: ¿Proponemos a social-manage cambiar el título «La misma voz, otra receta» por «La voz que se comía los finales»? a) sí; b) no, se queda
+- Recommendation: a: los tres lectores tropiezan con «receta»
