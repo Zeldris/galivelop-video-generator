@@ -55,3 +55,6 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - Muestra del tráiler (GVV-32): con capas de 3840 px en un cuadro de 1920, la cámara no baja de 768 px de ancho para el faro (profundidad 1) ni de 1114 para las rocas a 0,7: en el plano de la linterna, las rocas se quitan o llevan `data-soft`.
 - Revisión del hueco de las tomas, leve: `video.mjs`, `gap`: si `kit.wipe` esconde una toma `data-fill` que aún corre, el error culpa al clip.
 - Hueco de las tomas: uno más corto que 0,1 s pasa `check` y lo para `render`, que mira cada fotograma. No sale ningún vídeo con él.
+- Revisión de la segunda copia, leve: `scripts/copia.py` no guarda huellas en la tarjeta: lo borrado aquí ya no se vuelve a comprobar allí, y si las dos copias difieren no se sabe cuál se estropeó. Hacerlo antes de borrar nada de aquí.
+- Revisión de la segunda copia, leve: si una carpeta de la copia pasa a llamarse como un archivo antiguo, esa ruta da error en cada ejecución hasta apartarlo a mano.
+- Revisión de la segunda copia, leve: `docs/copia.md` repite a mano la ruta de la tarjeta (`CARD` y `PLACE` de `scripts/copia.py`), sin prueba que las compare.
