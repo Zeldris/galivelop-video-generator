@@ -603,3 +603,12 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: a: es el único en el que se ve la música y quién la cambia, y el cierre descubre algo nuevo; con el cartón más estrecho compite menos con los personajes
 - Answer: a
 - Answered: 2026-12-27
+
+## Q-68
+- Refs: GVV-48
+- Status: answered
+- Asked: 2026-12-27
+- Question: ¿Aceptas P-2tbqrk (clip «It drew a coin» en español, 29 de diciembre) con los rótulos de social-manage?
+- Recommendation: a: aceptar, con los rótulos tal cual
+- Answer: a
+- Answered: 2026-12-27
