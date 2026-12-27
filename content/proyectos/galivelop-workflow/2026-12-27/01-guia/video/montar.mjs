@@ -22,6 +22,8 @@ const ANTES = 0.2; // la voz entra esto después del corte
 // más REPOSO. Si la voz sigue y no da, se le mete un silencio al empezar la frase siguiente; la voz no se cambia.
 const LEE = 0.3;
 const REPOSO = 1.5;
+// De la escena 5 al final, menos espera: con el ritmo de arriba el vídeo quedaba muy largo (segundo pedido de la persona).
+const FINAL = { desde: 4, lee: 0.18, reposo: 1 };
 const CORTINA = 0.3; // lo que la transición tapa antes del cambio de escena
 // Los textos en pantalla, tal cual están en index.html: de ahí salen las palabras de cada pantalla.
 const T = new Function(`return ${/const T=(\{[\s\S]*?\n\}\});\n/.exec(readFileSync(join(VIDEO, 'index.html'), 'utf8'))[1]}`)();
@@ -139,7 +141,8 @@ PANTALLAS.forEach((parts, i) => {
     const texts = words(part.text.map((key) => L[`s${i + 1}`][key]));
     const fresh = texts.filter((w) => !said.has(w) && !seen.has(w)).length;
     texts.forEach((w) => seen.add(w));
-    ask = texts.length ? LEE * fresh + REPOSO : 0;
+    const [lee, reposo] = i >= FINAL.desde ? [FINAL.lee, FINAL.reposo] : [LEE, REPOSO];
+    ask = texts.length ? lee * fresh + reposo : 0;
     last = part.mark ?? `s${i + 1}`;
   });
   const voiceEnd = at(d);

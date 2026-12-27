@@ -6,11 +6,11 @@
     { "id": "carpeta", "from": 10.4, "to": 20.64, "adds": "el nombre y qué deja en el repositorio: reglas, bitácora y ganchos", "shows": ["mar", "carpeta"] },
     { "id": "instalar", "from": 20.64, "to": 39.5, "adds": "cómo se instala: clonar, pedirlo al agente y qué averigua", "shows": ["instalar"] },
     { "id": "commit", "from": 39.5, "to": 64.11, "adds": "el primer freno: un commit sin siguiente paso se rechaza y con él entra", "shows": ["codigo", "commit"] },
-    { "id": "pruebas", "from": 64.11, "to": 83.83, "adds": "el segundo freno: una prueba rota impide la subida", "shows": ["push"] },
-    { "id": "relevo", "from": 83.83, "to": 107.58, "adds": "tras /clear la conversación se borra y vuelven el siguiente paso y el check", "shows": ["bitacora", "recuperado"] },
-    { "id": "main", "from": 107.58, "to": 135.89, "adds": "arreglado sube a la rama, pero a main sin revisar no entra", "shows": ["codigo", "subidas"] },
-    { "id": "limites", "from": 135.89, "to": 149.51, "adds": "los límites: los ganchos se saltan y la recuperación automática es de Claude Code", "shows": ["limites"] },
-    { "id": "cierre", "from": 149.51, "to": 160, "adds": "dónde está y con qué licencia", "shows": ["mar", "cierre"] }
+    { "id": "pruebas", "from": 64.11, "to": 79.49, "adds": "el segundo freno: una prueba rota impide la subida", "shows": ["push"] },
+    { "id": "relevo", "from": 79.49, "to": 97.9, "adds": "tras /clear la conversación se borra y vuelven el siguiente paso y el check", "shows": ["bitacora", "recuperado"] },
+    { "id": "main", "from": 97.9, "to": 117.39, "adds": "arreglado sube a la rama, pero a main sin revisar no entra", "shows": ["codigo", "subidas"] },
+    { "id": "limites", "from": 117.39, "to": 129.67, "adds": "los límites: los ganchos se saltan y la recuperación automática es de Claude Code", "shows": ["limites"] },
+    { "id": "cierre", "from": 129.67, "to": 140, "adds": "dónde está y con qué licencia", "shows": ["mar", "cierre"] }
   ],
   "images": {
     "mar": { "origin": "gvig", "source": "Portal-Galivelop/public/proyectos/galivelop-workflow/portada.webp (entrega q1779 de gvig)", "file": "video/img/portada.webp", "repeat": "es la portada del proyecto: abre, presenta el nombre y cierra" },
