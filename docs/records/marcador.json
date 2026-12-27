@@ -31,6 +31,22 @@
       "grade": 6,
       "improve": "Más contenido y más profundo en lo que explica; voz al explicar, no solo texto que leer; mostrar más y decir menos; cerrar ampliando, por ejemplo con el antes y después de otros iconos aprobados",
       "render_seconds": 171.0
+    },
+    {
+      "pieces": [
+        "galivelop-workflow/2026-12-27/01-guia"
+      ],
+      "rounds": [
+        {
+          "date": "2026-12-27",
+          "asked": "Va demasiado rápido: no da tiempo a seguir la lectura, sobre todo en las escenas finales, que tienen más texto"
+        }
+      ],
+      "approved": null,
+      "classes": [],
+      "grade": null,
+      "improve": "",
+      "render_seconds": null
     }
   ]
 }

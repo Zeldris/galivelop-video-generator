@@ -4,13 +4,13 @@
   "scenes": [
     { "id": "corte", "from": 0, "to": 8.4, "adds": "el problema: la sesión se corta y la nueva pregunta por dónde iba", "shows": ["mar", "ventanas"] },
     { "id": "carpeta", "from": 8.4, "to": 17.36, "adds": "el nombre y qué deja en el repositorio: reglas, bitácora y ganchos", "shows": ["mar", "carpeta"] },
-    { "id": "instalar", "from": 17.36, "to": 31.56, "adds": "cómo se instala: clonar, pedirlo al agente y qué averigua", "shows": ["instalar"] },
-    { "id": "commit", "from": 31.56, "to": 43.96, "adds": "el primer freno: un commit sin siguiente paso se rechaza y con él entra", "shows": ["codigo", "commit"] },
-    { "id": "pruebas", "from": 43.96, "to": 52.36, "adds": "el segundo freno: una prueba rota impide la subida", "shows": ["push"] },
-    { "id": "relevo", "from": 52.36, "to": 65.46, "adds": "tras /clear la conversación se borra y vuelven el siguiente paso y el check", "shows": ["bitacora", "recuperado"] },
-    { "id": "main", "from": 65.46, "to": 74.1, "adds": "arreglado sube a la rama, pero a main sin revisar no entra", "shows": ["codigo", "subidas"] },
-    { "id": "limites", "from": 74.1, "to": 84.3, "adds": "los límites: los ganchos se saltan y la recuperación automática es de Claude Code", "shows": ["limites"] },
-    { "id": "cierre", "from": 84.3, "to": 92, "adds": "dónde está y con qué licencia", "shows": ["mar", "cierre"] }
+    { "id": "instalar", "from": 17.36, "to": 32.71, "adds": "cómo se instala: clonar, pedirlo al agente y qué averigua", "shows": ["instalar"] },
+    { "id": "commit", "from": 32.71, "to": 62.76, "adds": "el primer freno: un commit sin siguiente paso se rechaza y con él entra", "shows": ["codigo", "commit"] },
+    { "id": "pruebas", "from": 62.76, "to": 75.11, "adds": "el segundo freno: una prueba rota impide la subida", "shows": ["push"] },
+    { "id": "relevo", "from": 75.11, "to": 104.21, "adds": "tras /clear la conversación se borra y vuelven el siguiente paso y el check", "shows": ["bitacora", "recuperado"] },
+    { "id": "main", "from": 104.21, "to": 134.96, "adds": "arreglado sube a la rama, pero a main sin revisar no entra", "shows": ["codigo", "subidas"] },
+    { "id": "limites", "from": 134.96, "to": 149.16, "adds": "los límites: los ganchos se saltan y la recuperación automática es de Claude Code", "shows": ["limites"] },
+    { "id": "cierre", "from": 149.16, "to": 157, "adds": "dónde está y con qué licencia", "shows": ["mar", "cierre"] }
   ],
   "images": {
     "mar": { "origin": "gvig", "source": "Portal-Galivelop/public/proyectos/galivelop-workflow/portada.webp (entrega q1779 de gvig)", "file": "video/img/portada.webp", "repeat": "es la portada del proyecto: abre, presenta el nombre y cierra" },

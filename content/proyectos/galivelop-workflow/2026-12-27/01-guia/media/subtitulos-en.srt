@@ -40,88 +40,88 @@ tests and which branch is protected,
 and asks you about whatever it can't know.
 
 10
-00:00:31,760 --> 00:00:35,749
+00:00:32,910 --> 00:00:36,899
 The task: ten percent off when
 you buy three or more items.
 
 11
-00:00:35,816 --> 00:00:37,931
+00:00:36,966 --> 00:00:39,081
 The agent writes it and commits.
 
 12
-00:00:37,998 --> 00:00:41,204
+00:00:39,148 --> 00:00:42,354
 Rejected: the commit
 didn't say what comes next.
 
 13
-00:00:41,271 --> 00:00:43,760
+00:00:42,421 --> 00:00:44,910
 It adds that, and the commit goes in.
 
 14
-00:00:44,160 --> 00:00:45,341
+00:01:02,960 --> 00:01:04,141
 It tries to push.
 
 15
-00:00:45,408 --> 00:00:50,841
+00:01:04,208 --> 00:01:09,641
 The tests run first, and one fails:
 you get the discount with just two items.
 
 16
-00:00:50,908 --> 00:00:52,160
+00:01:09,708 --> 00:01:10,960
 Nothing is pushed.
 
 17
-00:00:52,560 --> 00:00:55,272
+00:01:15,310 --> 00:01:18,022
 The agent writes that down in the log.
 
 18
-00:00:55,339 --> 00:00:57,440
+00:01:18,089 --> 00:01:20,190
 And now you clear the context.
 
 19
-00:00:57,507 --> 00:01:01,558
+00:01:20,257 --> 00:01:24,308
 The conversation is gone,
 but the work isn't: on startup,
 
 20
-00:01:01,625 --> 00:01:05,060
+00:01:24,375 --> 00:01:27,810
 the agent reads what
 failed and what to do next.
 
 21
-00:01:06,120 --> 00:01:09,415
+00:01:44,870 --> 00:01:48,165
 It fixes it, pushes,
 and this time it passes.
 
 22
-00:01:09,622 --> 00:01:10,772
+00:01:48,372 --> 00:01:49,522
 Straight to main, then?
 
 23
-00:01:11,224 --> 00:01:13,900
+00:01:49,974 --> 00:01:52,650
 Not yet: that change has
 to be reviewed first.
 
 24
-00:01:14,300 --> 00:01:17,280
+00:02:15,160 --> 00:02:18,140
 It isn't foolproof:
 Git lets you skip hooks.
 
 25
-00:01:17,347 --> 00:01:20,910
+00:02:18,207 --> 00:02:21,770
 And the automatic recovery
 only works in Claude Code;
 
 26
-00:01:20,977 --> 00:01:24,300
+00:02:21,837 --> 00:02:25,160
 with any other agent,
 you ask it to read the log.
 
 27
-00:01:25,100 --> 00:01:26,667
+00:02:29,960 --> 00:02:31,527
 It's open source, on GitHub.
 
 28
-00:01:27,197 --> 00:01:30,660
+00:02:32,057 --> 00:02:35,520
 Try it on a small project,
 and see what stops you first.

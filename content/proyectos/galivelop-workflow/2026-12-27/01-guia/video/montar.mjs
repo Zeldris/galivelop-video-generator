@@ -17,6 +17,12 @@ const ROOT = join(VIDEO, '../../../../../..');
 const LANGS = { es: { 3: 16.5, 6: 12.3, 7: 7.7, 8: 10.7 }, en: { 3: 14, 4: 12, 5: 8, 6: 12.5, 8: 10 } };
 const AIRE = [0.4, 0.4, 0.2, 0.4, 0.4, 0.6, 0.4, 0.2, 1.2]; // lo que cada escena dura de más sobre su frase
 const ANTES = 0.2; // la voz entra esto después del corte
+// Ritmo de lectura (pedido de la persona): cada pantalla dura al menos LEE por palabra de lo que hay en ella, más REPOSO.
+const LEE = 0.35;
+const REPOSO = 1.5;
+// Los textos en pantalla, tal cual están en index.html: de ahí salen las palabras de cada pantalla.
+const T = new Function(`return ${/const T=(\{[\s\S]*?\n\}\});\n/.exec(readFileSync(join(VIDEO, 'index.html'), 'utf8'))[1]}`)();
+const need = (...texts) => LEE * texts.flat(3).join(' ').split(/\s+/).filter(Boolean).length + REPOSO;
 const round = (x) => Math.round(x * 100) / 100;
 const run = (p, a) => execFileSync(p, a, { encoding: 'utf8' });
 
@@ -34,22 +40,40 @@ const dur = wavs.map((f, i) => {
   if (!ESTIMADA[i + 1]) throw new Error(`falta ${f}`);
   return ESTIMADA[i + 1];
 });
+const L = T[lang];
+const len0 = dur.map((d, i) => d + AIRE[i]);
+const said = (n, f) => ANTES + f * dur[n - 1]; // fracción de la frase, desde el inicio de su escena
+const part = (n, f) => f * len0[n - 1]; // fracción de la escena sin alargar
+// Las pantallas de cada escena: [marca con la que entra, segundo preferido (con la voz), lo mínimo que dura].
+const S = [
+  [['', 0, need(L.s1.a, L.s1.cut)], ['s1b', said(1, 0.63), need(L.s1.b, L.s1.q)]],
+  [['', 0, need(L.s2.name, L.s2.root, L.s2.items)]],
+  [['', 0, need(L.s3.title, L.s3.term, L.s3.clone)], ['s3b', part(3, 0.34), need(L.s3.agent, L.s3.ask)], ['s3c', part(3, 0.62), need(L.s3.does, L.s3.found)]],
+  [['', 0, need(L.s4.title, L.s4.file, L.s4.code)], ['s4b', said(4, 0.44), need(L.s4.term, L.s4.bad)], ['s4c', said(4, 0.83), need(L.s4.term, L.s4.good, L.s4.goodNote)]],
+  [['', 0, need(L.s5.title, L.s5.term, L.s5.rows)]],
+  [['', 0, need(L.s6.title, L.s6.log, L.s6.logrows)], ['s6clear', part(6, 0.3), 3.2], ['s6empty', part(6, 0.46), 1.2], ['s6back', part(6, 0.6), need(L.s6.chat, L.s6.back)]],
+  [['', 0, need(L.s7.fixTitle, L.s7.file, L.s7.code)], ['s7b', part(7, 0.35), need(L.s7.term, L.s7.green)], ['s7c', part(7, 0.6), need(L.s7.title, L.s7.term, L.s7.main)]],
+  [['', 0, need(L.s8.title, L.s8.cmd, L.s8.note)], ['s8b', part(8, 0.47), need(L.s8.title, L.s8.cmd, L.s8.note, L.s8.auto, L.s8.other)]],
+  [['', 0, need(L.s9.name, L.s9.url, L.s9.lic)]],
+];
+const sum = (list) => list.reduce((a, p) => a + p[2], 0);
 const start = [0];
-dur.forEach((d, i) => start.push(start[i] + d + AIRE[i]));
+const inner = {};
+S.forEach((parts, i) => {
+  const len = Math.max(len0[i], sum(parts));
+  let at = 0;
+  parts.slice(1).forEach(([mark, want], k) => {
+    at = Math.min(Math.max(want, at + parts[k][2]), len - sum(parts.slice(k + 1)));
+    inner[mark] = round(start[i] + at);
+  });
+  start.push(start[i] + len);
+});
 const end = Math.ceil(start[9]);
 start[9] = end;
 
 const cuts = {};
 dur.forEach((d, i) => { cuts[`s${i + 1}`] = round(start[i]); cuts[`v${i + 1}`] = round(start[i] + ANTES); cuts[`d${i + 1}`] = round(d); });
-const len = (n) => start[n] - start[n - 1];
-const scene = (n, f) => round(start[n - 1] + f * len(n)); // fracción de la escena
-const voice = (n, f) => round(start[n - 1] + ANTES + f * dur[n - 1]); // fracción de la frase
-Object.assign(cuts, {
-  s1b: voice(1, 0.63), s3b: scene(3, 0.34), s3c: scene(3, 0.62), s4b: voice(4, 0.46), s4c: voice(4, 0.83),
-  s6clear: scene(6, 0.3), s6empty: scene(6, 0.46), s6back: scene(6, 0.6), s7b: scene(7, 0.35), s7c: scene(7, 0.64),
-  s8b: scene(8, 0.47), end,
-  ...(lang === 'es' ? {} : { lang }),
-});
+Object.assign(cuts, inner, { end, ...(lang === 'es' ? {} : { lang }) });
 writeFileSync(join(OUT, 'cuts.js'), `// Generado por montar.mjs a partir de la voz: no editar a mano.\nglobalThis.CUTS = ${JSON.stringify(cuts, null, 2)};\n`);
 
 const have = wavs.map((f, i) => [f, i]).filter(([f]) => existsSync(f));
@@ -62,7 +86,14 @@ run('ffmpeg', ['-v', 'error', '-y', ...have.flatMap(([f]) => ['-i', f]), '-filte
 const log = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', out, '-af', 'silencedetect=noise=-45dB:d=1.2', '-f', 'null', '-'], { encoding: 'utf8' }).stderr;
 const at = (k) => [...log.matchAll(new RegExp(`silence_${k}: (-?[\\d.]+)`, 'g'))].map((m) => round(Math.min(end, Math.max(0, Number(m[1])))));
 const ends = at('end');
-writeFileSync(join(OUT, 'sound.json'), `${JSON.stringify({ silences: at('start').map((from, i) => ({ from, to: ends[i] ?? end })) })}\n`);
+const config = join(OUT, 'sound.json');
+const sound = existsSync(config) ? JSON.parse(readFileSync(config, 'utf8')) : {};
+// Las pausas de la voz solo se declaran mientras no hay música; con ella quedan las escritas a mano, que van por marcas.
+const music = ['wav', 'flac', 'mp3', 'ogg'].some((e) => existsSync(join(OUT, `music.${e}`)));
+sound.silences = music
+  ? (sound.silences ?? []).filter((s) => typeof s.from === 'string' || typeof s.to === 'string')
+  : at('start').map((from, i) => ({ from, to: ends[i] ?? end }));
+writeFileSync(config, `${JSON.stringify(sound)}\n`);
 
 // Subtítulos: el texto aprobado (guion-es.txt), con los tiempos del sonido de cada frase.
 const edges = (f, d) => {

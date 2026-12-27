@@ -1,6 +1,6 @@
 # Guía de Galivelop-workflow (GVV-51, P-58ed0n)
 
-Vídeo de YouTube para desarrolladores, 1920x1080, `demo`. Guion gráfico, textos, 96 s y miniatura a aprobados por la persona. Animado, con la voz a medias (faltan 03, 06, 07 y 08); borrador. Guion:
+Vídeo de YouTube para desarrolladores, 1920x1080, `demo`. Guion gráfico, textos, 96 s (antes de alargarlo para leer) y miniatura a aprobados por la persona. Animado, con la voz a medias (faltan 03, 06, 07 y 08); borrador. Guion:
 `galivelop-social-manage`, rama `claude/0.9.0-sm119`, `content/marca/youtube/guion-workflow-guia.md`.
 Título de la ficha: «Que tu agente de código no pierda el hilo». La persona decidió ir directo al guion gráfico.
 
@@ -39,6 +39,10 @@ probados el 2026-12-27 con la v0.11.0».
 Las órdenes `$ git commit`, `$ git push` y `$ git push origin main` no están en las salidas: son las que las producen.
 «# ahora con «Siguiente:»», los rótulos y los títulos son texto nuestro.
 
+El pie «Proyecto de prueba · salida real, recortada» sale solo donde hay salida capturada (commit, subidas y bitácora); no
+en el montaje, el código ni el `/clear`. En inglés se recorta además «(commitNext: …)» del rechazo del commit, para que dé
+tiempo a leerlo. Las filas resaltadas de la terminal llevan `data-read`.
+
 ## Voz y tiempos
 
 Voz: galivelop-voice-generator, `proyectos/portal/escucha/entrega-2026-12-27-workflow/es/`, copiada en `video/voz/es/`.
@@ -46,7 +50,11 @@ Entregadas 01, 02, 04, 05 y 09. **Faltan 03, 06, 07 y 08**: en silencio, con la 
 
 **Cuando lleguen:** copiar cada `NN.wav` a `video/voz/es/`, ejecutar `node <pieza>/video/montar.mjs`, y `check` y `render`.
 El script recalcula `cuts.js`, `voice.wav`, `sound.json`, `media/subtitulos-es.srt` y `plan.json` (no editar a mano).
-Hoy sale en 96 s; con las voces reales la duración puede cambiar. Los cortes interiores de 03, 06, 07 y 08 van por
+Hoy sale en 167 s (inglés, 157); con las voces reales la duración puede cambiar.
+
+**Ritmo de lectura** (pedido de la persona, «va demasiado rápido»): `montar.mjs` da a cada pantalla al menos 0,35 s por palabra
+de lo que hay en ella más 1,5 s (`LEE`, `REPOSO`); la escena se alarga y la voz no cambia, así que en varias pantallas la voz
+acaba antes que la imagen o dice algo antes de que se vea. Los cortes interiores de 03, 06, 07 y 08 van por
 fracción de escena: al llegar, mirar que casan con lo que se oye (`montar.mjs`, `Object.assign(cuts, …)`).
 
 Subtítulos: texto en `video/guion-es.txt` (tabla «Voz ES» del guion aprobado). Los de las frases sin voz van repartidos
@@ -55,7 +63,7 @@ por longitud.
 ## Inglés
 
 `T.en` en `video/index.html`. La pieza inglesa es `en/`: `video/index.html`, `fonts`, `img` y `logo.svg` son enlaces; sus `cuts.js`
-(`lang: 'en'`), `voice.wav`, `sound.json` y `plan.json` los escribe `montar.mjs` (monta los dos idiomas). Borrador de 92 s en
+(`lang: 'en'`), `voice.wav`, `sound.json` y `plan.json` los escribe `montar.mjs` (monta los dos idiomas). Borrador de 157 s en
 `en/media/video.mp4`; subtítulos en `media/subtitulos-en.srt`, texto en `video/guion-en.txt`. Voz en `video/voz/en/`:
 01, 02, 07 y 09. **Faltan 03, 04, 05, 06 y 08** (estimadas 14 / 12 / 8 / 12,5 / 10 s); copiarlas ahí y repetir `montar.mjs`,
 `check <pieza>/en` y `render <pieza>/en`. Textos en pantalla traducidos por nosotros (títulos, rótulos, notas): a aprobar.

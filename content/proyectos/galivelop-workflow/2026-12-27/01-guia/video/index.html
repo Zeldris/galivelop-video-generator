@@ -21,6 +21,7 @@ body{position:relative;width:1920px;height:1080px;overflow:hidden;background:#0d
 </style></head><body>
 <div id="stage"></div>
 <div id="read" data-over></div>
+<div id="live" data-over></div>
 <div class="foot" id="foot" data-over></div>
 <div id="sweep" data-over></div>
 <script src="cuts.js"></script>
@@ -36,7 +37,7 @@ const T={es:{
       found:[['Comando de pruebas','python3 -m unittest'],['Rama protegida','main'],['Lo que no sabe','te lo pregunta']]},
   s4:{title:'Sin siguiente paso, no entra',file:'tienda.py',term:'Terminal',
       code:['def total(precios):','    # 10 % de descuento a partir de tres productos','    return sum(precios) * 0.9'],
-      bad:['$ git commit','commit-msg: the message has no','  `Siguiente:` trailer with the next','  concrete step','commit-msg: end the message with a paragraph','  of trailers with a `Siguiente: <next step>`','  line and commit again'],
+      badHi:[1,2,3],bad:['$ git commit','commit-msg: the message has no','  `Siguiente:` trailer with the next','  concrete step','commit-msg: end the message with a paragraph','  of trailers with a `Siguiente: <next step>`','  line and commit again'],
       goodNote:'Mismo commit, ahora con «Siguiente:»',good:['$ git commit','[descuento 4c1dc47] Añade el descuento',' 1 file changed, 2 insertions(+), 1 deletion(-)']},
   s5:{title:'Si falla, no sale',term:'Terminal',
       rows:['$ git push',"pre-push: check 'python3 -m unittest' on 4c1dc47…",'FAIL: test_total (test_tienda.T.test_total)','    self.assertEqual(total([2, 3]), 5)','AssertionError: 4.5 != 5','pre-push: check failed on 4c1dc47','error: falló el empuje de algunas referencias']},
@@ -59,7 +60,7 @@ const T={es:{
       found:[['Test command','python3 -m unittest'],['Protected branch','main'],['What it can’t know','it asks you']]},
   s4:{title:'No next step, no commit',file:'shop.py',term:'Terminal',
       code:['def total(prices):','    # 10% off from three items','    return sum(prices) * 0.9'],
-      bad:['$ git commit','commit-msg: the message has no `Next:`','  trailer with the next concrete step','  (commitNext: true in .claude/gw.json)','commit-msg: end the message with a paragraph','  of trailers with a `Next: <next step>`','  line and commit again'],
+      badHi:[1,2],bad:['$ git commit','commit-msg: the message has no `Next:`','  trailer with the next concrete step','commit-msg: end the message with a paragraph','  of trailers with a `Next: <next step>`','  line and commit again'],
       goodNote:'Same commit, now with “Next:”',good:['$ git commit','[discount 0fde877] Add the discount',' 1 file changed, 2 insertions(+), 1 deletion(-)']},
   s5:{title:'If it fails, it stays',term:'Terminal',
       rows:['$ git push',"pre-push: check 'python3 -m unittest' on 0fde877…",'FAIL: test_total (test_shop.T.test_total)','    self.assertEqual(total([2, 3]), 5)','AssertionError: 4.5 != 5','pre-push: check failed on 0fde877']},
@@ -97,11 +98,27 @@ function texts(t){
   document.getElementById('cursor').style.opacity=blink(t);
   for(const [id,d] of [['url',.6],['lic',1.2]]){const e=document.getElementById(id),k=p(t,C.s9+d,.35);e.style.opacity=r(k);e.style.transform=`translateY(${r((1-k)*18)}px)`;}
 }
+// Las pantallas de terminal son fijas en el DOM para que check mida su lectura: cada grupo de filas resaltadas es un
+// data-read, que entra entero (rows() las redibujaría en cada fotograma).
+const live=document.getElementById('live');
+const term=(list,groups,size,top=96)=>{const e=live.appendChild(document.createElement('div'));
+  e.style.cssText=`position:absolute;left:98px;top:224px;width:1724px;height:752px;visibility:hidden`;
+  e.innerHTML=`<div class="rows" style="top:${top}px;font:500 ${size}px/${Math.round(size*1.62)}px M">${list.map((s,i)=>`${groups.some(g=>g[0]===i)?'<div data-read>':''}<div class="row">${md(s)||' '}</div>${groups.some(g=>g.at(-1)===i)?'</div>':''}`).join('')}</div>`;
+  return e;};
+const TERM={bad:term(L.s4.bad,[L.s4.badHi],54),good:term(L.s4.good,[[1]],54,206),fail:term(L.s5.rows,[[0],[1],[2],[4],[5]],54),
+  green:term(L.s7.green,[[0],[2]],54),main:term(L.s7.main,[[1]],54)};
+function show(t,key,at,hi,hf,color={}){
+  const e=TERM[key]; e.style.visibility='';
+  [...e.querySelectorAll('.row')].forEach((row,i)=>{const on=hi.includes(i)&&t>=hf, group=row.parentElement.hasAttribute('data-read');
+    if(group&&row===row.parentElement.firstElementChild) row.parentElement.style.cssText=enter(t,at[i],-24,0,.25);
+    row.className=on?'row hi':'row';
+    row.style.cssText=(group?'':enter(t,at[i],-24,0,.25))+(on?lit(t,hf):'')+(color[i]&&!on?'color:'+color[i]:'');});
+}
 // at: segundo en que aparece cada fila. hi: índices de las filas de LA línea resaltada desde el segundo hf.
 const rows=(t,list,at,hi,hf,size,color={})=>`<div class="rows" style="font:500 ${size}px/${Math.round(size*1.62)}px M">${list.map((s,i)=>{const on=hi.includes(i)&&t>=hf;return `<div class="row${on?' hi':''}" style="${enter(t,at[i],-24,0,.25)}${on?lit(t,hf):''}${color[i]&&!on?'color:'+color[i]:''}">${md(s)||' '}</div>`}).join('')}</div>`;
 const panel=(bar,inner,style='')=>`<div class="panel" style="${style}"><div class="bar">${bar}</div>${inner}</div>`;
 const BAD='#f27ab0', OK='#8fd0a8';
-const art=(t,from,dim)=>`<img class="art" src="img/portada.webp" alt="" style="transform:scale(${r(1+.004*Math.max(0,t-from))})">`+(dim?`<div data-over style="position:absolute;inset:0;background:rgba(13,23,30,${dim})"></div>`:'');
+const art=(t,from,dim)=>`<img class="art" src="img/portada.webp" alt="" style="transform:scale(${(1+.004*Math.max(0,t-from)).toFixed(5)})">`+(dim?`<div data-over style="position:absolute;inset:0;background:rgba(13,23,30,${dim})"></div>`:'');
 // Último de una lista de pasos [segundo, valor] que ya ha llegado.
 const last_=(t,steps)=>steps.reduce((a,b)=>t>=b[0]?b:a);
 const V=(n,f)=>C['v'+n]+f*C['d'+n]; // fracción de la frase n
@@ -123,15 +140,15 @@ function frame(t){
   } else if(t<C.s4){const S=L.s3; h='';
     if(t<C.s3b) h+=panel(S.term,rows(t,S.clone,[C.s3+.6,C.s3+1.6],[0,1],C.s3+2.4,54));
     else if(t<C.s3c) h+=panel(S.agent,`<div class="row hi" style="position:absolute;left:40px;right:40px;top:290px;font:700 86px/170px M;text-align:center;${enter(t,C.s3b)}${lit(t,C.s3b+.3)}">${S.ask}</div>`);
-    else { const at=every(C.s3c+.3,(C.s4-C.s3c-1.6)/3,3), on=t<at[1]?0:t<at[2]?1:2; h+=panel(S.does,S.found.map(([a,b],i)=>`<div class="row${i===on?' hi':''}" style="position:absolute;left:40px;right:40px;top:${110+i*205}px;height:170px;padding-top:12px;${enter(t,at[i],-30,0)}${i===on?lit(t,at[i]):''}"><div style="font:500 42px/56px M;color:#c3d1da">${a}</div><div style="font:700 68px/88px M">${b}</div></div>`).join('')); }
+    else { const at=every(C.s3c+.3,.6,3), hat=every(C.s3c+.3,(C.s4-C.s3c-1.6)/3,3), on=t<hat[1]?0:t<hat[2]?1:2; h+=panel(S.does,S.found.map(([a,b],i)=>`<div class="row${i===on?' hi':''}" style="position:absolute;left:40px;right:40px;top:${110+i*205}px;height:170px;padding-top:12px;${enter(t,at[i],-30,0)}${i===on?lit(t,hat[i]):''}"><div style="font:500 42px/56px M;color:#c3d1da">${a}</div><div style="font:700 68px/88px M">${b}</div></div>`).join('')); }
   } else if(t<C.s5){const S=L.s4; h='';
     if(t<C.s4b) h+=panel(S.file,`<div style="position:absolute;top:110px;left:0;right:0">${rows(t,S.code,every(C.s4+.5,.7,3),[2],C.s4+2.8,54)}</div>`);
-    else if(t<C.s4c) h+=panel(S.term,rows(t,S.bad,[C.s4b,...every(C.s4b+.6,.2,6)],[1,2,3],C.s4b+1.5,54,{1:BAD,2:BAD,3:BAD}));
-    else h+=panel(S.term,`<div style="position:absolute;top:110px;left:0;right:0">${rows(t,S.good,[C.s4c,C.s4c+.5,C.s4c+.7],[1],C.s4c+.6,54)}</div>`)+`<div style="position:absolute;left:70px;bottom:4px;font:600 42px/48px M;color:#e6eef3;${enter(t,C.s4c+.2)}">↑ ${S.goodNote.replace(', ',',<br>')}</div>`;
+    else if(t<C.s4c){h+=panel(S.term,''); show(t,'bad',[C.s4b,...every(C.s4b+.15,0,6)],S.badHi,C.s4b+.6,Object.fromEntries(S.badHi.map(i=>[i,BAD])));}
+    else {show(t,'good',[C.s4c,C.s4c+.4,C.s4c+.6],[1],C.s4c+.5); h+=panel(S.term,'')+`<div style="position:absolute;left:70px;bottom:4px;font:600 42px/48px M;color:#e6eef3;${enter(t,C.s4c+.2)}">↑ ${S.goodNote.replace(', ',',<br>')}</div>`;}
   } else if(t<C.s6){const S=L.s5; h='';
-    const at=[C.s5+.3,V(5,.23),V(5,.47),V(5,.54),V(5,.61),V(5,.86),V(5,.91)];
-    const on=last_(t,[[at[0],0],[at[1],1],[at[2],2],[at[4],4],[at[5],5]]);
-    h+=panel(S.term,rows(t,S.rows,at,[on[1]],on[0],54,{2:BAD,4:BAD,5:BAD}));
+    const at=every(C.s5+.3,.25,7);
+    const on=last_(t,[[at[0],0],[V(5,.23),1],[V(5,.47),2],[V(5,.61),4],[V(5,.86),5]]);
+    h+=panel(S.term,''); show(t,'fail',at,[on[1]],on[0],{2:BAD,4:BAD,5:BAD});
   } else if(t<C.s7){const S=L.s6; h='';
     if(t<C.s6clear){const s=C.s6+.3, on=C.s6+(C.s6clear-C.s6)*.55;
       h+=panel(S.log,rows(t,S.logrows,every(s,.18,8),t<on?[3,4]:[5,6,7],t<on?s+1.3:on,48));}
@@ -140,15 +157,15 @@ function frame(t){
     else if(t<C.s6back) h+=panel(S.chat,`<div style="position:absolute;left:60px;top:110px;width:34px;height:70px;background:#8db0ff;opacity:${blink(t-C.s6empty)}"></div>`);
     else {const s=C.s6back, on=s+(C.s7-s)*.55;
       // Primero vuelven las dos cosas que importan; luego la cabecera.
-      h+=panel(S.chat,rows(t,S.back,[s+.9,s+1,s+1,s+.1,s+.3,s+.5,s+.7,s+.7],t<on?[3,4]:[5,6,7],t<on?s+1.2:on,48));}
+      h+=panel(S.chat,rows(t,S.back,[s+.5,s+.6,s+.6,s+.1,s+.2,s+.3,s+.4,s+.4],t<on?[3,4]:[5,6,7],t<on?s+1.2:on,48));}
   } else if(t<C.s8){const S=L.s7; h='';
     if(t<C.s7b) h+=panel(S.file,`<div style="position:absolute;top:90px;left:0;right:0">${rows(t,S.code,[C.s7+.3,C.s7+.4,C.s7+.9,C.s7+1.1],[2],C.s7+1.3,52)}</div>`);
-    else if(t<C.s7c){const b=C.s7b; h+=panel(S.term,rows(t,S.green,[b,b+.3,b+.9,b+1.2,b+1.3],t<b+.9?[0]:[2],t<b+.9?b:b+.9,54,{2:OK}));}
-    else {const c=C.s7c; h+=panel(S.term,rows(t,S.main,[c,c+.5,c+.65,c+.8,c+1.1],t<c+.5?[0]:[1,2,3],t<c+.5?c:c+.9,54,{1:BAD,2:BAD,3:BAD}));}
+    else if(t<C.s7c){const b=C.s7b; h+=panel(S.term,''); show(t,'green',[b,b+.3,b+.6,b+.9,b+1],t<b+.6?[0]:[2],t<b+.6?b:b+.6,{2:OK});}
+    else {const c=C.s7c; h+=panel(S.term,''); show(t,'main',[c,c+.25,c+.4,c+.55,c+.7],[1],c+.5,{1:BAD,2:BAD,3:BAD});}
   } else if(t<C.s9){const S=L.s8; h='';
     const two=t>=C.s8b, k=p(t,C.s8b,.5,inOut), w=Math.round(1728-828*k), on=C.s8+.6;
     h+=panel(S.term,`<div class="row${two?'':' hi'}" style="position:absolute;left:30px;top:250px;width:${w-68}px;font:700 ${Math.round(84-41*k)}px/150px M;${enter(t,C.s8+.2)}${two?'':lit(t,on)}">${S.cmd}</div><div style="position:absolute;left:66px;top:430px;font:500 ${Math.round(60-16*k)}px M;color:#f27ab0;${enter(t,C.s8+1.6)}">↑ ${S.note}</div>`,`width:${w}px`);
-    if(two) h+=`<div class="box" style="left:1032px;top:222px;width:792px;height:756px;border-color:#8db0ff;${enter(t,C.s8b+.2,80,0,.45)}"><div class="row hi" style="position:absolute;left:30px;right:30px;top:40px;height:420px;padding-top:30px;font:800 116px/1.08 T;text-transform:uppercase;${lit(t,C.s8b+.5)}">${S.auto.join('<br>')}</div><div style="position:absolute;left:60px;top:540px;font:500 38px/62px M;color:#c3d1da;${enter(t,C.s8b+(C.s9-C.s8b)*.5)}">${S.other.join('<br>')}</div></div>`;
+    if(two) h+=`<div class="box" style="left:1032px;top:222px;width:792px;height:756px;border-color:#8db0ff;${enter(t,C.s8b+.2,80,0,.45)}"><div class="row hi" style="position:absolute;left:30px;right:30px;top:40px;height:420px;padding-top:30px;font:800 116px/1.08 T;text-transform:uppercase;${lit(t,C.s8b+.5)}">${S.auto.join('<br>')}</div><div style="position:absolute;left:60px;top:540px;font:500 38px/62px M;color:#c3d1da;${enter(t,C.s8b+1)}">${S.other.join('<br>')}</div></div>`;
   } else {const S=L.s9;
     h=art(t,C.s9,0)+`<div data-over><div style="position:absolute;left:0;top:0;width:1920px;height:390px;background:#3D6FD9"></div><img src="logo.svg" alt="" style="position:absolute;left:96px;top:90px;width:190px"></div>`;
   }
@@ -162,8 +179,10 @@ function sweep(t){
 }
 let last='';
 window.video={duration:C.end,poster:r(C.s1b+1.5),seek(t){
+  for(const e of Object.values(TERM)) e.style.visibility='hidden';
   const h=frame(t); if(h!==last){document.getElementById('stage').innerHTML=h;last=h}
   texts(t); document.getElementById('sweep').innerHTML=sweep(t);
-  const f=document.getElementById('foot'); f.textContent=L.foot; f.style.display=t<C.s9?'':'none';
+  const f=document.getElementById('foot'); f.textContent=L.foot; // Solo donde hay salida capturada: ni montaje, ni código, ni el /clear (el gancho se lanzó a mano).
+  f.style.display=(t>=C.s4b&&t<C.s6clear)||(t>=C.s7b&&t<C.s8)?'':'none';
 }};
 </script></body></html>
