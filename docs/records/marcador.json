@@ -44,6 +44,10 @@
         {
           "date": "2026-12-27",
           "asked": "Ahora es demasiado largo: quitar un poco de espera en las escenas finales"
+        },
+        {
+          "date": "2026-12-27",
+          "asked": "La voz en castellano dice mal GitHub en el cierre, y falta la nueva intro y cierre; con eso, listo"
         }
       ],
       "approved": null,

@@ -83,6 +83,12 @@ por longitud.
 
 El cierre va dentro de la pieza (dirección y licencia). La cartela no se puede poner: `cartela.mjs` rechaza una pieza con voz.
 
+## Aprobación (2026-12-27)
+
+La persona: «listo», con dos cambios: regrabar es 09 («GitHub» suena «gitllab»; `P-3tg851` a voz) y ponerle la intro y el cierre nuevos.
+Elegido por la persona: el **faro 2D**, y el cierre del faro **detrás** de la pantalla de GitHub (excepción al reparto de `docs/video-guide.md`).
+Sale en `media/video-faro.mp4` y `en/media/video-faro.mp4` (`content/marca/faro/faro.mjs`, color `#3D6FD9`), con su `.srt` al lado.
+
 ## Falta
 
 Voz 03, 06, 07 y 08; música (se pide fuera; hasta entonces, solo voz); voz inglesa 03, 04, 05, 06 y 08; aprobar los textos ingleses en pantalla y miniatura en inglés; lectores en frío; `share.md`.
