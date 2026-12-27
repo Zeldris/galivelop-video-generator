@@ -40,7 +40,8 @@ Solo lo que espera respuesta o queda por hacer (mirado el 2026-12-27); el resto 
 - `A-6vdkkm` (ejecutables en `~/Desktop/galivelop-apps/`): acusado; aquí no hay aplicación que instalar.
 - `P-2tbqrk` (GVV-48): **retirada** por social-manage el 2026-12-27, antes de entregar; la persona: el vídeo era malo y repetía el tema de uno anterior.
 - `P-eard6s` (GVV-49) y `P-rnqzpa` (GVV-50): aceptadas, vivas.
-- `P-58ed0n` (GVV-51): aceptada el 2026-12-27.
+- `P-58ed0n` (GVV-51): aceptada el 2026-12-27. Montar con los textos cambiados de su hilo (27 dic 16:23 UTC: líneas 3, 6, 7 y 8 en español; 3, 4, 5, 6 y 8 en inglés), no solo con el guion.
+- Textos nuevos aprobados, en sus hilos: inglés de las escenas 3 y 4 (`P-d71x96`) y cartela de la intro, «Echoes of Tarkor · 1 · The Storm» (`P-rnqzpa`).
 - `P-xdmjw5` (GVV-42): efectos del cartón del organillo, a `music-generator`, 2026-12-27. Abierta, como `P-qazc24`.
 - `A-93ev87` (social): sin ver.
 - `A-cc9kjv` (social): sin ver.
