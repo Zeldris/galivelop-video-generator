@@ -612,3 +612,12 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: a: aceptar, con los rótulos tal cual
 - Answer: a
 - Answered: 2026-12-27
+
+## Q-69
+- Refs: GVV-51
+- Status: answered
+- Asked: 2026-12-27
+- Question: Guía del Workflow: ¿a) guion gráfico directo, con tres miniaturas; b) tres enfoques antes?
+- Recommendation: a: el encargo ya fija cómo se ve y la fecha es el 29
+- Answer: a
+- Answered: 2026-12-27
