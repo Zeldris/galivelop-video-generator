@@ -54,6 +54,8 @@ Toda la línea `0.x` es **beta**: puede romper contratos. `1.0.0` es la primera 
 | GVV-46 | Segunda copia de los vídeos aprobados en la SD, con huellas comparadas y sin borrar nada (retro de la 0.1.0, P3; A-ft2drk) | hecho el 2026-12-27 (`scripts/copia.py`, `docs/copia.md`) |
 | GVV-47 | Motivo animado de la marca de Galivelop Evaluator, en un párrafo (`P-cj8xxg`) | hecho (2026-12-26; `docs/motivos.md`) |
 | GVV-48 | «It drew a coin» en español, clip y portada para YouTube (`P-2tbqrk`) | aceptada el 2026-12-27; rótulos aprobados (Q-68); montado el 2026-12-27; **descartado**: petición retirada; la persona: el vídeo era malo y repetía el tema de uno anterior |
+| GVV-49 | Muestra de 8-10 s de «Ecos de Tarkor», escena 3: dibujo fijo con movimiento leve (`P-eard6s`) | aceptada el 2026-12-27; el dibujo ya está |
+| GVV-50 | Intro animada de Tarkor, 6-8 s (`P-rnqzpa`) | aceptada el 2026-12-27; falta decir qué se necesita de las piezas |
 
 **Se cierra** con el vídeo de Tarkor aprobado y su nota en el Marcador.
 
