@@ -13,6 +13,7 @@ La misma escena tres veces, idéntica, y solo cambia la música. Dibujo, movimie
 | La línea de narración | `P-hwnbx4` | 18 de enero |
 | Tres músicas de 8 s | `P-bmtc0n` | 18 de enero |
 | Las notas de cada música, con su tiempo | `P-qazc24` | 18 de enero |
+| El roce y el encaje del cartón (dos efectos) | `P-xdmjw5` | 18 de enero |
 | El taller por capas | `P-9nygag` | 20 de enero |
 | El organillo: la máquina primero; luego ventana, cartón y mano | `P-fnrhza` | 20 de enero (la máquina, mejor antes del 12) |
 | **Quien lleva la fragua, que es quien habla: no está pedido** | dicho a social-manage el 2026-12-27 | sin fecha |

@@ -747,3 +747,5 @@
 {"agent":"main","branch":"claude/0.2.0-esquemas","cacheRead":140852,"cacheWrite":596,"date":"2026-12-27","input":4,"model":"claude-sonnet-5-6","output":57,"recorded":"2026-12-27T13:48:48Z","refs":[],"session":"2bc7d490"}
 {"agent":"main","branch":"claude/0.2.0-esquemas","cacheRead":425372,"cacheWrite":2490,"date":"2026-12-27","input":10,"model":"claude-sonnet-5-6","output":1883,"recorded":"2026-12-27T14:13:02Z","refs":[],"session":"2bc7d490"}
 {"agent":"main","branch":"claude/0.2.0-esquemas","cacheRead":580428,"cacheWrite":4319,"date":"2026-12-27","input":10,"model":"claude-sonnet-5-6","output":1236,"recorded":"2026-12-27T14:27:15Z","refs":[],"session":"2bc7d490"}
+{"agent":"main","branch":"claude/0.2.0-esquemas","cacheRead":297708,"cacheWrite":2273,"date":"2026-12-27","input":6,"model":"claude-sonnet-5-6","output":1079,"recorded":"2026-12-27T14:28:09Z","refs":[],"session":"2bc7d490"}
+{"agent":"main","branch":"claude/0.2.0-esquemas","cacheRead":150530,"cacheWrite":828,"date":"2026-12-27","input":2,"model":"claude-sonnet-5-6","output":198,"recorded":"2026-12-27T14:28:16Z","refs":[],"session":"2bc7d490"}
