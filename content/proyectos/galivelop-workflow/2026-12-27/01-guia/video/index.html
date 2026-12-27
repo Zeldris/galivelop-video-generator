@@ -41,7 +41,7 @@ const T={es:{
   s6:{title:'Se borra el chat, no el trabajo',log:'docs/handoff.md',chat:'Claude Code',clear:'> /clear',
       logrows:['## Estado actual','','**Rama**        descuento','**Siguiente paso**','    Aplicar el descuento solo desde tres productos','**Check**','    Rojo: con dos productos también descuenta','    (4.5 != 5)'],
       back:['State after compaction or /clear','(galivelop-workflow), branch descuento:','','**Siguiente paso**','    Aplicar el descuento solo desde tres productos','**Check**','    Rojo: con dos productos también descuenta','    (4.5 != 5)']},
-  s7:{title:'A main, solo revisado',file:'tienda.py',term:'Terminal',
+  s7:{fixTitle:'Arreglado, ahora sale',title:'A main, solo revisado',file:'tienda.py',term:'Terminal',
       code:['def total(precios):','    # 10 % de descuento a partir de tres productos','    descuento = 0.9 if len(precios) >= 3 else 1','    return sum(precios) * descuento'],
       green:['$ git push',"pre-push: check 'python3 -m unittest' on e3b4921…",'pre-push: all green.','To remote.git',' * [new branch]      descuento -> descuento'],
       main:['$ git push origin main','pre-push: the pushed commit has no review mark','  (docs/records/reviewed.txt); this push to','  main brings unreviewed code (above).','error: falló el empuje de algunas referencias']},
@@ -76,7 +76,7 @@ function frame(t){
   } else if(t<C.s5){const S=L.s4; h=slab(S.title);
     if(t<C.s4b) h+=panel(S.file,`<div style="position:absolute;top:110px;left:0;right:0">${rows(S.code,t>C.s4+1.5?[2]:[],3,54)}</div>`);
     else if(t<C.s4c) h+=panel(S.term,rows(S.bad,t>C.s4b+1?[1,2,3]:[],t>C.s4b+1?7:1,54,{1:BAD,2:BAD,3:BAD}));
-    else h+=panel(S.term,`<div style="position:absolute;top:110px;left:0;right:0">${rows(S.good,t>C.s4c+1?[1]:[0],t>C.s4c+1?3:1,54)}</div>`)+`<div style="position:absolute;left:70px;bottom:28px;font:600 40px M;color:#e6eef3">↑ ${S.goodNote}</div>`;
+    else h+=panel(S.term,`<div style="position:absolute;top:110px;left:0;right:0">${rows(S.good,t>C.s4c+1?[1]:[0],t>C.s4c+1?3:1,54)}</div>`)+`<div style="position:absolute;left:70px;bottom:28px;font:600 52px M;color:#e6eef3">↑ ${S.goodNote}</div>`;
   } else if(t<C.s6){const S=L.s5; h=slab(S.title);
     const d=t-C.s5, k=d<1?1:d<2.4?2:d<4.6?5:7, hi=d<1?[0]:d<2.4?[1]:d<6.4?[4]:[5];
     h+=panel(S.term,rows(S.rows,hi,k,54,{2:BAD,4:BAD,5:BAD}));
@@ -85,7 +85,7 @@ function frame(t){
     else if(t<C.s6empty) h+=panel(S.chat,`<div class="row hi" style="position:absolute;left:40px;right:40px;top:300px;font:700 110px/190px M">${esc(S.clear.slice(0,Math.floor(2+(t-C.s6clear)*8)))}▌</div>`);
     else if(t<C.s6back) h+=panel(S.chat,`<div style="position:absolute;left:60px;top:110px;width:34px;height:70px;background:#8db0ff"></div>`);
     else h+=panel(S.chat,rows(S.back,t<C.s6back+2.4?[3,4]:[5,6,7],8,48));
-  } else if(t<C.s8){const S=L.s7; h=slab(S.title);
+  } else if(t<C.s8){const S=L.s7; h=slab(t<C.s7c?S.fixTitle:S.title);
     if(t<C.s7b) h+=panel(S.file,`<div style="position:absolute;top:90px;left:0;right:0">${rows(S.code,t>C.s7+.8?[2]:[],4,52)}</div>`);
     else if(t<C.s7c) h+=panel(S.term,rows(S.green,t<C.s7b+.6?[0]:[2],t<C.s7b+.6?2:5,54,{2:OK}));
     else h+=panel(S.term,rows(S.main,t<C.s7c+.6?[0]:[1,2,3],t<C.s7c+.6?1:5,54,{1:BAD,2:BAD,3:BAD}));
