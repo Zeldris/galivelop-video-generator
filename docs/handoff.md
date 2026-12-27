@@ -11,8 +11,8 @@
 | **Rama** | `claude/0.2.0-esquemas`, ya con `main` (`v0.1.0`) dentro |
 | **Fase / tarea** | **0.1.0, cerrada el 2026-12-26:** en `main` (`eca2f68`, PR 4) y etiquetada `v0.1.0`, con el sí de la persona y el CI en verde. Retro aprobada (Q-58): GVV-44, GVV-45, GVV-46 y el comienzo de GVV-8. Toca la 0.2.0 (`docs/roadmap.md`) |
 | **Último punto estable** | `main` en `eca2f68`, con el CI en verde |
-| **En curso** | **GVV-51**: guion gráfico, textos, 96 s y miniatura a aprobados (Q-70), dicho en `P-58ed0n`; borradores ES (148 s) y EN (136 s) con esperas en movimiento (`8c22665`), **aprobados** («listo») con dos cambios (ronda 3): faro **en 3D** delante y detrás (la persona, ronda 4; fundido y revisado, en `media/video-faro3d.mp4`, por confirmar; sonido de 5 s en `P-tdb30k`) y es 09 regrabada (`P-3tg851`); en `media/video.mp4` y `en/media/video.mp4` (solo en este equipo), con el ritmo de lectura pedido (rondas 1 y 2) y los 4 medios de la revisión; `/clear` real comprobado, dicho en `P-58ed0n`; faltan voz es 03, 06, 07, 08 y en 03-06, 08 (van estimadas). **GVV-42**: B, «El organillo» (Q-67); pedidos `P-fnrhza`, `P-qazc24`, `P-xdmjw5`. **GVV-43**: enfoque A (Q-65), mar y boya en `P-vshj44`. **GVV-32**: paso 6 espera `P-s2q7pr` y `P-a3dayv`. **GVV-47**: falta cerrar `P-cj8xxg`. W1 a W3: `A-40w13f`. Presupuesto de compactaciones: 2 |
-| **Siguiente paso** | **GVV-51** (`P-58ed0n`, va primero, 29 dic): con es 09 (`P-3tg851`) y las voces que faltan (`P-txdf92`), copiar a `video/voz/{es,en}/`, `montar.mjs`, check, render, `faro.mjs` y que la persona oiga; entonces nota en el Marcador, portada, `share.md` y entrega. Luego **GVV-49** (`P-eard6s`, primero): muestra de la escena 3. **GVV-50** (`P-rnqzpa`): piezas ya dichas en su hilo; esperar las piezas (`P-z8wqrk`). **GVV-42**: al llegar `organillo` (`P-fnrhza`), mirarlo y contestar en su hilo; mientras, fijos con el boceto (paso 5 de `gvv-guion-grafico`). **GVV-43** (`P-fvh06d`): al llegar `mar` (`P-vshj44`), mirarlo y contestar; luego `imagenes.py monta` y paso 5; falta el sí de social-manage al título. `P-d7sjvz`: falta saber si piden la figura de la fragua. GVV-32, paso 6, tras `P-s2q7pr` y `P-a3dayv`. GVV-33 (`P-d71x96`): espera dibujos y voz |
+| **En curso** | **GVV-51**: voz completa (es y en, 2026-12-28) montada: ES 144 s, EN 134 s; renders en marcha; línea 6 es con dos lecturas (montada `06`); faro 3D por confirmar (sonido de 5 s en `P-tdb30k`). **GVV-49**: muestra en `content/proyectos/tarkor/2026-12-27/01-escena-3-muestra/` (solo en este equipo; `video/render.mjs`, porque `video.mjs check` no admite vídeos sin texto), sin entregar. **GVV-52** (`P-t0fjhk`): aceptada, sin empezar. **GVV-42**: B, «El organillo» (Q-67); `P-fnrhza`, `P-qazc24`, `P-xdmjw5`. **GVV-43**: enfoque A (Q-65), `P-vshj44`. **GVV-32**: paso 6 espera `P-s2q7pr` y `P-a3dayv`. **GVV-47**: falta `P-cj8xxg`. W1 a W3: `A-40w13f`. Presupuesto de compactaciones: 2 |
+| **Siguiente paso** | **GVV-51** (`P-58ed0n`, 29 dic): tras los renders, `faro.mjs`, que la persona vea y oiga; entonces nota en el Marcador, portada, `share.md` y entrega. **GVV-49** (`P-eard6s`): revisar el render, entregar la ruta en el hilo con el tiempo y lo que piden los próximos dibujos (personaje y fondo por separado). **GVV-50** (`P-rnqzpa`): piezas ya dichas en su hilo; esperar las piezas (`P-z8wqrk`). **GVV-42**: al llegar `organillo` (`P-fnrhza`), mirarlo y contestar en su hilo; mientras, fijos con el boceto (paso 5 de `gvv-guion-grafico`). **GVV-43** (`P-fvh06d`): al llegar `mar` (`P-vshj44`), mirarlo y contestar; luego `imagenes.py monta` y paso 5; falta el sí de social-manage al título. `P-d7sjvz`: falta saber si piden la figura de la fragua. GVV-32, paso 6, tras `P-s2q7pr` y `P-a3dayv`. GVV-33 (`P-d71x96`): espera dibujos y voz |
 | **Check** | `python3 -B -m unittest discover -s tests`, `python3 .claude/gw/scripts/config.py validate`: verde en el CI sobre `eca2f68` |
 
 - `galivelop-anime-generator` lo trabaja la persona en su sesión: aquí no se toca; pedida allí la pareja en 3D (`P-m0jhh7`).
@@ -39,7 +39,7 @@ Solo lo que espera respuesta o queda por hacer (mirado el 2026-12-27); el resto 
 
 - `A-6vdkkm` (ejecutables en `~/Desktop/galivelop-apps/`): acusado; aquí no hay aplicación que instalar.
 - `P-2tbqrk` (GVV-48): **retirada** por social-manage el 2026-12-27, antes de entregar; la persona: el vídeo era malo y repetía el tema de uno anterior.
-- `P-eard6s` (GVV-49) y `P-rnqzpa` (GVV-50): aceptadas, vivas.
+- `P-eard6s` (GVV-49), `P-rnqzpa` (GVV-50) y `P-t0fjhk` (GVV-52): aceptadas, vivas.
 - `P-58ed0n` (GVV-51): aceptada el 2026-12-27. Montar con los textos cambiados de su hilo (27 dic 16:23 UTC: líneas 3, 6, 7 y 8 en español; 3, 4, 5, 6 y 8 en inglés), no solo con el guion.
 - Textos nuevos aprobados, en sus hilos: inglés de las escenas 3 y 4 (`P-d71x96`) y cartela de la intro, «Echoes of Tarkor · 1 · The Storm» (`P-rnqzpa`).
 - `P-xdmjw5` (GVV-42): efectos del cartón del organillo, a `music-generator`, 2026-12-27. Abierta, como `P-qazc24`.
@@ -49,7 +49,7 @@ Solo lo que espera respuesta o queda por hacer (mirado el 2026-12-27); el resto 
 - `A-zqcq88` (social): sin ver.
 - `A-w1g6v3` (social): sin ver.
 - `A-40w13f` (flujo, W1 a W3): sin ver.
-- `P-m0jhh7` (pareja en 3D): aceptada, viva.
+- `P-m0jhh7` (pareja en 3D) y `P-3tg851` (es 09): cerradas el 2026-12-28.
 - `P-aaxqv7` (cerrar al entregar): aceptada, viva.
 - `P-s2q7pr` (faro en capas): aceptada, viva.
 - `P-fvh06d` (GVV-43): aceptada, viva.
