@@ -22,106 +22,106 @@ a log, some rules and a few Git hooks.
 Let's watch it handle a small change.
 
 6
-00:00:20,310 --> 00:00:21,219
+00:00:20,700 --> 00:00:21,609
 To install it,
 
 7
-00:00:21,286 --> 00:00:27,086
+00:00:21,676 --> 00:00:27,476
 you clone the repo next to your project
 and ask your agent to follow the guide.
 
 8
-00:00:27,153 --> 00:00:32,000
+00:00:27,543 --> 00:00:32,390
 It works out which command runs your
 tests and which branch is protected,
 
 9
-00:00:32,067 --> 00:00:34,860
+00:00:32,457 --> 00:00:35,250
 and asks you about whatever it can't know.
 
 10
-00:00:36,210 --> 00:00:40,199
+00:00:36,600 --> 00:00:40,589
 The task: ten percent off when
 you buy three or more items.
 
 11
-00:00:40,266 --> 00:00:43,541
+00:00:40,656 --> 00:00:43,931
 The agent writes it and commits.
 
 12
-00:00:43,608 --> 00:00:51,844
+00:00:43,998 --> 00:00:52,234
 Rejected: the commit
 didn't say what comes next.
 
 13
-00:00:51,911 --> 00:00:54,400
+00:00:52,301 --> 00:00:54,790
 It adds that, and the commit goes in.
 
 14
-00:00:59,080 --> 00:01:00,261
+00:00:59,480 --> 00:01:00,661
 It tries to push.
 
 15
-00:01:00,328 --> 00:01:05,761
+00:01:00,728 --> 00:01:06,161
 The tests run first, and one fails:
 you get the discount with just two items.
 
 16
-00:01:05,828 --> 00:01:07,080
+00:01:06,228 --> 00:01:07,480
 Nothing is pushed.
 
 17
-00:01:13,990 --> 00:01:16,702
+00:01:14,390 --> 00:01:17,102
 The agent writes that down in the log.
 
 18
-00:01:16,769 --> 00:01:23,510
+00:01:17,169 --> 00:01:23,910
 And now you clear the context.
 
 19
-00:01:23,577 --> 00:01:28,718
+00:01:23,977 --> 00:01:29,118
 The conversation is gone,
 but the work isn't: on startup,
 
 20
-00:01:28,785 --> 00:01:32,220
+00:01:29,185 --> 00:01:32,620
 the agent reads what
 failed and what to do next.
 
 21
-00:01:34,130 --> 00:01:43,018
+00:01:34,520 --> 00:01:43,411
 It fixes it, pushes,
 and this time it passes.
 
 22
-00:01:47,275 --> 00:01:48,425
+00:01:47,668 --> 00:01:48,818
 Straight to main, then?
 
 23
-00:01:48,877 --> 00:01:51,550
+00:01:49,270 --> 00:01:51,950
 Not yet: that change has
 to be reviewed first.
 
 24
-00:01:54,620 --> 00:01:58,870
+00:01:55,020 --> 00:01:59,270
 It isn't foolproof:
 Git lets you skip hooks.
 
 25
-00:01:58,937 --> 00:02:02,500
+00:01:59,337 --> 00:02:02,900
 And the automatic recovery
 only works in Claude Code;
 
 26
-00:02:02,567 --> 00:02:05,890
+00:02:02,967 --> 00:02:06,290
 with any other agent,
 you ask it to read the log.
 
 27
-00:02:06,690 --> 00:02:08,260
+00:02:07,090 --> 00:02:08,653
 It's open source, on GitHub.
 
 28
-00:02:08,790 --> 00:02:12,250
+00:02:09,183 --> 00:02:12,650
 Try it on a small project,
 and see what stops you first.

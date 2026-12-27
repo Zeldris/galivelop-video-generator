@@ -87,7 +87,9 @@ El cierre va dentro de la pieza (dirección y licencia). La cartela no se puede 
 
 La persona: «listo», con dos cambios: regrabar es 09 («GitHub» suena «gitllab»; `P-3tg851` a voz) y ponerle la intro y el cierre nuevos.
 Elegido por la persona: el **faro 2D**, y el cierre del faro **detrás** de la pantalla de GitHub (excepción al reparto de `docs/video-guide.md`).
-Sale en `media/video-faro.mp4` y `en/media/video-faro.mp4` (`content/marca/faro/faro.mjs`, color `#3D6FD9`), con su `.srt` al lado.
+Después pidió el **faro en 3D** de la Torre de Hércules (sin barco; la versión del barco, sin terminar): sale en
+`media/video-faro3d.mp4` y `en/media/video-faro3d.mp4` (`faro.mjs --3d`, color `#3D6FD9`), con su `.srt` al lado. Sonido de 5 s
+pedido en `P-tdb30k`. Los vídeos actuales son anteriores al arreglo del orden de la escena 2: hay que volver a renderizar.
 
 ## Falta
 

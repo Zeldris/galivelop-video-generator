@@ -133,8 +133,10 @@ PANTALLAS.forEach((parts, i) => {
       close(last, from);
     }
     let shown = from;
+    let prev = -Infinity; // las marcas van en el orden del guion: una sin pausa propia no adelanta a la anterior
     for (const [mark, phrase] of Object.entries(part.ev ?? {})) {
-      inner[mark] = at(voz(phrase[li]).v);
+      prev = Math.max(voz(phrase[li]).v, prev + 0.6);
+      inner[mark] = at(prev);
       shown = Math.max(shown, inner[mark]);
     }
     done = shown + (part.tail ?? 0.35);

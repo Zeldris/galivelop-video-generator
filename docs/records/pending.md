@@ -59,3 +59,4 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - Revisión de la segunda copia, leve: si una carpeta de la copia pasa a llamarse como un archivo antiguo, esa ruta da error en cada ejecución hasta apartarlo a mano.
 - Revisión de la segunda copia, leve: `docs/copia.md` repite a mano la ruta de la tarjeta (`CARD` y `PLACE` de `scripts/copia.py`), sin prueba que las compare.
 - GVV-51, leves de la revisión: montar.mjs sin caso en tests/ (y escribe cuts.js antes de acabar, no mira la salida de spawnSync ni que sustituya 9 escenas); sheet.md cita «# ahora con «Siguiente:»» y en pantalla es «Mismo commit, ahora con «Siguiente:»»; media/miniatura-a.jpg duplica miniatura.jpg; docs/roadmap.md dice 85 s
+- GVV-36, leves de la revisión: `test_faro3d.py` no prueba que el haz descubra el texto (haz de pega transparente) y `test_missing_layers` no lleva `@requires(MISSING)`; el README del faro pide salida `-faro.mp4` y el 3D usa `-faro3d.mp4`.
