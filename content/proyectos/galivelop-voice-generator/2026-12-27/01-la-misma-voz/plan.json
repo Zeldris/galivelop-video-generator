@@ -1,0 +1,160 @@
+{
+  "promise": "Quien no sabe de sonido entiende que la voz de ordenador de Galivelop se comía el final de las frases, por qué importa a quien solo puede escuchar, y que ahora, en nuestra prueba, ninguna se queda a medias",
+  "thumbnail": {
+    "text": "VOZ DE ORDENADOR",
+    "shows": [
+      "mar",
+      "onda",
+      "palabras"
+    ]
+  },
+  "look": [
+    "el grabado a línea de la portada de galivelop-voice-generator en el Portal (Portal-Galivelop/public/proyectos/galivelop-voice-generator/portada.webp): azules de tinta sobre claro y la boya color hueso",
+    "mar en calma, de contraste suave: encima van una onda frambuesa y letras, y tienen que ganar siempre",
+    "luz pareja en todas las piezas, para poder montarlas juntas",
+    "sin texto, logotipos, personas, barcos, micrófonos ni altavoces"
+  ],
+  "scenes": [
+    {
+      "id": "rotulo",
+      "from": 0,
+      "to": 6.5,
+      "adds": "quién habla y qué le pasaba: la onda sale de la boya con campana, que es la voz, con el rótulo desde el primer fotograma",
+      "shows": [
+        "mar",
+        "boya",
+        "campana",
+        "onda",
+        "mar-vertical"
+      ]
+    },
+    {
+      "id": "corte",
+      "from": 6.5,
+      "to": 15.5,
+      "adds": "el fallo, oído y visto: la grabación de antes se corta en «a que ter», la onda acaba en un tajo y queda un segundo de mar vacío; luego, por qué importa",
+      "shows": [
+        "mar",
+        "onda",
+        "palabras"
+      ]
+    },
+    {
+      "id": "cinco",
+      "from": 15.5,
+      "to": 21.5,
+      "adds": "cuánto pasaba: 24 lecturas de tres frases y solo se salvan 5; cada una cae por su corte o su ruido",
+      "shows": [
+        "mar",
+        "lecturas"
+      ]
+    },
+    {
+      "id": "diecisiete",
+      "from": 21.5,
+      "to": 31,
+      "adds": "qué cambió, un programa más grande y un ejemplo, y el resultado: 17 de 24 y ninguna cortada",
+      "shows": [
+        "mar",
+        "lecturas",
+        "ejemplo"
+      ]
+    },
+    {
+      "id": "entera",
+      "from": 31,
+      "to": 36.5,
+      "adds": "la prueba: la misma frase, en el mismo encuadre, pasa de donde se cortaba y baja al agua",
+      "shows": [
+        "mar",
+        "onda",
+        "palabras"
+      ]
+    },
+    {
+      "id": "cierre",
+      "from": 36.5,
+      "to": 45,
+      "adds": "que no es perfecta, siete se repiten, y de quién es la voz: la cámara se abre, vuelve la boya y entra el nombre",
+      "shows": [
+        "mar",
+        "lecturas",
+        "boya",
+        "campana",
+        "logo"
+      ]
+    }
+  ],
+  "images": {
+    "mar": {
+      "origin": "gvig",
+      "source": "P-vshj44",
+      "file": "video/img/mar.webp",
+      "repeat": "es el lugar donde pasa todo el vídeo; cambian el encuadre y la distancia",
+      "ask": {
+        "what": "el mar de la portada, solo agua a cuadro completo: sin boya, sin reflejo suyo y sin círculos en el agua. Olas más grandes abajo y más pequeñas arriba, para que se note la distancia",
+        "size": "2880x1620",
+        "first": true
+      }
+    },
+    "mar-vertical": {
+      "origin": "gvig",
+      "source": "P-vshj44",
+      "file": "video/img/mar-vertical.webp",
+      "ask": {
+        "what": "el mismo mar en vertical, dibujado para ese formato y no recortado del otro: olas grandes abajo y pequeñas arriba",
+        "size": "1620x2880"
+      },
+      "repeat": "el fondo de la versión vertical, en todas las escenas"
+    },
+    "boya": {
+      "origin": "gvig",
+      "source": "P-vshj44",
+      "file": "video/img/boya.webp",
+      "repeat": "abre como quien habla y vuelve al cierre, junto al nombre",
+      "ask": {
+        "what": "la boya de la portada, entera y de frente, con su flotador, sus patas y su banderín frambuesa (#d9467a), pero sin la campana: el hueco se ve limpio. Fondo transparente, sin agua ni reflejo",
+        "size": "1200x1600"
+      }
+    },
+    "campana": {
+      "origin": "gvig",
+      "source": "P-vshj44",
+      "file": "video/img/campana.webp",
+      "repeat": "va siempre dentro de la boya; aparte para poder balancearla",
+      "ask": {
+        "what": "la campana de esa boya con su badajo, sola y colocada en su sitio dentro del mismo lienzo que la boya, para que puestas una sobre otra encajen. Fondo transparente",
+        "size": "1200x1600"
+      }
+    },
+    "onda": {
+      "origin": "montage",
+      "source": "video/index.html",
+      "why": "es un dato o una interfaz nuestra: su forma sale de medir el audio que suena",
+      "repeat": "es el personaje: la misma onda, cortada en la escena 2 y entera en la 5"
+    },
+    "palabras": {
+      "origin": "montage",
+      "source": "video/index.html",
+      "why": "es un dato o una interfaz nuestra: la frase de la grabación, escrita a la vez que suena, tiene que leerse nítida",
+      "repeat": "la misma frase en el mismo sitio: cortada y entera"
+    },
+    "lecturas": {
+      "origin": "montage",
+      "source": "video/index.html",
+      "why": "es un dato o una interfaz nuestra: 24 ondas, una por lectura real, con su resultado del filtro",
+      "repeat": "las mismas tres filas: 5, luego 17, y las 7 que quedan por repetir"
+    },
+    "ejemplo": {
+      "origin": "montage",
+      "source": "video/index.html",
+      "why": "es un dato o una interfaz nuestra: la onda del ejemplo de cómo hablar, en color hueso"
+    },
+    "logo": {
+      "origin": "montage",
+      "source": "public/marca/gv-logo.svg de galivelop",
+      "file": "video/img/gv-logo.svg",
+      "why": "es el logo real, tal cual"
+    }
+  }
+}

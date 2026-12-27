@@ -8,3 +8,16 @@
 8. **Lo mejor:** hay a quién seguir de principio a fin, la profundidad viene del propio mundo (mar, reflejo, volumen, lejos y cerca) y casi no hay nada que leer: tres losas y la frase grabada. El corte es un hecho físico, no un icono.
 9. **Lo más flojo:** en estático el personaje aún se parece a un gráfico de audio; el carácter depende de la animación (respirar por sílabas, proa, encogerse tras el corte) y eso no está probado aquí. Las 24 a tamaño de móvil se cuentan por color, no por su fallo: el corte y el ruido de cada una solo se leen si la cámara pasa cerca. La proa puede leerse como un barco. El vertical de la 2 deja mucho mar vacío (a propósito, pero es justo lo que se ha criticado). He añadido etiquetas que no están en el guion («Grabación · antes/ahora», «Antes», «Ahora», «Su ejemplo»): son de maqueta y hay que aprobarlas o quitarlas. Y la onda definitiva saldrá del audio real: puede que el corte caiga en un tramo bajo y el tajo sea menos alto que en el boceto.
 10. **Qué pedir fuera:** a `gvig`, un mar del mismo grabado que la portada de voice pero sin boya, en 16:9 y en 9:16 (aquí es un recorte ampliado al doble de `Portal-Galivelop/public/proyectos/galivelop-voice-generator/portada.webp`, y se nota blando). El cuerpo se dibuja con código porque es dato (saldrá del audio); la marca de voice dice que ningún gráfico se dibuja a mano, así que conviene confirmarlo con ellos.
+
+## Elegido por la persona el 2026-12-27 (Q-65)
+
+Qué cambia sobre el boceto, por lo que dijo el lector (3/5):
+
+- **Miniatura nueva, `mini-2.jpg`:** «Voz de ordenador», las dos ondas al mismo tamaño y alineadas, y bajo cada una lo que se oye («a que ter» / «a que termine.»). Otro
+  lector: 4/5, y supo de qué va antes de leer el título. Sigue sin entender el mar y lo quitaría: el mar se queda porque es el enfoque elegido, pero
+  se pide de contraste suave y la boya con campana (la de la portada) abre el vídeo, para que se vea que la voz sale de ahí. La boya es propuesta nuestra: se enseña a la persona en el
+  guion gráfico.
+- **Sin proa:** parecía un barco. El final de la frase se marca igual en las dos grabaciones.
+- **Vertical de la escena 2:** la onda y las palabras más grandes, para que el hueco sea el silencio y no media pantalla vacía.
+- **Etiquetas:** solo «Grabación · antes» y «Grabación · ahora», avisadas a social-manage. Fuera «Antes», «Ahora» y «Su ejemplo».
+- **Título propuesto a social-manage (Q-66):** «La voz que se comía los finales».
