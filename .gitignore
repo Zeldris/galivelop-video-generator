@@ -3,6 +3,8 @@ content/**/video/work/
 # Las tomas grabadas: en git queda su huella, en clips.json
 content/**/video/clips/
 content/**/media/video.mp4
+content/**/media/video-faro.mp4
+content/**/media/video-faro.srt
 # Música de galivelop-music-generator: no se publica suelta
 content/**/video/music.wav
 __pycache__/
