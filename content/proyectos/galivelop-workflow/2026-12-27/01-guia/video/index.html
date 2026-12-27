@@ -11,7 +11,9 @@ body{position:relative;width:1920px;height:1080px;overflow:hidden;background:#0d
 .panel{position:absolute;left:96px;top:222px;width:1728px;height:756px;background:#111f29;border:2px solid #2b3d49;clip-path:polygon(0 0,calc(100% - 28px) 0,100% 28px,100% 100%,0 100%)}
 .bar{position:absolute;left:0;right:0;top:0;height:72px;border-bottom:2px solid #2b3d49;font:500 34px/70px M;color:#9fb2bf;padding-left:40px}
 .rows{position:absolute;left:24px;right:24px;top:96px}
-.row{white-space:pre;padding:0 24px;border-left:10px solid transparent}
+.row{position:relative;white-space:pre;padding:0 24px;border-left:10px solid transparent}
+#stage,#live{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:960px 600px}
+.guide{position:absolute;left:0;right:0;top:0;border-left:10px solid #8db0ff;background:rgba(141,176,255,.17)}
 .row.hi{background:linear-gradient(#24427f,#24427f) no-repeat;border-left-color:#8db0ff;color:#fff}
 .dim{color:#9fb2bf}
 .foot{position:absolute;right:96px;bottom:24px;font:500 30px/48px M;color:#c3d1da;background:#0d171e;padding:0 20px}
@@ -98,24 +100,47 @@ function texts(t){
   document.getElementById('cursor').style.opacity=blink(t);
   for(const [id,from] of [['url',C.s9url],['lic',C.s9lic]]){const e=document.getElementById(id),k=p(t,from,.35);e.style.opacity=r(k);e.style.transform=`translateY(${r((1-k)*18)}px)`;}
 }
+// Guía de lectura de las esperas: una franja tenue baja fila a fila (cada una, según su largo) entre a y b, y acaba en
+// las filas que importan (key). Sin tiempo para seguirla (menos de 0,45 s por fila), no sale.
+function guide(t,a,b,list,key,size){
+  const lh=Math.round(size*1.62), rows=list.map((s,i)=>[i,1,s.trim().length]).filter(x=>x[2]);
+  if(t<a||t>=b||(b-a)/(rows.length+1)<.45) return null;
+  const stops=[...rows,[key[0],key.length,Math.max(...rows.map(x=>x[2]))]], total=stops.reduce((n,x)=>n+Math.max(12,x[2]),0);
+  let from=a, k=0;
+  while(k<stops.length-1&&t>=from+(b-a)*Math.max(12,stops[k][2])/total) from+=(b-a)*Math.max(12,stops[k++][2])/total;
+  const now=stops[k], old=stops[k-1]||now, m=inOut(p(t,from,k===stops.length-1?.55:.3)), mix=(x,y)=>x+(y-x)*m;
+  return `top:${(mix(old[0],now[0])*lh).toFixed(2)}px;height:${mix(old[1],now[1])*lh}px;opacity:${(p(t,a,.3)*(1-p(t,b-.4,.4))).toFixed(3)}`;
+}
+const band=g=>g?`<div class="guide" style="${g}"></div>`:'';
+// Acercamiento muy leve de los paneles mientras esperan. Cada tramo: [pantalla, fin, desde cuándo se mueve]; donde hay
+// filas data-read, empieza cuando ya han estado quietas lo que se tarda en leerlas (check lo mide).
+function push(t){
+  const moves=[[C.s3,C.s3b],[C.s3b,C.s3c],[C.s3c,C.s4],[C.s4,C.s4b],[C.s4b,C.s4c,C.s4rej+4.2],[C.s4c,C.s5,C.s4in+3],[C.s5,C.s6,C.s5e+2.8],
+    [C.s6,C.s6clear],[C.s6clear,C.s6empty],[C.s6empty,C.s6back],[C.s6back,C.s7],[C.s7,C.s7b],[C.s7b,C.s7c,C.s7ok+3],[C.s7c,C.s8,C.s7no+3],[C.s8,C.s9]];
+  const on=moves.find(([a,b])=>t>=a&&t<b); let css='none';
+  // El giro de 0,01 grados hace que Chrome coloque las letras en fracciones de píxel: sin él, el acercamiento tiembla.
+  if(on){const [a,b,c=a+.8]=on, len=Math.max(0,b-c), s=1+Math.min(.022,.004*len)*(len?inOut(p(t,c,len)):0); css=`scale(${s.toFixed(5)}) rotate(.01deg)`;}
+  for(const id of ['stage','live']) document.getElementById(id).style.transform=css;
+}
 // Las pantallas de terminal son fijas en el DOM para que check mida su lectura: cada grupo de filas resaltadas es un
 // data-read, que entra entero (rows() las redibujaría en cada fotograma).
 const live=document.getElementById('live');
 const term=(list,groups,size,top=96)=>{const e=live.appendChild(document.createElement('div'));
   e.style.cssText=`position:absolute;left:98px;top:224px;width:1724px;height:752px;visibility:hidden`;
-  e.innerHTML=`<div class="rows" style="top:${top}px;font:500 ${size}px/${Math.round(size*1.62)}px M">${list.map((s,i)=>`${groups.some(g=>g[0]===i)?'<div data-read>':''}<div class="row">${md(s)||' '}</div>${groups.some(g=>g.at(-1)===i)?'</div>':''}`).join('')}</div>`;
+  e.innerHTML=`<div class="rows" style="top:${top}px;font:500 ${size}px/${Math.round(size*1.62)}px M"><div class="guide"></div>${list.map((s,i)=>`${groups.some(g=>g[0]===i)?'<div data-read>':''}<div class="row">${md(s)||' '}</div>${groups.some(g=>g.at(-1)===i)?'</div>':''}`).join('')}</div>`;
   return e;};
 const TERM={bad:term(L.s4.bad,[L.s4.badHi],54),good:term(L.s4.good,[[1]],54,206),fail:term(L.s5.rows,[[0],[1],[2],[4],[5]],54),
   green:term(L.s7.green,[[0],[2]],54),main:term(L.s7.main,[[1]],54)};
-function show(t,key,at,hi,hf,color={}){
+function show(t,key,at,hi,hf,color={},g=null){
   const e=TERM[key]; e.style.visibility='';
+  e.querySelector('.guide').style.cssText=g||'display:none';
   [...e.querySelectorAll('.row')].forEach((row,i)=>{const on=hi.includes(i)&&t>=hf, group=row.parentElement.hasAttribute('data-read');
     if(group&&row===row.parentElement.firstElementChild) row.parentElement.style.cssText=enter(t,at[i],-24,0,.25);
     row.className=on?'row hi':'row';
     row.style.cssText=(group?'':enter(t,at[i],-24,0,.25))+(on?lit(t,hf):'')+(color[i]&&!on?'color:'+color[i]:'');});
 }
 // at: segundo en que aparece cada fila. hi: índices de las filas de LA línea resaltada desde el segundo hf.
-const rows=(t,list,at,hi,hf,size,color={})=>`<div class="rows" style="font:500 ${size}px/${Math.round(size*1.62)}px M">${list.map((s,i)=>{const on=hi.includes(i)&&t>=hf;return `<div class="row${on?' hi':''}" style="${enter(t,at[i],-24,0,.25)}${on?lit(t,hf):''}${color[i]&&!on?'color:'+color[i]:''}">${md(s)||' '}</div>`}).join('')}</div>`;
+const rows=(t,list,at,hi,hf,size,color={},g=null)=>`<div class="rows" style="font:500 ${size}px/${Math.round(size*1.62)}px M">${band(g)}${list.map((s,i)=>{const on=hi.includes(i)&&t>=hf;return `<div class="row${on?' hi':''}" style="${enter(t,at[i],-24,0,.25)}${on?lit(t,hf):''}${color[i]&&!on?'color:'+color[i]:''}">${md(s)||' '}</div>`}).join('')}</div>`;
 const panel=(bar,inner,style='')=>`<div class="panel" style="${style}"><div class="bar">${bar}</div>${inner}</div>`;
 const BAD='#f27ab0', OK='#8fd0a8';
 const art=(t,from,dim)=>`<img class="art" src="img/portada.webp" alt="" style="transform:scale(${(1+.004*Math.max(0,t-from)).toFixed(5)})">`+(dim?`<div data-over style="position:absolute;inset:0;background:rgba(13,23,30,${dim})"></div>`:'');
@@ -141,26 +166,26 @@ function frame(t){
     else if(t<C.s3c) h+=panel(S.agent,`<div class="row hi" style="position:absolute;left:40px;right:40px;top:290px;font:700 86px/170px M;text-align:center;${enter(t,C.s3b)}${lit(t,C.s3b+.3)}">${S.ask}</div>`);
     else { const at=[C.s3r1,C.s3r2,C.s3r3], hat=at, on=t<hat[1]?0:t<hat[2]?1:2; h+=panel(S.does,S.found.map(([a,b],i)=>`<div class="row${i===on?' hi':''}" style="position:absolute;left:40px;right:40px;top:${110+i*205}px;height:170px;padding-top:12px;${enter(t,at[i],-30,0)}${i===on?lit(t,hat[i]):''}"><div style="font:500 42px/56px M;color:#c3d1da">${a}</div><div style="font:700 68px/88px M">${b}</div></div>`).join('')); }
   } else if(t<C.s5){const S=L.s4; h='';
-    if(t<C.s4b) h+=panel(S.file,`<div style="position:absolute;top:110px;left:0;right:0">${rows(t,S.code,every(C.s4code,.45,3),[2],C.s4code+1.3,54)}</div>`);
-    else if(t<C.s4c){h+=panel(S.term,''); show(t,'bad',[C.s4b,...every(C.s4rej,0,6)],S.badHi,C.s4rej+.2,Object.fromEntries(S.badHi.map(i=>[i,BAD])));}
-    else {show(t,'good',[C.s4c,C.s4in,C.s4in+.2],[1],C.s4in+.25); h+=panel(S.term,'')+`<div style="position:absolute;left:70px;bottom:4px;font:600 42px/48px M;color:#e6eef3;${enter(t,C.s4c+.2)}">↑ ${S.goodNote.replace(', ',',<br>')}</div>`;}
+    if(t<C.s4b) h+=panel(S.file,`<div style="position:absolute;top:110px;left:0;right:0">${rows(t,S.code,every(C.s4code,.45,3),[2],C.s4code+1.3,54,{},guide(t,C.s4code+1.7,C.s4b-.2,S.code,[2],54))}</div>`);
+    else if(t<C.s4c){h+=panel(S.term,''); show(t,'bad',[C.s4b,...every(C.s4rej,0,6)],S.badHi,C.s4rej+.2,Object.fromEntries(S.badHi.map(i=>[i,BAD])),guide(t,C.s4rej+1,C.s4c-.2,S.bad,S.badHi,54));}
+    else {show(t,'good',[C.s4c,C.s4in,C.s4in+.2],[1],C.s4in+.25,{},guide(t,C.s4in+.9,C.s5-.4,S.good,[1],54)); h+=panel(S.term,'')+`<div style="position:absolute;left:70px;bottom:4px;font:600 42px/48px M;color:#e6eef3;${enter(t,C.s4c+.2)}">↑ ${S.goodNote.replace(', ',',<br>')}</div>`;}
   } else if(t<C.s6){const S=L.s5; h='';
     const at=[C.s5a,C.s5b,C.s5c,C.s5c+.25,C.s5d,C.s5e,C.s5e+.3];
     const on=last_(t,[[at[0],0],[C.s5b,1],[C.s5c,2],[C.s5d,4],[C.s5e,5]]);
-    h+=panel(S.term,''); show(t,'fail',at,[on[1]],on[0],{2:BAD,4:BAD,5:BAD});
+    h+=panel(S.term,''); show(t,'fail',at,[on[1]],on[0],{2:BAD,4:BAD,5:BAD},guide(t,C.s5e+.9,C.s6-.4,S.rows,[5],54));
   } else if(t<C.s7){const S=L.s6; h='';
     if(t<C.s6clear){const s=C.s6+.3, on=C.s6+(C.s6clear-C.s6)*.55;
-      h+=panel(S.log,rows(t,S.logrows,every(s,.18,8),t<on?[3,4]:[5,6,7],t<on?s+1.3:on,48));}
+      h+=panel(S.log,rows(t,S.logrows,every(s,.18,8),t<on?[3,4]:[5,6,7],t<on?s+1.3:on,48,{},guide(t,s+1.9,C.s6clear-.3,S.logrows,[5,6,7],48)));}
     else if(t<C.s6empty){const typed=Math.floor(2+Math.max(0,t-C.s6clear)*9);
       h+=panel(S.chat,`<div class="row hi" style="position:absolute;left:40px;right:40px;top:300px;font:700 110px/190px M">${esc(S.clear.slice(0,typed))}<span style="opacity:${typed<S.clear.length?1:blink(t)}">▌</span></div>`);}
     else if(t<C.s6back) h+=panel(S.chat,`<div style="position:absolute;left:60px;top:110px;width:34px;height:70px;background:#8db0ff;opacity:${blink(t-C.s6empty)}"></div>`);
     else {const s=C.s6back, checking=t<C.s6next;
       // Se resalta lo que la voz dice: qué falló (Check) y luego qué toca hacer (Siguiente paso).
-      h+=panel(S.chat,rows(t,S.back,every(s,0,8),checking?[5,6,7]:[3,4],checking?C.s6fail:C.s6next,48));}
+      h+=panel(S.chat,rows(t,S.back,every(s,0,8),checking?[5,6,7]:[3,4],checking?C.s6fail:C.s6next,48,{},guide(t,C.s6next+.6,C.s7-.3,S.back,[3,4],48)));}
   } else if(t<C.s8){const S=L.s7; h='';
-    if(t<C.s7b) h+=panel(S.file,`<div style="position:absolute;top:90px;left:0;right:0">${rows(t,S.code,[C.s7+.3,C.s7+.4,C.s7+.9,C.s7+1.1],[2],C.s7+1.3,52)}</div>`);
-    else if(t<C.s7c){const b=C.s7b; h+=panel(S.term,''); show(t,'green',[b,b+.3,C.s7ok,C.s7ok+.3,C.s7ok+.45],t<C.s7ok?[0]:[2],t<C.s7ok?b:C.s7ok,{2:OK});}
-    else {const c=C.s7c; h+=panel(S.term,''); const n=C.s7no; show(t,'main',[c,n,n+.15,n+.3,n+.45],[1],n+.3,{1:BAD,2:BAD,3:BAD});}
+    if(t<C.s7b) h+=panel(S.file,`<div style="position:absolute;top:90px;left:0;right:0">${rows(t,S.code,[C.s7+.3,C.s7+.4,C.s7+.9,C.s7+1.1],[2],C.s7+1.3,52,{},guide(t,C.s7+1.7,C.s7b-.2,S.code,[2],52))}</div>`);
+    else if(t<C.s7c){const b=C.s7b; h+=panel(S.term,''); show(t,'green',[b,b+.3,C.s7ok,C.s7ok+.3,C.s7ok+.45],t<C.s7ok?[0]:[2],t<C.s7ok?b:C.s7ok,{2:OK},guide(t,C.s7ok+1,C.s7c-.2,S.green,[2],54));}
+    else {const c=C.s7c; h+=panel(S.term,''); const n=C.s7no; show(t,'main',[c,n,n+.15,n+.3,n+.45],[1],n+.3,{1:BAD,2:BAD,3:BAD},guide(t,n+1,C.s8-.4,S.main,[1],54));}
   } else if(t<C.s9){const S=L.s8; h='';
     const two=t>=C.s8b, k=p(t,C.s8b,.5,inOut), w=Math.round(1728-828*k), on=C.s8+.6;
     h+=panel(S.term,`<div class="row${two?'':' hi'}" style="position:absolute;left:30px;top:250px;width:${w-68}px;font:700 ${Math.round(84-41*k)}px/150px M;${enter(t,C.s8+.2)}${two?'':lit(t,on)}">${S.cmd}</div><div style="position:absolute;left:66px;top:430px;font:500 ${Math.round(60-16*k)}px M;color:#f27ab0;${enter(t,C.s8note)}">↑ ${S.note}</div>`,`width:${w}px`);
@@ -180,7 +205,7 @@ let last='';
 window.video={duration:C.end,poster:r(C.s1q+.8),seek(t){
   for(const e of Object.values(TERM)) e.style.visibility='hidden';
   const h=frame(t); if(h!==last){document.getElementById('stage').innerHTML=h;last=h}
-  texts(t); document.getElementById('sweep').innerHTML=sweep(t);
+  texts(t); push(t); document.getElementById('sweep').innerHTML=sweep(t);
   const f=document.getElementById('foot'); f.textContent=L.foot; // Solo donde hay salida capturada: ni montaje, ni código, ni el /clear (el gancho se lanzó a mano).
   f.style.display=(t>=C.s4b&&t<C.s6clear)||(t>=C.s7b&&t<C.s8)?'':'none';
 }};

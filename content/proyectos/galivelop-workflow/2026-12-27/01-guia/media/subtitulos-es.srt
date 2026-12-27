@@ -74,56 +74,56 @@ productos también descuenta.
 No se sube nada.
 
 18
-00:01:19,690 --> 00:01:22,330
+00:01:21,490 --> 00:01:24,130
 El agente lo apunta en la bitácora.
 
 19
-00:01:22,397 --> 00:01:27,563
+00:01:24,197 --> 00:01:30,713
 Y aquí limpias el contexto.
 
 20
-00:01:28,880 --> 00:01:32,251
+00:01:32,380 --> 00:01:35,751
 La conversación se borra,
 pero el trabajo no:
 
 21
-00:01:32,318 --> 00:01:36,410
+00:01:35,818 --> 00:01:39,910
 al arrancar, el agente lee
 qué falló y qué toca hacer.
 
 22
-00:01:38,100 --> 00:01:46,486
+00:01:42,100 --> 00:01:51,836
 Lo arregla, lo sube, y esta vez pasa.
 
 23
-00:01:46,553 --> 00:01:51,142
+00:01:51,903 --> 00:01:57,542
 ¿Y directo a main?
 
 24
-00:01:51,209 --> 00:01:54,640
+00:01:57,609 --> 00:02:01,040
 Todavía no: antes hay
 que revisar ese cambio.
 
 25
-00:01:57,590 --> 00:02:02,626
+00:02:05,240 --> 00:02:10,826
 No es infalible:
 Git permite saltarse los ganchos.
 
 26
-00:02:02,693 --> 00:02:06,463
+00:02:10,893 --> 00:02:14,663
 Y la recuperación solo es
 automática en Claude Code;
 
 27
-00:02:06,530 --> 00:02:09,670
+00:02:14,730 --> 00:02:17,870
 a otro agente le pides
 que lea la bitácora.
 
 28
-00:02:11,210 --> 00:02:12,691
+00:02:19,410 --> 00:02:20,891
 Es libre y está en GitHub.
 
 29
-00:02:12,939 --> 00:02:16,510
+00:02:21,139 --> 00:02:24,710
 Pruébalo en un proyecto pequeño,
 y mira qué es lo primero que te frena.

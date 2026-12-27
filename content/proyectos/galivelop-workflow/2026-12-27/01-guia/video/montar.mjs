@@ -23,7 +23,7 @@ const ANTES = 0.2; // la voz entra esto después del corte
 const LEE = 0.3;
 const REPOSO = 1.5;
 // De la escena 5 al final, menos espera: con el ritmo de arriba el vídeo quedaba muy largo (segundo pedido de la persona).
-const FINAL = { desde: 4, lee: 0.18, reposo: 1 };
+const FINAL = { desde: 4, lee: 0.23, reposo: 1.2 };
 const CORTINA = 0.3; // lo que la transición tapa antes del cambio de escena
 // Los textos en pantalla, tal cual están en index.html: de ahí salen las palabras de cada pantalla.
 const T = new Function(`return ${/const T=(\{[\s\S]*?\n\}\});\n/.exec(readFileSync(join(VIDEO, 'index.html'), 'utf8'))[1]}`)();
