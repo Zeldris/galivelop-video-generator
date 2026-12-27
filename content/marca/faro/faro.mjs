@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Pone la entrada y el cierre del faro delante y detrás de un vídeo ya hecho (GVV-29), sin mover sus tiempos.
-//   GW_PLAYWRIGHT_DIR=../galivelop node faro.mjs <pieza> <salida.mp4> <#color del proyecto> <es|en> [subtítulos.srt]
+//   GW_PLAYWRIGHT_DIR=../galivelop node faro.mjs [--3d] <pieza> <salida.mp4> <#color del proyecto> <es|en> [subtítulos.srt]
+// Con --3d (GVV-36), la pareja en 3D: las capas de galivelop-anime-generator, ver faro3d.mjs.
 // Usa solo <pieza>/media/video.mp4 (imagen y sonido). El conjunto se nivela y se comprueba con sound.mjs: -14 LUFS.
 import { execFileSync } from 'node:child_process';
 import { constants, copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -8,18 +9,22 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { BLACK, SOUND_DELAY, compose, findLayers, textShots } from './faro3d.mjs';
 import { measure, mount, probe } from '../../../.claude/skills/gw-media-video/scripts/sound.mjs';
 
 const FPS = 30;
 const RATE = 48000;
 const [WIDTH, HEIGHT] = [1920, 1080]; // el diseño aprobado es de este tamaño y no se dibuja otro
-const [OPEN, CLOSE] = [96, 180]; // fotogramas de la entrada y del cierre
 const [PIECE, ENTRY, EXIT] = [-14, -18, -20]; // LUFS de cada sonido antes de nivelar el conjunto
 const HERE = dirname(fileURLToPath(import.meta.url));
 
-const [, , folder, target, color, lang, subtitles, ...rest] = process.argv;
+const args = process.argv.slice(2);
+const threeD = args[0] === '--3d';
+if (threeD) args.shift();
+const [folder, target, color, lang, subtitles, ...rest] = args;
+const [OPEN, CLOSE] = [threeD ? 150 : 96, 180]; // fotogramas de la entrada y del cierre
 if (!folder || !/\.mp4$/i.test(target ?? '') || !/^#[0-9a-f]{6}$/i.test(color ?? '') || !['es', 'en'].includes(lang) || rest.length) {
-  throw new Error('uso: node faro.mjs <pieza> <salida.mp4> <#rrggbb> <es|en> [subtitulos.srt]');
+  throw new Error('uso: node faro.mjs [--3d] <pieza> <salida.mp4> <#rrggbb> <es|en> [subtitulos.srt]');
 }
 const srtOut = target.replace(/\.mp4$/i, '.srt');
 if (existsSync(target)) throw new Error(`${target} ya existe; usa otro nombre`);
@@ -67,6 +72,7 @@ function playwright() {
   throw new Error('no se encuentra Playwright; pon en GW_PLAYWRIGHT_DIR una carpeta que lo tenga');
 }
 const { chromium } = playwright();
+const layers = threeD ? findLayers() : null;
 const ffmpeg = (...args) => execFileSync('ffmpeg', ['-nostdin', '-n', '-loglevel', 'error', ...args], { stdio: 'inherit' });
 const work = mkdtempSync(join(tmpdir(), 'faro-'));
 try {
@@ -102,7 +108,8 @@ try {
       await Promise.all([...document.fonts].map((f) => f.load()));
       await Promise.all([...document.images].map((i) => i.decode()));
     }, [color, lang]);
-    for (let i = 0; i < OPEN + CLOSE; i++) {
+    if (layers) await textShots(page, color, lang, [join(work, 'a.png'), join(work, 'b.png')]);
+    for (let i = 0; !layers && i < OPEN + CLOSE; i++) {
       await page.evaluate((t) => window.draw(t), i / FPS);
       const name = i < OPEN ? `a${String(i).padStart(3, '0')}` : `b${String(i - OPEN).padStart(3, '0')}`;
       writeFileSync(join(work, `${name}.png`), await page.screenshot({ omitBackground: true }));
@@ -111,9 +118,10 @@ try {
 
   // El navegador guarda sin alfa las capturas opacas, y un cambio de formato a media secuencia recorta el montaje sin avisar:
   // cada capa se pasa antes a un solo formato.
-  const [opening, closing] = ['a', 'b'].map((name) => {
+  const [opening, closing] = ['a', 'b'].map((name, i) => {
     const file = join(work, `${name}.mov`);
-    ffmpeg('-framerate', String(FPS), '-i', join(work, `${name}%03d.png`), '-c:v', 'qtrle', '-pix_fmt', 'argb', file);
+    if (layers) compose(layers[i], join(work, `${name}.png`), color, file);
+    else ffmpeg('-framerate', String(FPS), '-i', join(work, `${name}%03d.png`), '-c:v', 'qtrle', '-pix_fmt', 'argb', file);
     return file;
   });
 
@@ -122,9 +130,10 @@ try {
   const bt709 = 'setparams=range=tv:colorspace=bt709:color_primaries=bt709:color_trc=bt709';
   const piece = `${bt709},scale=in_color_matrix=bt709:in_range=tv:out_color_matrix=bt709:out_range=tv,format=yuv420p`;
   const layer = `scale=in_range=pc:out_color_matrix=bt709:out_range=tv,format=yuva420p,${bt709}`;
+  const blackOut = threeD ? `fade=t=out:start_frame=${OPEN + frames + BLACK[0]}:nb_frames=${BLACK[1]},` : '';
   const F = `[0:v]${piece},trim=start_frame=1,setpts=PTS-STARTPTS,tpad=start=${OPEN + 1}:start_mode=clone:stop=${CLOSE}:stop_mode=clone[v];`
     + `[1:v]${layer}[a];[2:v]${layer},setpts=PTS+${OPEN + frames}/${FPS}/TB[b];`
-    + '[v][a]overlay=eof_action=pass[x];[x][b]overlay=eof_action=pass,format=yuv420p[o]';
+    + `[v][a]overlay=eof_action=pass[x];[x][b]overlay=eof_action=pass,${blackOut}format=yuv420p[o]`;
   const picture = join(work, 'imagen.mp4');
   ffmpeg('-i', video, '-i', opening, '-i', closing,
     '-filter_complex', F, '-map', '[o]', '-an', '-frames:v', String(total),
@@ -133,14 +142,18 @@ try {
 
   // Cada sonido con una ganancia fija: el de la pieza, recortado a su imagen, entre la entrada y el cierre.
   // first_pts=0: si su sonido empieza más tarde que la imagen, el hueco se rellena y suena cuando sonaba.
-  const sounds = [join(HERE, 'sonido', 'entrada.flac'), join(HERE, 'sonido', 'cierre.flac')];
+  // En 3D la entrada dura 5 s: con un sonido hecho a su medida (entrada-5.flac) va desde el principio; si no, el de siempre, retrasado.
+  const long = join(HERE, 'sonido', 'entrada-5.flac');
+  const own = threeD && existsSync(long);
+  const late = threeD && !own ? `,adelay=${Math.round(SOUND_DELAY * RATE)}S:all=1` : '';
+  const sounds = [own ? long : join(HERE, 'sonido', 'entrada.flac'), join(HERE, 'sonido', 'cierre.flac')];
   const [entryGain, exitGain] = [ENTRY, EXIT].map((level, i) => level - measure(sounds[i]).loud);
   const same = `aresample=${RATE},aformat=sample_fmts=fltp:channel_layouts=stereo`;
   const perFrame = RATE / FPS;
   const mix = join(work, 'mezcla.wav');
   ffmpeg('-i', video, '-i', sounds[0], '-i', sounds[1], '-filter_complex',
     `[0:a:0]aresample=${RATE}:async=1:first_pts=0,${same},atrim=end_sample=${frames * perFrame},volume=${(PIECE - heard).toFixed(2)}dB:precision=float,adelay=${OPEN * perFrame}S:all=1[p];`
-    + `[1:a:0]${same},volume=${entryGain.toFixed(2)}dB:precision=float[e];`
+    + `[1:a:0]${same},volume=${entryGain.toFixed(2)}dB:precision=float${late}[e];`
     + `[2:a:0]${same},volume=${exitGain.toFixed(2)}dB:precision=float,adelay=${(OPEN + frames) * perFrame}S:all=1[c];`
     + `[p][e][c]amix=inputs=3:duration=longest:normalize=0,apad=whole_dur=${total / FPS}[a]`,
     '-map', '[a]', '-t', String(total / FPS), '-c:a', 'pcm_f32le', mix);
@@ -159,4 +172,5 @@ try {
     }
   }
 } finally { rmSync(work, { recursive: true, force: true }); }
+for (const { dir } of layers ?? []) console.log(`capas: ${dir}`);
 console.log(`${target}: ${total} fotogramas, ${(total / FPS).toFixed(2)} s; el cierre entra en ${((OPEN + frames) / FPS).toFixed(2)} s`);

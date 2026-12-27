@@ -18,6 +18,27 @@ pone siempre las dos: no sirve para un vídeo cuyo cierre va dentro de la propia
   leer o se perdería alguno, se rechaza. No pisa ningún archivo.
 - **Salida:** `.mp4` acabado en `-faro.mp4`.
 
+## En 3D (`--3d`, GVV-36)
+
+La pareja del faro en 3D, con los mismos textos, fuente y logotipo. La 2D sigue igual sin la opción.
+
+    GW_PLAYWRIGHT_DIR=../galivelop node content/marca/faro/faro.mjs --3d <pieza> <salida.mp4> "#3D6FD9" <es|en> [subtitulos.srt]
+
+- **Capas:** las entrega `galivelop-anime-generator` (petición `P-m0jhh7`, commit `043d1490`) y **no entran en git**. Se leen de
+  `<salida>/entregas/faro/{entrada,cierre}/estable-*/`, con `<salida>` de `~/.config/galivelop-anime/config.json`; otra carpeta, en
+  `GVV_FARO_CAPAS`. De varias `estable-*`, la más reciente. Si falta una capa o un fotograma, se rechaza.
+- **Montaje por fotograma:** `fondo`, `haz`, nuestro texto, la pieza donde `ola-mascara` es blanca, `ola` y `ola-borde` teñida con el color
+  del proyecto (alfa recto, mezcla en sRGB). El `video.mp4` de cada entrega es solo la referencia.
+- **Tiempos:** 5 s de entrada (150 fotogramas; ola en 114-149), la pieza y 6 s de cierre (180; ola en 0-23). Los subtítulos se desplazan
+  5 s. El cierre funde a negro en sus fotogramas 159-177.
+- **Textos:** los descubre el haz al pasar; un fundido los completa a los 85 fotogramas de la entrada y a los 117 del cierre (el haz no llega a
+  su esquina de abajo a la derecha).
+- **Sonido:** `sonido/entrada.flac` retrasado 1,4 s, para que su ola caiga en la de las capas (3,8 s), y el mismo `cierre.flac`, a los niveles
+  de arriba. Si existe `sonido/entrada-5.flac` (hecho para los 5 s), se usa ese, sin retraso.
+- **Licencia de las capas**, según su ficha (`entregas/faro/cierre.json` de aquel repo): geometría, materiales y movimiento propios, sin
+  modelos, texturas, fotografías ni movimientos de terceros; el faro está modelado a partir de la Torre de Hércules (s. XVIII) y la consola es
+  una portátil genérica sin logotipos; uso comercial, público y continuado permitido por el dueño del proyecto para los vídeos de Galivelop.
+
 ## Licencias
 
 - **`img/faro-noche.webp` y `img/cierre.webp`:** hechas para este proyecto por `galivelop-image-generator` (petición `P-wf1y7h`, modelo Z-Image
