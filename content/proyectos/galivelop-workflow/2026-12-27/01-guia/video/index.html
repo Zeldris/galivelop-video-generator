@@ -35,7 +35,7 @@ const T={es:{
   s4:{title:'Sin siguiente paso, no entra',file:'tienda.py',term:'Terminal',
       code:['def total(precios):','    # 10 % de descuento a partir de tres productos','    return sum(precios) * 0.9'],
       bad:['$ git commit','commit-msg: the message has no','  `Siguiente:` trailer with the next','  concrete step','commit-msg: end the message with a paragraph','  of trailers with a `Siguiente: <next step>`','  line and commit again'],
-      good:['$ git commit     # ahora con «Siguiente:»','[descuento 4c1dc47] Añade el descuento',' 1 file changed, 2 insertions(+), 1 deletion(-)']},
+      goodNote:'Mismo commit, ahora con «Siguiente:»',good:['$ git commit','[descuento 4c1dc47] Añade el descuento',' 1 file changed, 2 insertions(+), 1 deletion(-)']},
   s5:{title:'Si falla, no sale',term:'Terminal',
       rows:['$ git push',"pre-push: check 'python3 -m unittest' on 4c1dc47…",'FAIL: test_total (test_tienda.T.test_total)','    self.assertEqual(total([2, 3]), 5)','AssertionError: 4.5 != 5','pre-push: check failed on 4c1dc47','error: falló el empuje de algunas referencias']},
   s6:{title:'Se borra el chat, no el trabajo',log:'docs/handoff.md',chat:'Claude Code',clear:'> /clear',
@@ -76,7 +76,7 @@ function frame(t){
   } else if(t<C.s5){const S=L.s4; h=slab(S.title);
     if(t<C.s4b) h+=panel(S.file,`<div style="position:absolute;top:110px;left:0;right:0">${rows(S.code,t>C.s4+1.5?[2]:[],3,54)}</div>`);
     else if(t<C.s4c) h+=panel(S.term,rows(S.bad,t>C.s4b+1?[1,2,3]:[],t>C.s4b+1?7:1,54,{1:BAD,2:BAD,3:BAD}));
-    else h+=panel(S.term,`<div style="position:absolute;top:110px;left:0;right:0">${rows(S.good,t>C.s4c+1?[1]:[0],t>C.s4c+1?3:1,54)}</div>`);
+    else h+=panel(S.term,`<div style="position:absolute;top:110px;left:0;right:0">${rows(S.good,t>C.s4c+1?[1]:[0],t>C.s4c+1?3:1,54)}</div>`)+`<div style="position:absolute;left:70px;bottom:28px;font:600 40px M;color:#e6eef3">↑ ${S.goodNote}</div>`;
   } else if(t<C.s6){const S=L.s5; h=slab(S.title);
     const d=t-C.s5, k=d<1?1:d<2.4?2:d<4.6?5:7, hi=d<1?[0]:d<2.4?[1]:d<6.4?[4]:[5];
     h+=panel(S.term,rows(S.rows,hi,k,54,{2:BAD,4:BAD,5:BAD}));
