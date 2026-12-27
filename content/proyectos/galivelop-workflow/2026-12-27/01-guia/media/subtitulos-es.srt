@@ -1,129 +1,129 @@
 1
-00:00:00,890 --> 00:00:04,927
+00:00:00,890 --> 00:00:04,932
 Le encargas un cambio a un agente y,
 a mitad, se acaba la sesión.
 
 2
-00:00:05,428 --> 00:00:07,960
+00:00:06,228 --> 00:00:08,760
 Abres otra, y te pregunta por dónde iba.
 
 3
-00:00:09,560 --> 00:00:12,676
+00:00:11,810 --> 00:00:14,920
 Galivelop-workflow guarda
 eso dentro de tu repositorio:
 
 4
-00:00:12,970 --> 00:00:16,001
+00:00:15,214 --> 00:00:18,245
 una bitácora, unas reglas
 y unos ganchos de Git.
 
 5
-00:00:16,316 --> 00:00:18,116
+00:00:18,560 --> 00:00:20,360
 Vamos a verlo con un cambio pequeño.
 
 6
-00:00:18,600 --> 00:00:19,836
+00:00:20,840 --> 00:00:22,076
 Para instalarlo,
 
 7
-00:00:19,903 --> 00:00:26,341
+00:00:22,143 --> 00:00:30,011
 clonas el repositorio junto a tu proyecto
 y le pides a tu agente que siga la guía.
 
 8
-00:00:26,408 --> 00:00:32,211
+00:00:30,078 --> 00:00:35,881
 Averigua con qué comando se pasan tus
 pruebas y cuál es tu rama protegida,
 
 9
-00:00:32,278 --> 00:00:35,100
+00:00:35,948 --> 00:00:38,770
 y te pregunta lo que no pueda saber.
 
 10
-00:00:35,920 --> 00:00:39,987
+00:00:40,330 --> 00:00:44,391
 El encargo: un diez por ciento
 de descuento a partir de tres productos.
 
 11
-00:00:40,297 --> 00:00:43,237
+00:00:44,791 --> 00:00:47,731
 El agente lo escribe y hace el commit.
 
 12
-00:00:43,437 --> 00:00:45,331
+00:00:47,931 --> 00:00:49,825
 Rechazado: falta decir el siguiente paso.
 
 13
-00:00:45,398 --> 00:00:46,720
+00:00:57,632 --> 00:00:58,950
 Lo añade, y entra.
 
 14
-00:01:07,430 --> 00:01:08,446
+00:01:04,990 --> 00:01:06,004
 Intenta subirlo.
 
 15
-00:01:08,719 --> 00:01:10,702
+00:01:06,277 --> 00:01:08,260
 Antes de salir se pasan las pruebas,
 
 16
-00:01:10,913 --> 00:01:13,924
+00:01:08,471 --> 00:01:11,482
 y una falla: con dos
 productos también descuenta.
 
 17
-00:01:14,247 --> 00:01:15,310
+00:01:11,805 --> 00:01:12,870
 No se sube nada.
 
 18
-00:01:21,200 --> 00:01:23,840
+00:01:24,030 --> 00:01:26,670
 El agente lo apunta en la bitácora.
 
 19
-00:01:23,907 --> 00:01:25,903
+00:01:26,737 --> 00:01:35,163
 Y aquí limpias el contexto.
 
 20
-00:01:25,970 --> 00:01:29,341
+00:01:37,340 --> 00:01:40,711
 La conversación se borra,
 pero el trabajo no:
 
 21
-00:01:29,408 --> 00:01:33,500
+00:01:40,778 --> 00:01:44,870
 al arrancar, el agente lee
 qué falló y qué toca hacer.
 
 22
-00:01:49,950 --> 00:01:52,766
+00:01:47,780 --> 00:01:59,426
 Lo arregla, lo sube, y esta vez pasa.
 
 23
-00:01:52,833 --> 00:01:54,152
+00:01:59,493 --> 00:02:06,622
 ¿Y directo a main?
 
 24
-00:01:54,219 --> 00:01:57,650
+00:02:06,689 --> 00:02:10,120
 Todavía no: antes hay
 que revisar ese cambio.
 
 25
-00:02:24,200 --> 00:02:27,856
+00:02:16,090 --> 00:02:22,466
 No es infalible:
 Git permite saltarse los ganchos.
 
 26
-00:02:27,923 --> 00:02:31,693
+00:02:22,533 --> 00:02:26,303
 Y la recuperación solo es
 automática en Claude Code;
 
 27
-00:02:31,760 --> 00:02:34,900
+00:02:26,370 --> 00:02:29,510
 a otro agente le pides
 que lea la bitácora.
 
 28
-00:02:39,740 --> 00:02:41,220
+00:02:31,050 --> 00:02:32,531
 Es libre y está en GitHub.
 
 29
-00:02:41,468 --> 00:02:45,040
+00:02:32,779 --> 00:02:36,350
 Pruébalo en un proyecto pequeño,
 y mira qué es lo primero que te frena.

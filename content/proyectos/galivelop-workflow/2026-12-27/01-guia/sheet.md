@@ -50,12 +50,14 @@ Entregadas 01, 02, 04, 05 y 09. **Faltan 03, 06, 07 y 08**: en silencio, con la 
 
 **Cuando lleguen:** copiar cada `NN.wav` a `video/voz/es/`, ejecutar `node <pieza>/video/montar.mjs`, y `check` y `render`.
 El script recalcula `cuts.js`, `voice.wav`, `sound.json`, `media/subtitulos-es.srt` y `plan.json` (no editar a mano).
-Hoy sale en 167 s (inglés, 157); con las voces reales la duración puede cambiar.
+Hoy sale en 160 s (inglés, 146); con las voces reales la duración puede cambiar.
 
-**Ritmo de lectura** (pedido de la persona, «va demasiado rápido»): `montar.mjs` da a cada pantalla al menos 0,35 s por palabra
-de lo que hay en ella más 1,5 s (`LEE`, `REPOSO`); la escena se alarga y la voz no cambia, así que en varias pantallas la voz
-acaba antes que la imagen o dice algo antes de que se vea. Los cortes interiores de 03, 06, 07 y 08 van por
-fracción de escena: al llegar, mirar que casan con lo que se oye (`montar.mjs`, `Object.assign(cuts, …)`).
+**Ritmo de lectura** (pedido de la persona, «va demasiado rápido»): cada cosa aparece cuando la voz la nombra y el tiempo
+de leer va después, con la pantalla completa y quieta: 0,3 s por palabra nueva (ni dicha por la voz ni vista antes en la
+escena) más 1,5 s. Donde la voz sigue y no da, `montar.mjs` mete un silencio antes de la frase siguiente (ES: 36 s en
+total, el mayor de 8,8 s; la voz no cambia). La tabla `PANTALLAS` de `montar.mjs` dice qué trozo de frase trae cada cosa; el
+momento sale de las pausas del WAV o, sin él, de la posición de las palabras. Con `GW_ANCLAS=1` imprime los momentos: al
+llegar una voz, mirar que casan con lo que se oye. Los subtítulos ES y EN se desplazan con los silencios.
 
 Subtítulos: texto en `video/guion-es.txt` (tabla «Voz ES» del guion aprobado). Los de las frases sin voz van repartidos
 por longitud.
@@ -63,7 +65,7 @@ por longitud.
 ## Inglés
 
 `T.en` en `video/index.html`. La pieza inglesa es `en/`: `video/index.html`, `fonts`, `img` y `logo.svg` son enlaces; sus `cuts.js`
-(`lang: 'en'`), `voice.wav`, `sound.json` y `plan.json` los escribe `montar.mjs` (monta los dos idiomas). Borrador de 157 s en
+(`lang: 'en'`), `voice.wav`, `sound.json` y `plan.json` los escribe `montar.mjs` (monta los dos idiomas). Borrador de 146 s en
 `en/media/video.mp4`; subtítulos en `media/subtitulos-en.srt`, texto en `video/guion-en.txt`. Voz en `video/voz/en/`:
 01, 02, 07 y 09. **Faltan 03, 04, 05, 06 y 08** (estimadas 14 / 12 / 8 / 12,5 / 10 s); copiarlas ahí y repetir `montar.mjs`,
 `check <pieza>/en` y `render <pieza>/en`. Textos en pantalla traducidos por nosotros (títulos, rótulos, notas): a aprobar.
