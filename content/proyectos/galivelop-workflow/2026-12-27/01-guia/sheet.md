@@ -91,6 +91,8 @@ Después pidió el **faro en 3D** de la Torre de Hércules (sin barco; la versi�
 `media/video-faro3d.mp4` y `en/media/video-faro3d.mp4` (`faro.mjs --3d`, color `#3D6FD9`), con su `.srt` al lado. Sonido de 5 s
 pedido en `P-tdb30k`. Los vídeos actuales son anteriores al arreglo del orden de la escena 2: hay que volver a renderizar.
 
-## Falta
+## Entrega (2026-12-28)
 
-Voz 03, 06, 07 y 08; música (se pide fuera; hasta entonces, solo voz); voz inglesa 03, 04, 05, 06 y 08; aprobar los textos ingleses en pantalla y miniatura en inglés; lectores en frío; `share.md`.
+La persona aprobó los dos vídeos: «estan perfectos». Con la voz completa y el faro 3D: `media/video-faro3d.mp4` (155 s) y
+`en/media/video-faro3d.mp4` (145 s), cada uno con su `.srt` al lado. Miniaturas: `media/miniatura.jpg` («Sigue donde iba», aprobada)
+y `en/media/miniatura.jpg` («Back on track», por aprobar). Texto para compartir: `share.md`.

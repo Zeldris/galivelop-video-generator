@@ -1,6 +1,6 @@
 {
   "promise": "Un desarrollador entiende que Galivelop-workflow deja en su repositorio el estado del trabajo, para que otra sesión siga donde iba, y frena lo que no pasa las pruebas o no se ha revisado",
-  "thumbnail": { "text": "SIGUE DONDE IBA", "shows": ["mar", "ventanas"] },
+  "thumbnail": { "text": {"es": "SIGUE DONDE IBA", "en": "BACK ON TRACK"}, "shows": ["mar", "ventanas"] },
   "scenes": [
     { "id": "corte", "from": 0, "to": 10.4, "adds": "el problema: la sesión se corta y la nueva pregunta por dónde iba", "shows": ["mar", "ventanas"] },
     { "id": "carpeta", "from": 10.4, "to": 20.93, "adds": "el nombre y qué deja en el repositorio: reglas, bitácora y ganchos", "shows": ["mar", "carpeta"] },
