@@ -540,8 +540,17 @@ async function covers(page) {
   }, { width, height });
 }
 
+// Chrome does not paint again what moves by a tiny fraction of a pixel, as a camera does when it starts or stops: the frame
+// would depend on the second its page drew before. Taken out of the page and put back, everything is painted anew.
 const frame = async (page, t) => {
-  await page.evaluate((s) => window.gwEngine.seek(s), t);
+  await page.evaluate(async (s) => {
+    await window.gwEngine.seek(s);
+    const { style } = document.documentElement;
+    const [was, how] = [style.getPropertyValue('display'), style.getPropertyPriority('display')];
+    style.setProperty('display', 'none', 'important');
+    document.documentElement.getBoundingClientRect();
+    style.setProperty('display', was, how);
+  }, t);
   return page.screenshot({ type: 'jpeg', quality: 95 });
 };
 
