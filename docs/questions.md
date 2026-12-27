@@ -594,3 +594,10 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: a: los tres lectores tropiezan con «receta»
 - Answer: a
 - Answered: 2026-12-27
+
+## Q-67
+- Refs: GVV-42
+- Status: open
+- Asked: 2026-12-27
+- Question: Enfoque de «Solo cambia la música» (content/proyectos/galivelop-music-generator/2026-12-27/01-solo-cambia-la-musica/enfoques/enfoques.html): a) B, el organillo, con el cartón más estrecho; b) A, el protagonista; c) C, la arena; d) B tal cual
+- Recommendation: a: es el único en el que se ve la música y quién la cambia, y el cierre descubre algo nuevo; con el cartón más estrecho compite menos con los personajes
