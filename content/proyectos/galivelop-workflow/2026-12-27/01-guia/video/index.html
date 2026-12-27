@@ -25,7 +25,7 @@ body{position:relative;width:1920px;height:1080px;overflow:hidden;background:#0d
 <div id="sweep" data-over></div>
 <script src="cuts.js"></script>
 <script>
-// Para el inglés: añadir T.en (salidas en-*.txt) y abrir con #en. El HTML no se duplica.
+// El inglés es T.en (salidas en-*): en/video/index.html es un enlace a este archivo y su cuts.js pone lang:'en'.
 // Las filas de terminal son literales de ~/Desktop/images-social/galivelop/Workflow/2026-12-guia/es-*, recortadas (sheet.md).
 const T={es:{
   foot:'Proyecto de prueba · salida real, recortada',
@@ -50,8 +50,31 @@ const T={es:{
   s8:{title:'No es infalible',term:'Terminal',cmd:'$ git push --no-verify',note:'se salta el gancho',
       auto:['Recuperación','automática:','Claude Code'],other:['Otro agente: pídele que lea','docs/handoff.md']},
   s9:{url:'github.com/Zeldris/Galivelop-workflow',lic:'Libre · MIT',name:'Galivelop-workflow'},
+}, en:{
+  foot:'Test project · real output, trimmed',
+  s1:{a:'Session 1',cut:'Session cut off',b:'Session 2 · new',q:['Where were','we?']},
+  s2:{name:'Galivelop-workflow',root:'your-project/',items:[['AGENTS.md','the rules'],['docs/handoff.md','the log'],['.githooks/','Git hooks']]},
+  s3:{title:'Clone and ask',term:'Terminal',agent:'To the agent',does:'The agent',ask:'“Follow docs/en/apply.md”',
+      clone:['$ git clone \\','    https://github.com/Zeldris/Galivelop-workflow'],
+      found:[['Test command','python3 -m unittest'],['Protected branch','main'],['What it can’t know','it asks you']]},
+  s4:{title:'No next step, no commit',file:'shop.py',term:'Terminal',
+      code:['def total(prices):','    # 10% off from three items','    return sum(prices) * 0.9'],
+      bad:['$ git commit','commit-msg: the message has no `Next:`','  trailer with the next concrete step','  (commitNext: true in .claude/gw.json)','commit-msg: end the message with a paragraph','  of trailers with a `Next: <next step>`','  line and commit again'],
+      goodNote:'Same commit, now with “Next:”',good:['$ git commit','[discount 0fde877] Add the discount',' 1 file changed, 2 insertions(+), 1 deletion(-)']},
+  s5:{title:'If it fails, it stays',term:'Terminal',
+      rows:['$ git push',"pre-push: check 'python3 -m unittest' on 0fde877…",'FAIL: test_total (test_shop.T.test_total)','    self.assertEqual(total([2, 3]), 5)','AssertionError: 4.5 != 5','pre-push: check failed on 0fde877']},
+  s6:{title:'The chat goes, the work stays',log:'docs/handoff.md',chat:'Claude Code',clear:'> /clear',
+      logrows:['## Current state','','**Branch**      discount','**Next step**','    Apply the discount only from three items','**Check**','    Red: two items get the discount too','    (4.5 != 5)'],
+      back:['State after compaction or /clear','(galivelop-workflow), branch discount:','','**Next step**','    Apply the discount only from three items','**Check**','    Red: two items get the discount too','    (4.5 != 5)']},
+  s7:{fixTitle:'Fixed, now it goes',title:'Main takes reviewed code',file:'shop.py',term:'Terminal',
+      code:['def total(prices):','    # 10% off from three items','    discount = 0.9 if len(prices) >= 3 else 1','    return sum(prices) * discount'],
+      green:['$ git push',"pre-push: check 'python3 -m unittest' on d78642b…",'pre-push: all green.','To remote.git',' * [new branch]      discount -> discount'],
+      main:['$ git push origin main','pre-push: the pushed commit has no review mark','  (docs/records/reviewed.txt); this push to','  main brings unreviewed code (above).']},
+  s8:{title:'It isn’t foolproof',term:'Terminal',cmd:'$ git push --no-verify',note:'skips the hook',
+      auto:['Automatic','recovery:','Claude Code'],other:['Any other agent: ask it','to read docs/handoff.md']},
+  s9:{url:'github.com/Zeldris/Galivelop-workflow',lic:'Open source · MIT',name:'Galivelop-workflow'},
 }};
-const L=T[location.hash.slice(1)]||T.es, C=CUTS, {p,clamp,inOut}=kit;
+const L=T[CUTS.lang||location.hash.slice(1)]||T.es, C=CUTS, {p,clamp,inOut}=kit;
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const md=s=>esc(s).replace(/\*\*(.*?)\*\*/g,'<b>$1</b>');
 const r=x=>Math.round(x*100)/100;

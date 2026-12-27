@@ -1,0 +1,9 @@
+You hand a change to an agent, and halfway through, the session runs out. You open another one, and it asks you where you left off.
+Galivelop-workflow keeps that inside your repository: a log, some rules and a few Git hooks. Let's watch it handle a small change.
+To install it, you clone the repo next to your project and ask your agent to follow the guide. It works out which command runs your tests and which branch is protected, and asks you about whatever it can't know.
+The task: ten percent off when you buy three or more items. The agent writes it and commits. Rejected: the commit didn't say what comes next. It adds that, and the commit goes in.
+It tries to push. The tests run first, and one fails: you get the discount with just two items. Nothing is pushed.
+The agent writes that down in the log. And now you clear the context. The conversation is gone, but the work isn't: on startup, the agent reads what failed and what to do next.
+It fixes it, pushes, and this time it passes. Straight to main, then? Not yet: that change has to be reviewed first.
+It isn't foolproof: Git lets you skip hooks. And the automatic recovery only works in Claude Code; with any other agent, you ask it to read the log.
+It's open source, on GitHub. Try it on a small project, and see what stops you first.

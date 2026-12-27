@@ -34,6 +34,7 @@ probados el 2026-12-27 con la v0.11.0».
 | `--no-verify` se salta el gancho | `es-5.txt` y guion, «Hechos» |
 | Recuperación automática en Claude Code | guion, «Hechos»; en la demo se lanzó a mano, no con un `/clear` |
 | Repositorio público, MIT | guion, «Hechos» |
+| Inglés: `shop.py`, commit, subidas y estado | `en-4*`, `en-5.txt`, `en-6.txt`, `en-7*`; se omite de `en-5` y `en-7c` el «error:» de Git, que sale en español |
 
 Las órdenes `$ git commit`, `$ git push` y `$ git push origin main` no están en las salidas: son las que las producen.
 «# ahora con «Siguiente:»», los rótulos y los títulos son texto nuestro.
@@ -51,6 +52,14 @@ fracción de escena: al llegar, mirar que casan con lo que se oye (`montar.mjs`,
 Subtítulos: texto en `video/guion-es.txt` (tabla «Voz ES» del guion aprobado). Los de las frases sin voz van repartidos
 por longitud.
 
+## Inglés
+
+`T.en` en `video/index.html`. La pieza inglesa es `en/`: `video/index.html`, `fonts`, `img` y `logo.svg` son enlaces; sus `cuts.js`
+(`lang: 'en'`), `voice.wav`, `sound.json` y `plan.json` los escribe `montar.mjs` (monta los dos idiomas). Borrador de 92 s en
+`en/media/video.mp4`; subtítulos en `media/subtitulos-en.srt`, texto en `video/guion-en.txt`. Voz en `video/voz/en/`:
+01, 02, 07 y 09. **Faltan 03, 04, 05, 06 y 08** (estimadas 14 / 12 / 8 / 12,5 / 10 s); copiarlas ahí y repetir `montar.mjs`,
+`check <pieza>/en` y `render <pieza>/en`. Textos en pantalla traducidos por nosotros (títulos, rótulos, notas): a aprobar.
+
 ## Miniaturas
 
 `video/miniatura.html`. La persona aprobó la **a**, «Sigue donde iba»: `media/miniatura.jpg`. Las otras, en
@@ -62,5 +71,4 @@ El cierre va dentro de la pieza (dirección y licencia). La cartela no se puede 
 
 ## Falta
 
-Voz 03, 06, 07 y 08; música (se pide fuera; hasta entonces, solo voz); inglés (`T.en` en `video/index.html`, con las
-salidas `en-*`, y `montar.mjs` solo monta el español); lectores en frío; `share.md`.
+Voz 03, 06, 07 y 08; música (se pide fuera; hasta entonces, solo voz); voz inglesa 03, 04, 05, 06 y 08; aprobar los textos ingleses en pantalla y miniatura en inglés; lectores en frío; `share.md`.
