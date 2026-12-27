@@ -316,7 +316,7 @@ if (bad.length) throw new Error(bad.join('\\n'));
                    + '<canvas id="c" data-over style="position:absolute;left:0;top:0;width:320px;height:180px"></canvas>'
                    '<p data-read style="left:9px;top:150px">Hola</p>',
                    "kit.clip(t,'#v','toma',0);kit.light(t,'#near',[[0,0,1],[.2,.5,.2]]);kit.layers(t,'#world',[[0,0,0,0,320],[0,1.2,20,10,280]]);"
-                   "kit.push(t,'#shake',[.3,.8]);kit.ambient(t,'#c','rain',{amount:1,wind:.4});")
+                   "kit.push(t,'#shake',[.3]);kit.ambient(t,'#c','rain',{amount:1,wind:.4});")
         prints = []
         for pages in ("1", "3"):
             self.passes("render", GW_VIDEO_WORKERS=pages)
