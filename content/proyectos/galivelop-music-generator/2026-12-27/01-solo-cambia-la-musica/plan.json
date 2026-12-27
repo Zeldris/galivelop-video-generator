@@ -1,0 +1,46 @@
+{
+  "promise": "Quien lo acaba ha notado por sí mismo que la música decide qué historia está viendo, y sabe que Galivelop hace dibujo, voz y música con sus propias herramientas",
+  "thumbnail": { "text": "¿RISA O MIEDO?", "shows": ["taller", "fragua", "carton", "notas"] },
+  "look": [
+    "el mismo estilo, trazo y luz que el taller y los artesanos de P-9nygag (perfil portal): el organillo tiene que parecer pintado por la misma mano",
+    "organillo de madera pintada en azules, entre celeste #1aa6df y hondo #0072a8, con cantos rectos o en chaflán, nunca redondeados",
+    "vista frontal y recta, sin perspectiva en el hueco de la ventana: detrás van otras capas y tienen que encajar",
+    "luz pareja en todas las piezas, para poder montarlas juntas",
+    "sin texto, números, logotipos ni notas musicales: eso lo ponemos nosotros"
+  ],
+  "scenes": [
+    { "id": "comedia", "from": 0, "to": 7, "adds": "la escena, y que la música es el cartón que pasa por debajo: notas que saltan", "shows": ["taller", "artesanos", "fragua", "marco", "carton", "notas"] },
+    { "id": "miedo", "from": 7, "to": 14, "adds": "una mano cambia el cartón y el mismo dibujo da miedo: una nota y su línea sin fin", "shows": ["taller", "artesanos", "fragua", "marco", "carton", "notas", "mano-agarra", "mano-suelta"] },
+    { "id": "despedida", "from": 14, "to": 21, "adds": "otro cartón, y el mismo dibujo es una despedida: pocas notas, muy separadas", "shows": ["taller", "artesanos", "fragua", "marco", "carton", "notas", "mano-agarra", "mano-suelta"] },
+    { "id": "tres", "from": 21, "to": 23.5, "adds": "la prueba: las tres a la vez, iguales salvo el cartón, en silencio y con las notas apagadas", "shows": ["taller", "artesanos", "fragua", "marco", "carton", "notas"] },
+    { "id": "una", "from": 23.5, "to": 28, "adds": "la cámara entra en la ventana de la traviesa y se dice qué ha pasado", "shows": ["taller", "artesanos", "fragua", "carton", "notas"] },
+    { "id": "maquina", "from": 28, "to": 31.5, "adds": "la cámara sale y se descubre la máquina entera: ventana, dibujo; bocina, voz; cartón, música; y de quién es", "shows": ["taller", "artesanos", "fragua", "organillo", "carton", "notas", "logo"] }
+  ],
+  "images": {
+    "taller": { "origin": "gvig", "source": "P-9nygag", "file": "video/img/taller.webp", "repeat": "es la misma escena a propósito: de eso trata el vídeo" },
+    "artesanos": { "origin": "gvig", "source": "P-9nygag", "repeat": "los cuatro de la fila, idénticos en las tres vueltas" },
+    "fragua": { "origin": "gvig", "source": "P-9nygag", "repeat": "quien lleva la fragua y dice la frase; idéntica en las tres vueltas. Falta que social-manage la pida (P-d7sjvz)" },
+    "marco": {
+      "origin": "gvig", "source": "P-fnrhza", "file": "video/img/marco.webp", "repeat": "la ventana del organillo de cerca: fija mientras cambia el cartón",
+      "ask": { "what": "la ventana de ese organillo, de cerca y a todo el ancho: un marco de madera pintada, fino a los lados, con una franja lisa arriba de una octava parte del alto, donde va el rótulo, y una abertura abajo de una sexta parte del alto, por donde pasa el cartón. El hueco de la ventana y la abertura, transparentes", "size": "1920x1080" }
+    },
+    "organillo": {
+      "origin": "gvig", "source": "P-fnrhza", "file": "video/img/organillo.webp",
+      "ask": { "what": "el organillo entero, de frente: una caja de madera sobre dos ruedas de carro, con una ventana apaisada 16:9 que ocupa casi todo el frontal, una ranura horizontal debajo por donde sale el cartón, una bocina de metal a la derecha y una manivela a la izquierda. El hueco de la ventana y el fondo, transparentes", "size": "1920x1440", "first": true }
+    },
+    "carton": {
+      "origin": "gvig", "source": "P-fnrhza", "file": "video/img/carton.webp", "repeat": "el mismo cartón en todas; cambian las notas perforadas",
+      "ask": { "what": "una tira larga de cartón de organillo, plegada en acordeón y extendida, vista de frente, con ocho pliegues iguales, sin ningún agujero. El borde izquierdo y el derecho encajan, para repetirla sin que se note. Fondo transparente", "size": "2400x300" }
+    },
+    "mano-agarra": {
+      "origin": "gvig", "source": "P-fnrhza", "file": "video/img/mano-agarra.webp", "repeat": "el mismo gesto en los dos cambios de música",
+      "ask": { "what": "una mano que entra desde abajo a la derecha, con manga de artesano, y agarra el canto de una tira de cartón entre el pulgar y los dedos. Solo la mano y la manga, sin el cartón. Cinco dedos creíbles. Fondo transparente", "size": "1024x1024" }
+    },
+    "mano-suelta": {
+      "origin": "gvig", "source": "P-fnrhza", "file": "video/img/mano-suelta.webp", "repeat": "el mismo gesto en los dos cambios de música",
+      "ask": { "what": "la misma mano y la misma manga, en el mismo sitio y a la misma escala, abierta: acaba de soltar el cartón. Fondo transparente", "size": "1024x1024" }
+    },
+    "notas": { "origin": "montage", "source": "video/index.html", "why": "es un dato: qué nota suena y cuándo, sacado de cada música", "repeat": "es lo único que cambia de una vuelta a otra" },
+    "logo": { "origin": "montage", "source": "public/marca/gv-logo.svg de galivelop", "file": "video/img/gv-logo.svg", "why": "es el logo real, tal cual" }
+  }
+}

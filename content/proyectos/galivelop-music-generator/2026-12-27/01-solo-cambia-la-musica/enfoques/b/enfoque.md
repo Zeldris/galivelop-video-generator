@@ -12,3 +12,10 @@
 10. **Qué habría que pedir fuera.** Imagen: la mano con su manga en tres posturas (agarra, tira, suelta), y las texturas de cartón y madera pintada. Música: las notas y tiempos de las tres piezas, para que cada agujero pase por el lector cuando suena, y un final que se apague con el último. Efectos: el roce y el encaje del cartón, iguales en los dos cambios.
 
 **Decisiones por confirmar:** el segundo rótulo de la escena 1 entra hacia el segundo 5, después de la frase, para no leer dos cosas a la vez. El subtítulo va arriba, junto a quien habla, para no tapar caras ni cartón. No se añade ningún texto al guion.
+
+## Elegido por la persona (Q-67, 2026-12-27), con estos cambios
+
+- **Cartón más estrecho:** de casi un cuarto de la pantalla a una sexta parte.
+- **Notas en vez de agujeros sueltos:** el cartón lleva notas musicales perforadas. Con agujeros, ningún lector pensó en la música.
+- **Miniatura nueva, `mini-2.jpg`:** la misma escena dos veces, cada una con su cartón, y «¿Risa o miedo?». Sin título, un lector nuevo entendió que «cambiando la música da risa o da miedo»; quizá la abriría, le parece «un dibujo infantil» y no sabe qué es la tira. Se vuelve a probar con las ilustraciones definitivas.
+- **Descartada:** «¿Qué música le pones?», con la mano. Se entendía que iba de música, pero ese lector no la abriría.
