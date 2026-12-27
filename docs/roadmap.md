@@ -44,12 +44,12 @@ Toda la línea `0.x` es **beta**: puede romper contratos. `1.0.0` es la primera 
 | Id | Tarea | Estado |
 |---|---|---|
 | GVV-31 | Esquemas y datos animados: piezas del motor para diagramas, cifras y gráficas que cambian con el tiempo | hecho el 2026-12-25 (`docs/plans/esquemas.md`); muestra vista por la persona (Q-56) |
-| GVV-32 | Tráiler: cámara, profundidad por capas, ambiente y cortes a ritmo de la música | pendiente |
+| GVV-32 | Tráiler: cámara, profundidad por capas, ambiente y cortes a ritmo de la música | en marcha: hechos los pasos 1 a 5 (`docs/plans/trailer.md`); la muestra espera `P-s2q7pr` y `P-a3dayv` |
 | GVV-33 | Vídeo de Tarkor (`P-d71x96`) | aceptado el 2026-12-24, con guion nuevo («Grito mi nombre», objetivo 14 de enero): espera sus materiales |
 | GVV-34 | Marcador: un script apunta rondas de corrección y horas de render, y guarda la nota de la persona (`docs/marcador.md`) | hecho el 2026-12-25 (`scripts/marcador.py`); estrenado con la presentación, 7/10 |
 | GVV-41 | Clip «It drew a coin», 26 s, en, sin voz, Mastodon y Discord (`P-7yh927`) | hecho: entregado el 2026-12-25, con música; 6/10 |
-| GVV-42 | «La misma escena, cuatro veces», 28 s, LinkedIn (`P-d7sjvz`) | aceptado el 2026-12-24: entrega antes del 24 de enero; espera ilustración, música y voz |
-| GVV-43 | «La misma voz, otra receta», 32 s, LinkedIn y Short vertical (`P-fvh06d`) | aceptado el 2026-12-24: entrega antes del 25 de enero; espera los audios y sus datos de tono |
+| GVV-42 | «Solo cambia la música», unos 31 s, LinkedIn (`P-d7sjvz`) | guion nuevo aprobado el 2026-12-26; plan en `docs/plans/solo-cambia-la-musica.md`; espera voz, música y dibujo. La persona lo ve el 22 de enero |
+| GVV-43 | «La misma voz, otra receta», unos 45 s, LinkedIn y Short vertical (`P-fvh06d`) | guion nuevo aprobado el 2026-12-26; guion gráfico en marcha; entrega antes del 25 de enero; espera los audios |
 | GVV-45 | Bitácora sin los avisos de `gvsd` ya cerrados, que pasan a `docs/records/` (retro de la 0.1.0, P2) | pendiente |
 | GVV-46 | Segunda copia de los vídeos aprobados en la SD, con huellas comparadas y sin borrar nada (retro de la 0.1.0, P3; A-ft2drk) | pendiente |
 | GVV-47 | Motivo animado de la marca de Galivelop Evaluator, en un párrafo (`P-cj8xxg`) | hecho (2026-12-26; `docs/motivos.md`) |
