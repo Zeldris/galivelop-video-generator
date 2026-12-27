@@ -1,0 +1,9 @@
+Le encargas un cambio a un agente y, a mitad, se acaba la sesión. Abres otra, y te pregunta por dónde iba.
+Galivelop-workflow guarda eso dentro de tu repositorio: una bitácora, unas reglas y unos ganchos de Git. Vamos a verlo con un cambio pequeño.
+Para instalarlo, clonas el repositorio junto a tu proyecto y le pides a tu agente que siga la guía. Averigua con qué comando se pasan tus pruebas y cuál es tu rama protegida, y te pregunta lo que no pueda saber.
+El encargo: un diez por ciento de descuento a partir de tres productos. El agente lo escribe y hace el commit. Rechazado: falta decir el siguiente paso. Lo añade, y entra.
+Intenta subirlo. Antes de salir se pasan las pruebas, y una falla: con dos productos también descuenta. No se sube nada.
+El agente lo apunta en la bitácora. Y aquí limpias el contexto. La conversación se borra, pero el trabajo no: al arrancar, el agente lee qué falló y qué toca hacer.
+Lo arregla, lo sube, y esta vez pasa. ¿Y directo a main? Todavía no: antes hay que revisar ese cambio.
+No es infalible: Git permite saltarse los ganchos. Y la recuperación solo es automática en Claude Code; a otro agente le pides que lea la bitácora.
+Es libre y está en GitHub. Pruébalo en un proyecto pequeño, y mira qué es lo primero que te frena.

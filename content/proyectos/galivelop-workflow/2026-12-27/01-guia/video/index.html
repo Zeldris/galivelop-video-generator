@@ -12,7 +12,7 @@ body{position:relative;width:1920px;height:1080px;overflow:hidden;background:#0d
 .bar{position:absolute;left:0;right:0;top:0;height:72px;border-bottom:2px solid #2b3d49;font:500 34px/70px M;color:#9fb2bf;padding-left:40px}
 .rows{position:absolute;left:24px;right:24px;top:96px}
 .row{white-space:pre;padding:0 24px;border-left:10px solid transparent}
-.row.hi{background:#24427f;border-left-color:#8db0ff;color:#fff}
+.row.hi{background:linear-gradient(#24427f,#24427f) no-repeat;border-left-color:#8db0ff;color:#fff}
 .dim{color:#9fb2bf}
 .foot{position:absolute;right:96px;bottom:24px;font:500 30px/48px M;color:#c3d1da;background:#0d171e;padding:0 20px}
 .big{position:absolute;font:800 150px/1.02 T;text-transform:uppercase;white-space:nowrap}
@@ -20,7 +20,9 @@ body{position:relative;width:1920px;height:1080px;overflow:hidden;background:#0d
 .ln{position:absolute;height:26px;background:#2b3d49}
 </style></head><body>
 <div id="stage"></div>
-<div class="foot" id="foot"></div>
+<div id="read" data-over></div>
+<div class="foot" id="foot" data-over></div>
+<div id="sweep" data-over></div>
 <script src="cuts.js"></script>
 <script>
 // Para el inglés: añadir T.en (salidas en-*.txt) y abrir con #en. El HTML no se duplica.
@@ -49,60 +51,96 @@ const T={es:{
       auto:['Recuperación','automática:','Claude Code'],other:['Otro agente: pídele que lea','docs/handoff.md']},
   s9:{url:'github.com/Zeldris/Galivelop-workflow',lic:'Libre · MIT',name:'Galivelop-workflow'},
 }};
-const L=T[location.hash.slice(1)]||T.es, C=CUTS, {p,clamp}=kit;
+const L=T[location.hash.slice(1)]||T.es, C=CUTS, {p,clamp,inOut}=kit;
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const md=s=>esc(s).replace(/\*\*(.*?)\*\*/g,'<b>$1</b>');
+const r=x=>Math.round(x*100)/100;
+// Todo es función de t. a(t,desde): entrada de 0 a 1; enter: aparece subiendo o desde la izquierda.
+const enter=(t,from,x=0,y=18,dur=.35)=>{const k=p(t,from,dur);return `opacity:${r(k)};transform:translate(${r((1-k)*x)}px,${r((1-k)*y)}px);`};
+// El resaltado se despliega desde la izquierda al llegar a su fila.
+const lit=(t,from)=>`background-size:${r(100*p(t,from,.3))}% 100%;`;
+// Los textos con data-read son fijos en el DOM (check los sigue de principio a fin): aquí solo se enseñan y se ocultan.
 const slab=(s,size=108)=>`<div class="slab" data-read style="font-size:${size}px">${s}</div>`;
-// hi: índices de las filas de LA línea resaltada (una línea lógica puede ocupar varias filas)
-const rows=(list,hi,n,size,color={})=>`<div class="rows" style="font:500 ${size}px/${Math.round(size*1.62)}px M">${list.slice(0,n).map((s,i)=>`<div class="row${hi.includes(i)?' hi':''}" style="${color[i]&&!hi.includes(i)?'color:'+color[i]:''}">${md(s)||' '}</div>`).join('')}</div>`;
+const fixed=[slab(L.s2.name,150),slab(L.s3.title),slab(L.s4.title),slab(L.s5.title),slab(L.s6.title,100),slab(L.s7.fixTitle),slab(L.s7.title),slab(L.s8.title),
+  `<div data-read style="position:absolute;left:262px;top:312px;font:800 270px/1.05 T;text-transform:uppercase">${L.s1.q[0]}<br>${L.s1.q[1]}<span id="cursor" style="display:inline-block;width:34px;height:210px;margin-left:36px;vertical-align:-10px;background:#8db0ff"></span></div>`,
+  `<div class="big" data-read style="left:340px;top:100px;font-size:170px;color:#fff">${L.s9.name}</div>`,
+  `<div data-read style="position:absolute;left:0;top:720px;width:1920px;height:360px;background:#0d171e;padding:44px 96px 48px"><div id="url" style="font:700 70px M">${L.s9.url}</div><div id="lic" style="font:500 52px M;color:#c3d1da;margin-top:22px">${L.s9.lic}</div></div>`];
+const read=document.getElementById('read'); read.innerHTML=fixed.join('');
+const shown=t=>t<C.s1b?[]:t<C.s2?[8]:t<C.s3?[0]:t<C.s4?[1]:t<C.s5?[2]:t<C.s6?[3]:t<C.s7?[4]:t<C.s7c?[5]:t<C.s8?[6]:t<C.s9?[7]:[9,10];
+function texts(t){
+  const on=shown(t);
+  [...read.children].forEach((e,i)=>{e.style.visibility=on.includes(i)?'':'hidden';});
+  read.children[8].style.opacity=r(p(t,C.s1b,.35));
+  document.getElementById('cursor').style.opacity=blink(t);
+  for(const [id,d] of [['url',.6],['lic',1.2]]){const e=document.getElementById(id),k=p(t,C.s9+d,.35);e.style.opacity=r(k);e.style.transform=`translateY(${r((1-k)*18)}px)`;}
+}
+// at: segundo en que aparece cada fila. hi: índices de las filas de LA línea resaltada desde el segundo hf.
+const rows=(t,list,at,hi,hf,size,color={})=>`<div class="rows" style="font:500 ${size}px/${Math.round(size*1.62)}px M">${list.map((s,i)=>{const on=hi.includes(i)&&t>=hf;return `<div class="row${on?' hi':''}" style="${enter(t,at[i],-24,0,.25)}${on?lit(t,hf):''}${color[i]&&!on?'color:'+color[i]:''}">${md(s)||' '}</div>`}).join('')}</div>`;
 const panel=(bar,inner,style='')=>`<div class="panel" style="${style}"><div class="bar">${bar}</div>${inner}</div>`;
 const BAD='#f27ab0', OK='#8fd0a8';
-const art=dim=>`<img class="art" src="img/portada.webp" alt="">`+(dim?`<div data-over style="position:absolute;inset:0;background:rgba(13,23,30,${dim})"></div>`:'');
-const n=(t,from,step)=>Math.max(0,Math.floor((t-from)/step)+1);
+const art=(t,from,dim)=>`<img class="art" src="img/portada.webp" alt="" style="transform:scale(${r(1+.004*Math.max(0,t-from))})">`+(dim?`<div data-over style="position:absolute;inset:0;background:rgba(13,23,30,${dim})"></div>`:'');
+// Último de una lista de pasos [segundo, valor] que ya ha llegado.
+const last_=(t,steps)=>steps.reduce((a,b)=>t>=b[0]?b:a);
+const V=(n,f)=>C['v'+n]+f*C['d'+n]; // fracción de la frase n
+const every=(from,step,len)=>Array.from({length:len},(_,i)=>from+i*step);
+const blink=t=>(t*1.6)%1<.6?1:0;
 function frame(t){
   let h='';
   if(t<C.s2){const S=L.s1;
-    h=art(.55);
-    if(t<C.s1b){ h+=`<div class="box" style="left:260px;top:170px;width:1400px;height:700px"><div class="bar">${S.a}</div>${[0,1,2,3,4].map(i=>`<div class="ln" style="left:70px;top:${150+i*76}px;width:${[1100,860,1180,700,420][i]*p(t,.1+i*.3,.5)}px"></div>`).join('')}</div>`;
-      if(t>=2) h+=`<div class="slab" style="left:auto;right:180px;top:700px;background:#a3135f;font-size:120px;padding-left:60px">✗ ${S.cut}</div>`; }
-    else h+=`<div class="box" style="left:160px;top:140px;width:1600px;height:780px"><div class="bar">${S.b}</div><div style="position:absolute;left:100px;top:170px;font:800 270px/1.05 T;text-transform:uppercase" data-read>${S.q[0]}<br>${S.q[1]}<span style="display:inline-block;width:34px;height:210px;margin-left:36px;vertical-align:-10px;background:#8db0ff"></span></div></div>`;
-  } else if(t<C.s3){const S=L.s2, k=Math.min(3,n(t,C.s2+2.2,2));
-    h=art(.6)+slab(S.name,150);
-    h+=`<div class="box" style="left:96px;top:290px;width:1728px;height:690px"><div class="bar">${S.root}</div>`+S.items.slice(0,k).map(([f,d],i)=>`<div class="row${i===k-1?' hi':''}" style="position:absolute;left:40px;right:40px;top:${130+i*180}px;height:150px"><div style="font:600 66px/84px M">${f}</div><div style="font:500 44px/54px M;color:#c3d1da">${d}</div></div>`).join('')+`</div>`;
-  } else if(t<C.s4){const S=L.s3; h=slab(S.title);
-    if(t<C.s3b) h+=panel(S.term,rows(S.clone,[0,1],n(t,C.s3+.6,.8),54));
-    else if(t<C.s3c) h+=panel(S.agent,`<div class="row hi" style="position:absolute;left:40px;right:40px;top:290px;font:700 86px/170px M;text-align:center">${S.ask}</div>`);
-    else {const k=Math.min(3,n(t,C.s3c+.4,1.8)); h+=panel(S.does,S.found.slice(0,k).map(([a,b],i)=>`<div class="row${i===k-1?' hi':''}" style="position:absolute;left:40px;right:40px;top:${110+i*205}px;height:170px;padding-top:12px"><div style="font:500 42px/56px M;color:#c3d1da">${a}</div><div style="font:700 68px/88px M">${b}</div></div>`).join(''));}
-  } else if(t<C.s5){const S=L.s4; h=slab(S.title);
-    if(t<C.s4b) h+=panel(S.file,`<div style="position:absolute;top:110px;left:0;right:0">${rows(S.code,t>C.s4+1.5?[2]:[],3,54)}</div>`);
-    else if(t<C.s4c) h+=panel(S.term,rows(S.bad,t>C.s4b+1?[1,2,3]:[],t>C.s4b+1?7:1,54,{1:BAD,2:BAD,3:BAD}));
-    else h+=panel(S.term,`<div style="position:absolute;top:110px;left:0;right:0">${rows(S.good,t>C.s4c+1?[1]:[0],t>C.s4c+1?3:1,54)}</div>`)+`<div style="position:absolute;left:70px;bottom:28px;font:600 52px M;color:#e6eef3">↑ ${S.goodNote}</div>`;
-  } else if(t<C.s6){const S=L.s5; h=slab(S.title);
-    const d=t-C.s5, k=d<1?1:d<2.4?2:d<4.6?5:7, hi=d<1?[0]:d<2.4?[1]:d<6.4?[4]:[5];
-    h+=panel(S.term,rows(S.rows,hi,k,54,{2:BAD,4:BAD,5:BAD}));
-  } else if(t<C.s7){const S=L.s6; h=slab(S.title,100);
-    if(t<C.s6clear) h+=panel(S.log,rows(S.logrows,t<C.s6+1.6?[3,4]:[5,6,7],8,48));
-    else if(t<C.s6empty) h+=panel(S.chat,`<div class="row hi" style="position:absolute;left:40px;right:40px;top:300px;font:700 110px/190px M">${esc(S.clear.slice(0,Math.floor(2+(t-C.s6clear)*8)))}▌</div>`);
-    else if(t<C.s6back) h+=panel(S.chat,`<div style="position:absolute;left:60px;top:110px;width:34px;height:70px;background:#8db0ff"></div>`);
-    else h+=panel(S.chat,rows(S.back,t<C.s6back+2.4?[3,4]:[5,6,7],8,48));
-  } else if(t<C.s8){const S=L.s7; h=slab(t<C.s7c?S.fixTitle:S.title);
-    if(t<C.s7b) h+=panel(S.file,`<div style="position:absolute;top:90px;left:0;right:0">${rows(S.code,t>C.s7+.8?[2]:[],4,52)}</div>`);
-    else if(t<C.s7c) h+=panel(S.term,rows(S.green,t<C.s7b+.6?[0]:[2],t<C.s7b+.6?2:5,54,{2:OK}));
-    else h+=panel(S.term,rows(S.main,t<C.s7c+.6?[0]:[1,2,3],t<C.s7c+.6?1:5,54,{1:BAD,2:BAD,3:BAD}));
-  } else if(t<C.s9){const S=L.s8; h=slab(S.title);
-    const two=t>=C.s8b;
-    h+=panel(S.term,`<div class="row${two?'':' hi'}" style="position:absolute;left:30px;top:250px;width:${two?800:1660}px;font:700 ${two?43:84}px/150px M">${S.cmd}</div><div style="position:absolute;left:66px;top:430px;font:500 ${two?44:60}px M;color:#f27ab0">↑ ${S.note}</div>`,two?'width:900px':'');
-    if(two) h+=`<div class="box" style="left:1032px;top:222px;width:792px;height:756px;border-color:#8db0ff"><div class="row hi" style="position:absolute;left:30px;right:30px;top:40px;height:420px;padding-top:30px;font:800 116px/1.08 T;text-transform:uppercase">${S.auto.join('<br>')}</div><div style="position:absolute;left:60px;top:540px;font:500 38px/62px M;color:#c3d1da">${S.other.join('<br>')}</div></div>`;
+    h=art(t,0,.55)+'<div data-over>';
+    if(t<C.s1b){ const cut=V(1,.47); h+=`<div class="box" style="left:260px;top:170px;width:1400px;height:700px;${t>=cut?'filter:brightness(.75)':''}"><div class="bar">${S.a}</div>${[0,1,2,3,4].map(i=>`<div class="ln" style="left:70px;top:${150+i*76}px;width:${r([1100,860,1180,700,420][i]*p(t,.2+i*.6,.9))}px"></div>`).join('')}</div>`;
+      if(t>=cut) h+=`<div class="slab" style="left:auto;right:180px;top:700px;background:#a3135f;font-size:120px;padding-left:60px;${enter(t,cut,60,0)}">✗ ${S.cut}</div>`; }
+    else { const q=C.s1b; h+=`<div class="box" style="left:160px;top:140px;width:1600px;height:780px;${enter(t,q,0,40)}"><div class="bar">${S.b}</div></div>`; }
+    h+='</div>';
+  } else if(t<C.s3){const S=L.s2;
+    // La voz nombra: bitácora, reglas, ganchos.
+    const on=last_(t,[[0,-1],[V(2,.47),1],[V(2,.59),0],[V(2,.69),2]]);
+    h=art(t,C.s2,.6)+'<div data-over>';
+    h+=`<div class="box" style="left:96px;top:290px;width:1728px;height:690px"><div class="bar">${S.root}</div>`+S.items.map(([f,d],i)=>`<div class="row${i===on[1]?' hi':''}" style="position:absolute;left:40px;right:40px;top:${130+i*180}px;height:150px;${enter(t,V(2,.14)+i*.5,-30,0)}${i===on[1]?lit(t,on[0]):''}"><div style="font:600 66px/84px M">${f}</div><div style="font:500 44px/54px M;color:#c3d1da">${d}</div></div>`).join('')+`</div></div>`;
+  } else if(t<C.s4){const S=L.s3; h='';
+    if(t<C.s3b) h+=panel(S.term,rows(t,S.clone,[C.s3+.6,C.s3+1.6],[0,1],C.s3+2.4,54));
+    else if(t<C.s3c) h+=panel(S.agent,`<div class="row hi" style="position:absolute;left:40px;right:40px;top:290px;font:700 86px/170px M;text-align:center;${enter(t,C.s3b)}${lit(t,C.s3b+.3)}">${S.ask}</div>`);
+    else { const at=every(C.s3c+.3,(C.s4-C.s3c-1.6)/3,3), on=t<at[1]?0:t<at[2]?1:2; h+=panel(S.does,S.found.map(([a,b],i)=>`<div class="row${i===on?' hi':''}" style="position:absolute;left:40px;right:40px;top:${110+i*205}px;height:170px;padding-top:12px;${enter(t,at[i],-30,0)}${i===on?lit(t,at[i]):''}"><div style="font:500 42px/56px M;color:#c3d1da">${a}</div><div style="font:700 68px/88px M">${b}</div></div>`).join('')); }
+  } else if(t<C.s5){const S=L.s4; h='';
+    if(t<C.s4b) h+=panel(S.file,`<div style="position:absolute;top:110px;left:0;right:0">${rows(t,S.code,every(C.s4+.5,.7,3),[2],C.s4+2.8,54)}</div>`);
+    else if(t<C.s4c) h+=panel(S.term,rows(t,S.bad,[C.s4b,...every(C.s4b+.6,.2,6)],[1,2,3],C.s4b+1.5,54,{1:BAD,2:BAD,3:BAD}));
+    else h+=panel(S.term,`<div style="position:absolute;top:110px;left:0;right:0">${rows(t,S.good,[C.s4c,C.s4c+.5,C.s4c+.7],[1],C.s4c+.6,54)}</div>`)+`<div style="position:absolute;left:70px;bottom:4px;font:600 42px/48px M;color:#e6eef3;${enter(t,C.s4c+.2)}">↑ ${S.goodNote.replace(', ',',<br>')}</div>`;
+  } else if(t<C.s6){const S=L.s5; h='';
+    const at=[C.s5+.3,V(5,.23),V(5,.47),V(5,.54),V(5,.61),V(5,.86),V(5,.91)];
+    const on=last_(t,[[at[0],0],[at[1],1],[at[2],2],[at[4],4],[at[5],5]]);
+    h+=panel(S.term,rows(t,S.rows,at,[on[1]],on[0],54,{2:BAD,4:BAD,5:BAD}));
+  } else if(t<C.s7){const S=L.s6; h='';
+    if(t<C.s6clear){const s=C.s6+.3, on=C.s6+(C.s6clear-C.s6)*.55;
+      h+=panel(S.log,rows(t,S.logrows,every(s,.18,8),t<on?[3,4]:[5,6,7],t<on?s+1.3:on,48));}
+    else if(t<C.s6empty){const typed=Math.floor(2+Math.max(0,t-C.s6clear-.4)*6);
+      h+=panel(S.chat,`<div class="row hi" style="position:absolute;left:40px;right:40px;top:300px;font:700 110px/190px M">${esc(S.clear.slice(0,typed))}<span style="opacity:${typed<S.clear.length?1:blink(t)}">▌</span></div>`);}
+    else if(t<C.s6back) h+=panel(S.chat,`<div style="position:absolute;left:60px;top:110px;width:34px;height:70px;background:#8db0ff;opacity:${blink(t-C.s6empty)}"></div>`);
+    else {const s=C.s6back, on=s+(C.s7-s)*.55;
+      // Primero vuelven las dos cosas que importan; luego la cabecera.
+      h+=panel(S.chat,rows(t,S.back,[s+.9,s+1,s+1,s+.1,s+.3,s+.5,s+.7,s+.7],t<on?[3,4]:[5,6,7],t<on?s+1.2:on,48));}
+  } else if(t<C.s8){const S=L.s7; h='';
+    if(t<C.s7b) h+=panel(S.file,`<div style="position:absolute;top:90px;left:0;right:0">${rows(t,S.code,[C.s7+.3,C.s7+.4,C.s7+.9,C.s7+1.1],[2],C.s7+1.3,52)}</div>`);
+    else if(t<C.s7c){const b=C.s7b; h+=panel(S.term,rows(t,S.green,[b,b+.3,b+.9,b+1.2,b+1.3],t<b+.9?[0]:[2],t<b+.9?b:b+.9,54,{2:OK}));}
+    else {const c=C.s7c; h+=panel(S.term,rows(t,S.main,[c,c+.5,c+.65,c+.8,c+1.1],t<c+.5?[0]:[1,2,3],t<c+.5?c:c+.9,54,{1:BAD,2:BAD,3:BAD}));}
+  } else if(t<C.s9){const S=L.s8; h='';
+    const two=t>=C.s8b, k=p(t,C.s8b,.5,inOut), w=Math.round(1728-828*k), on=C.s8+.6;
+    h+=panel(S.term,`<div class="row${two?'':' hi'}" style="position:absolute;left:30px;top:250px;width:${w-68}px;font:700 ${Math.round(84-41*k)}px/150px M;${enter(t,C.s8+.2)}${two?'':lit(t,on)}">${S.cmd}</div><div style="position:absolute;left:66px;top:430px;font:500 ${Math.round(60-16*k)}px M;color:#f27ab0;${enter(t,C.s8+1.6)}">↑ ${S.note}</div>`,`width:${w}px`);
+    if(two) h+=`<div class="box" style="left:1032px;top:222px;width:792px;height:756px;border-color:#8db0ff;${enter(t,C.s8b+.2,80,0,.45)}"><div class="row hi" style="position:absolute;left:30px;right:30px;top:40px;height:420px;padding-top:30px;font:800 116px/1.08 T;text-transform:uppercase;${lit(t,C.s8b+.5)}">${S.auto.join('<br>')}</div><div style="position:absolute;left:60px;top:540px;font:500 38px/62px M;color:#c3d1da;${enter(t,C.s8b+(C.s9-C.s8b)*.5)}">${S.other.join('<br>')}</div></div>`;
   } else {const S=L.s9;
-    h=art(0)+`<div data-over style="position:absolute;left:0;top:0;width:1920px;height:390px;background:#3D6FD9"></div>`
-     +`<img src="logo.svg" alt="" style="position:absolute;left:96px;top:90px;width:190px"><div class="big" data-read style="left:340px;top:100px;font-size:170px;color:#fff">${S.name}</div>`
-     +`<div data-read style="position:absolute;left:0;top:720px;width:1920px;height:360px;background:#0d171e;padding:44px 96px 48px"><div style="font:700 70px M">${S.url}</div><div style="font:500 52px M;color:#c3d1da;margin-top:22px">${S.lic}</div></div>`;
+    h=art(t,C.s9,0)+`<div data-over><div style="position:absolute;left:0;top:0;width:1920px;height:390px;background:#3D6FD9"></div><img src="logo.svg" alt="" style="position:absolute;left:96px;top:90px;width:190px"></div>`;
   }
   return h;
 }
+// Transición entre escenas: un plano del acento, con chaflán, cruza el cuadro; el corte queda debajo.
+function sweep(t){
+  for(let i=2;i<=9;i++){const d=t-C['s'+i]; if(d>-.3&&d<.3){const x=Math.round(2100-4200*inOut((d+.3)/.6));
+    return `<div style="position:absolute;z-index:2;left:${x-90}px;top:0;width:2100px;height:1080px;background:#3D6FD9;clip-path:polygon(90px 0,100% 0,calc(100% - 90px) 100%,0 100%)"></div>`;}}
+  return '';
+}
 let last='';
-window.video={duration:C.end,poster:6,seek(t){
+window.video={duration:C.end,poster:r(C.s1b+1.5),seek(t){
   const h=frame(t); if(h!==last){document.getElementById('stage').innerHTML=h;last=h}
+  texts(t); document.getElementById('sweep').innerHTML=sweep(t);
   const f=document.getElementById('foot'); f.textContent=L.foot; f.style.display=t<C.s9?'':'none';
 }};
 </script></body></html>

@@ -1,6 +1,6 @@
 # Guía de Galivelop-workflow (GVV-51, P-58ed0n)
 
-Vídeo de YouTube para desarrolladores, 1920x1080, `demo`. **Solo guion gráfico mudo: sin aprobar, sin animar.** Guion:
+Vídeo de YouTube para desarrolladores, 1920x1080, `demo`. Guion gráfico, textos, 96 s y miniatura a aprobados por la persona. Animado, con la voz a medias (faltan 03, 06, 07 y 08); borrador. Guion:
 `galivelop-social-manage`, rama `claude/0.9.0-sm119`, `content/marca/youtube/guion-workflow-guia.md`.
 Título de la ficha: «Que tu agente de código no pierda el hilo». La persona decidió ir directo al guion gráfico.
 
@@ -38,16 +38,29 @@ probados el 2026-12-27 con la v0.11.0».
 Las órdenes `$ git commit`, `$ git push` y `$ git push origin main` no están en las salidas: son las que las producen.
 «# ahora con «Siguiente:»», los rótulos y los títulos son texto nuestro.
 
-## Ritmo
+## Voz y tiempos
 
-Narración entregada (es 01, 02, 04, 05, 09): 7,8 / 9,8 / 11,8 / 8,6 / 6,6 s. Estimadas por palabras, a 2,6 por segundo:
-03, 16,5; 06, 12,3; 07, 7,7; 08, 10,7. Suma 92 s de voz; con pausas, **96 s** (no 85). Tiempos en `video/cuts.js`.
+Voz: galivelop-voice-generator, `proyectos/portal/escucha/entrega-2026-12-27-workflow/es/`, copiada en `video/voz/es/`.
+Entregadas 01, 02, 04, 05 y 09. **Faltan 03, 06, 07 y 08**: en silencio, con la duración estimada (16,5 / 12,3 / 7,7 / 10,7 s).
+
+**Cuando lleguen:** copiar cada `NN.wav` a `video/voz/es/`, ejecutar `node <pieza>/video/montar.mjs`, y `check` y `render`.
+El script recalcula `cuts.js`, `voice.wav`, `sound.json`, `media/subtitulos-es.srt` y `plan.json` (no editar a mano).
+Hoy sale en 96 s; con las voces reales la duración puede cambiar. Los cortes interiores de 03, 06, 07 y 08 van por
+fracción de escena: al llegar, mirar que casan con lo que se oye (`montar.mjs`, `Object.assign(cuts, …)`).
+
+Subtítulos: texto en `video/guion-es.txt` (tabla «Voz ES» del guion aprobado). Los de las frases sin voz van repartidos
+por longitud.
 
 ## Miniaturas
 
-`video/miniatura.html`, `data-v`: **a** «Sigue donde iba» (recomendada, la del plan), **b** «¿Por dónde íbamos?»,
-**c** «No empieza de cero». En `media/miniatura-{a,b,c}.jpg`; a 336 px, en `video/work/`.
+`video/miniatura.html`. La persona aprobó la **a**, «Sigue donde iba»: `media/miniatura.jpg`. Las otras, en
+`media/miniatura-{b,c}.jpg`.
+
+## Entrada y cierre
+
+El cierre va dentro de la pieza (dirección y licencia). La cartela no se puede poner: `cartela.mjs` rechaza una pieza con voz.
 
 ## Falta
 
-Inglés (`T.en` en `video/index.html`, con las salidas `en-*`), lectores en frío, animar, voz y música (pedida fuera).
+Voz 03, 06, 07 y 08; música (se pide fuera; hasta entonces, solo voz); inglés (`T.en` en `video/index.html`, con las
+salidas `en-*`, y `montar.mjs` solo monta el español); lectores en frío; `share.md`.

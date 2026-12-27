@@ -1,0 +1,129 @@
+1
+00:00:00,890 --> 00:00:04,932
+Le encargas un cambio a un agente y,
+a mitad, se acaba la sesión.
+
+2
+00:00:05,428 --> 00:00:07,960
+Abres otra, y te pregunta por dónde iba.
+
+3
+00:00:09,560 --> 00:00:12,676
+Galivelop-workflow guarda
+eso dentro de tu repositorio:
+
+4
+00:00:12,970 --> 00:00:16,001
+una bitácora, unas reglas
+y unos ganchos de Git.
+
+5
+00:00:16,315 --> 00:00:18,115
+Vamos a verlo con un cambio pequeño.
+
+6
+00:00:18,600 --> 00:00:19,836
+Para instalarlo,
+
+7
+00:00:19,903 --> 00:00:26,341
+clonas el repositorio junto a tu proyecto
+y le pides a tu agente que siga la guía.
+
+8
+00:00:26,408 --> 00:00:32,211
+Averigua con qué comando se pasan tus
+pruebas y cuál es tu rama protegida,
+
+9
+00:00:32,278 --> 00:00:35,100
+y te pregunta lo que no pueda saber.
+
+10
+00:00:35,920 --> 00:00:39,987
+El encargo: un diez por ciento
+de descuento a partir de tres productos.
+
+11
+00:00:40,297 --> 00:00:43,237
+El agente lo escribe y hace el commit.
+
+12
+00:00:43,434 --> 00:00:45,328
+Rechazado: falta decir el siguiente paso.
+
+13
+00:00:45,395 --> 00:00:46,720
+Lo añade, y entra.
+
+14
+00:00:48,140 --> 00:00:49,156
+Intenta subirlo.
+
+15
+00:00:49,429 --> 00:00:51,412
+Antes de salir se pasan las pruebas,
+
+16
+00:00:51,623 --> 00:00:54,634
+y una falla: con dos
+productos también descuenta.
+
+17
+00:00:54,957 --> 00:00:56,020
+No se sube nada.
+
+18
+00:00:56,420 --> 00:00:59,060
+El agente lo apunta en la bitácora.
+
+19
+00:00:59,127 --> 00:01:01,123
+Y aquí limpias el contexto.
+
+20
+00:01:01,190 --> 00:01:04,561
+La conversación se borra,
+pero el trabajo no:
+
+21
+00:01:04,628 --> 00:01:08,720
+al arrancar, el agente lee
+qué falló y qué toca hacer.
+
+22
+00:01:09,320 --> 00:01:12,136
+Lo arregla, lo sube, y esta vez pasa.
+
+23
+00:01:12,203 --> 00:01:13,522
+¿Y directo a main?
+
+24
+00:01:13,589 --> 00:01:17,020
+Todavía no: antes hay
+que revisar ese cambio.
+
+25
+00:01:17,420 --> 00:01:21,076
+No es infalible:
+Git permite saltarse los ganchos.
+
+26
+00:01:21,143 --> 00:01:24,913
+Y la recuperación solo es
+automática en Claude Code;
+
+27
+00:01:24,980 --> 00:01:28,120
+a otro agente le pides
+que lea la bitácora.
+
+28
+00:01:29,660 --> 00:01:31,142
+Es libre y está en GitHub.
+
+29
+00:01:31,388 --> 00:01:34,960
+Pruébalo en un proyecto pequeño,
+y mira qué es lo primero que te frena.
