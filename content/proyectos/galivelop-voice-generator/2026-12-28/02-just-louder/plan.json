@@ -1,0 +1,15 @@
+{
+  "promise": "Quien lo ve entiende que antes de comparar dos grabaciones hay que igualar el volumen, porque nuestro programa puntuó peor la misma toma solo por sonar más alta",
+  "thumbnail": { "text": "Same voice. Two scores. ✗ 4.23 ✓ 4.81", "shows": ["ondas", "notas"] },
+  "scenes": [
+    { "id": "alta", "from": 0, "to": 5.5, "adds": "la toma alta saca 4,23 y no llega al 4,35", "shows": ["ondas", "notas"] },
+    { "id": "baja", "from": 5.5, "to": 10.5, "adds": "la misma toma, 7 dB menos, saca 4,81", "shows": ["ondas", "notas", "fader"] },
+    { "id": "encaje", "from": 10.5, "to": 16, "adds": "las dos ondas son la misma: se compara al mismo volumen", "shows": ["ondas", "notas"] },
+    { "id": "arreglo", "from": 16, "to": 20, "adds": "el programa ya iguala y da la misma nota", "shows": ["ondas", "notas"] }
+  ],
+  "images": {
+    "ondas": { "origin": "montage", "source": "video/index.html", "why": "son los datos de los dos audios reales, dibujados a escala", "repeat": "las dos ondas son el hilo de todo el vídeo: es la misma toma" },
+    "notas": { "origin": "montage", "source": "video/index.html", "why": "son cifras medidas que tienen que leerse nítidas", "repeat": "la nota es lo que cambia de una escena a otra" },
+    "fader": { "origin": "montage", "source": "video/index.html", "why": "es la cifra de la ganancia" }
+  }
+}

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Just louder</title><style>
+@font-face{font-family:T;src:url(fonts/BigShouldersDisplay.ttf);font-weight:100 900}
+@font-face{font-family:M;src:url(fonts/JetBrainsMono.ttf);font-weight:100 800}
+*{margin:0;padding:0}
+body{position:relative;width:1920px;height:1080px;overflow:hidden;background:#0d171e}
+svg,div{position:absolute;left:0;top:0}
+.t{left:70px;top:40px;font:900 176px/1.15 T;text-transform:uppercase;white-space:nowrap;color:#e6eef3}
+.n{left:1330px;font:800 150px/1.2 M;white-space:nowrap}
+</style></head><body>
+<svg width="1920" height="1080"></svg>
+<div class="t">Same voice. Two scores.</div>
+<div class="n" style="top:450px;color:#9fb2bf">✗ 4.23</div>
+<div class="n" style="top:780px;color:#e75485">✓ 4.81</div>
+<script src="peaks.js"></script>
+<script>
+const wave = (p, y, c) => p.map((v, i) => `<rect x="${80 + i * 15}" y="${y - v * 240}" width="10" height="${Math.max(6, v * 480)}" rx="5" fill="${c}"/>`).join('');
+document.querySelector('svg').innerHTML = wave(PEAKS.loud, 540, '#6d7b85') + wave(PEAKS.quiet, 890, '#d9467a');
+</script></body></html>

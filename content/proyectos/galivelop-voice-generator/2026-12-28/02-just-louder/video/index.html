@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Just louder</title><meta name="gw-size" content="1920x1080"><style>
+@font-face{font-family:T;src:url(fonts/BigShouldersDisplay.ttf);font-weight:100 900}
+@font-face{font-family:M;src:url(fonts/JetBrainsMono.ttf);font-weight:100 800}
+*{box-sizing:border-box;margin:0;padding:0;font-variant-ligatures:none!important}
+body{position:relative;width:1920px;height:1080px;overflow:hidden;background:#0d171e;color:#e6eef3}
+svg,div{position:absolute}
+svg{left:0;top:0}
+.say{left:80px;top:45px;width:1760px;font:800 92px/1.08 T;text-transform:uppercase}
+.num{left:1360px;width:480px;text-align:right;font:800 130px/1 M;white-space:nowrap}
+.tag{left:1360px;width:480px;text-align:right;font:700 52px/1 M;color:#9fb2bf}
+</style></head><body>
+<svg width="1920" height="1080">
+  <line x1="80" x2="1840" y1="290" y2="290" stroke="#2b3d49" stroke-width="3"/>
+  <line x1="80" x2="1840" y1="750" y2="750" stroke="#2b3d49" stroke-width="3"/>
+  <g id="wb"></g><g id="wa"></g>
+</svg>
+<div class="say" id="s1" data-read>Our software scores the AI voices we make.</div>
+<div class="say" id="s2" data-read style="top:150px;color:#e75485">This one would have failed. Just for being loud.</div>
+<div class="say" id="s3" data-read>Same recording, turned down. It passes.</div>
+<div class="say" id="s4" data-read>Comparing two recordings? Match the volume first.</div>
+<div class="say" id="s5" data-read>That's what our software does now.</div>
+<div class="tag" id="ta" style="top:330px">LOUD</div>
+<div class="num" id="na" style="top:425px">4.23</div>
+<div class="tag" id="pa" style="top:600px">pass: 4.35</div>
+<div class="tag" id="tb" style="top:785px">−7 dB</div>
+<div class="num" id="nb" style="top:850px">4.81</div>
+<div class="tag" id="pb" style="top:1005px">pass: 4.35</div>
+<script src="peaks.js"></script>
+<script>
+const P = window.PEAKS, D = P.seconds, $ = (id) => document.getElementById(id);
+const ON = '#d9467a', OFF = '#6d7b85';
+const YA = 520, YB = 895, H = 200; // centro de cada carril y media altura a plena escala
+const clamp = (x) => Math.max(0, Math.min(1, x)), ease = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
+const mix = (a, b, k) => a + (b - a) * k;
+for (const g of ['wa', 'wb']) $(g).innerHTML = P.loud.map((_, i) => `<rect x="${80 + i * 15}" width="10" rx="5"/>`).join('');
+function wave(g, peaks, y, color, played, fill) {
+  [...$(g).children].forEach((r, i) => {
+    const h = Math.max(6, 2 * peaks[i] * H);
+    r.setAttribute('y', y - h / 2); r.setAttribute('height', h);
+    r.setAttribute('fill', fill ? color : 'none'); r.setAttribute('stroke', fill ? 'none' : color);
+    r.setAttribute('stroke-width', fill ? 0 : 2);
+    r.setAttribute('opacity', i / 80 <= played ? 1 : 0.45);
+  });
+}
+function show(id, on) { $(id).style.visibility = on ? 'visible' : 'hidden'; }
+function score(id, text, passes) { $(id).textContent = (passes ? '✓ ' : '✗ ') + text; $(id).style.color = passes ? ON : OFF; }
+window.video = { duration: 20, poster: 2.5, seek(t) {
+  const played = (start) => t < start || t > start + D ? 1 : (t - start) / D;
+  show('s1', t < 5.5); show('s2', t >= 1.4 && t < 5.5); show('s3', t >= 5.5 && t < 10.5);
+  show('s4', t >= 10.5 && t < 16); show('s5', t >= 16);
+  const down = ease((t - 5.5) / 0.9), fit = ease((t - 10.8) / 1.5), lit = ease((t - 16.8) / 1.4);
+  // arriba: la toma alta; baja a encajar sobre la otra y vuelve a su carril al final
+  const back = ease((t - 16) / 0.6), match = fit * (1 - back);
+  const big = P.loud.map((v, i) => mix(mix(v, P.quiet[i], fit), P.quiet[i], back));
+  const failing = t < 1.4 || lit > 0.5;
+  wave('wa', big, mix(YA, YB, match), t < 2.4 || lit > 0.5 ? ON : OFF, played(P.starts[0]), match < 0.5 || back > 0);
+  // abajo: una copia de la alta que baja de volumen a la vista
+  const small = P.loud.map((v, i) => mix(v, P.quiet[i], down));
+  wave('wb', small, mix(YA, YB, down), ON, t < 12 ? played(P.starts[1]) : played(P.starts[2]), true);
+  show('wb', t >= 5.5);
+  const value = mix(4.23, 4.81, lit);
+  show('na', t >= 1.4); score('na', value.toFixed(2), value >= 4.35);
+  show('ta', t < 5.5); $('ta').style.color = ON;
+  show('pa', t >= 0.6);
+  show('tb', t >= 5.5 && t < 16); show('nb', t >= 6.6); score('nb', '4.81', true); show('pb', t >= 5.5);
+}};
+window.video.seek(window.video.poster);
+</script></body></html>

@@ -633,7 +633,9 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-71
 - Refs: GVV-52
-- Status: open
+- Status: answered
 - Asked: 2026-12-28
 - Question: Clip Just louder: ¿qué enfoque? a) la toma alta hundida bajo la línea; b) la balanza; c) banco de medida, las dos con su nota; o una mezcla
 - Recommendation: a, con el final de c (las dos ondas iguales y sus notas)
+- Answer: c (la persona dijo a, luego b y al final c, el 2026-12-28)
+- Answered: 2026-12-28
