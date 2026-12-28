@@ -53,6 +53,10 @@
         {
           "date": "2026-12-27",
           "asked": "Usar el faro nuevo en 3D de anime-generator en vez del 2D"
+        },
+        {
+          "date": "2026-12-28",
+          "asked": "la voz se corta a media frase con silencios largos: cada grabación entera y seguida, huecos cortos entre escenas"
         }
       ],
       "approved": "2026-12-28T00:00:27.537790Z",

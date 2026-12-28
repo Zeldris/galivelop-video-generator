@@ -2,15 +2,15 @@
   "promise": "Un desarrollador entiende que Galivelop-workflow deja en su repositorio el estado del trabajo, para que otra sesión siga donde iba, y frena lo que no pasa las pruebas o no se ha revisado",
   "thumbnail": { "text": {"es": "SIGUE DONDE IBA", "en": "BACK ON TRACK"}, "shows": ["mar", "ventanas"] },
   "scenes": [
-    { "id": "corte", "from": 0, "to": 10.4, "adds": "el problema: la sesión se corta y la nueva pregunta por dónde iba", "shows": ["mar", "ventanas"] },
-    { "id": "carpeta", "from": 10.4, "to": 20.93, "adds": "el nombre y qué deja en el repositorio: reglas, bitácora y ganchos", "shows": ["mar", "carpeta"] },
-    { "id": "instalar", "from": 20.93, "to": 38.37, "adds": "cómo se instala: clonar, pedirlo al agente y qué averigua", "shows": ["instalar"] },
-    { "id": "commit", "from": 38.37, "to": 62.97, "adds": "el primer freno: un commit sin siguiente paso se rechaza y con él entra", "shows": ["codigo", "commit"] },
-    { "id": "pruebas", "from": 62.97, "to": 80.15, "adds": "el segundo freno: una prueba rota impide la subida", "shows": ["push"] },
-    { "id": "relevo", "from": 80.15, "to": 99.61, "adds": "tras /clear la conversación se borra y vuelven el siguiente paso y el check", "shows": ["bitacora", "recuperado"] },
-    { "id": "main", "from": 99.61, "to": 122.85, "adds": "arreglado sube a la rama, pero a main sin revisar no entra", "shows": ["codigo", "subidas"] },
-    { "id": "limites", "from": 122.85, "to": 133.62, "adds": "los límites: los ganchos se saltan y la recuperación automática es de Claude Code", "shows": ["limites"] },
-    { "id": "cierre", "from": 133.62, "to": 144, "adds": "dónde está y con qué licencia", "shows": ["mar", "cierre"] }
+    { "id": "corte", "from": 0, "to": 7.96, "adds": "el problema: la sesión se corta y la nueva pregunta por dónde iba", "shows": ["mar", "ventanas"] },
+    { "id": "carpeta", "from": 7.96, "to": 18.56, "adds": "el nombre y qué deja en el repositorio: reglas, bitácora y ganchos", "shows": ["mar", "carpeta"] },
+    { "id": "instalar", "from": 18.56, "to": 31.42, "adds": "cómo se instala: clonar, pedirlo al agente y qué averigua", "shows": ["instalar"] },
+    { "id": "commit", "from": 31.42, "to": 43.56, "adds": "el primer freno: un commit sin siguiente paso se rechaza y con él entra", "shows": ["codigo", "commit"] },
+    { "id": "pruebas", "from": 43.56, "to": 53.15, "adds": "el segundo freno: una prueba rota impide la subida", "shows": ["push"] },
+    { "id": "relevo", "from": 53.15, "to": 63.83, "adds": "tras /clear la conversación se borra y vuelven el siguiente paso y el check", "shows": ["bitacora", "recuperado"] },
+    { "id": "main", "from": 63.83, "to": 73.1, "adds": "arreglado sube a la rama, pero a main sin revisar no entra", "shows": ["codigo", "subidas"] },
+    { "id": "limites", "from": 73.1, "to": 82.88, "adds": "los límites: los ganchos se saltan y la recuperación automática es de Claude Code", "shows": ["limites"] },
+    { "id": "cierre", "from": 82.88, "to": 93, "adds": "dónde está y con qué licencia", "shows": ["mar", "cierre"] }
   ],
   "images": {
     "mar": { "origin": "gvig", "source": "Portal-Galivelop/public/proyectos/galivelop-workflow/portada.webp (entrega q1779 de gvig)", "file": "video/img/portada.webp", "repeat": "es la portada del proyecto: abre, presenta el nombre y cierra" },

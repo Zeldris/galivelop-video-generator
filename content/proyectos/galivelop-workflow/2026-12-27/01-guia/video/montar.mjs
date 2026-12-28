@@ -7,7 +7,7 @@
 // WAV queda en silencio, con la duración estimada de LANGS.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const VIDEO = dirname(fileURLToPath(import.meta.url));
@@ -15,14 +15,14 @@ const PIECE = dirname(VIDEO);
 const ROOT = join(VIDEO, '../../../../../..');
 // Segundos estimados de las frases sin voz (es, 2,6 palabras por segundo; en, 3, como la voz entregada).
 const LANGS = { es: { 3: 16.5, 6: 12.3, 7: 7.7, 8: 10.7 }, en: { 3: 14, 4: 12, 5: 8, 6: 12.5, 8: 10 } };
-const AIRE = [0.4, 0.4, 0.2, 0.4, 0.4, 0.6, 0.4, 0.2, 3]; // lo que cada escena dura de más sobre su frase (el cierre, quieto 3 s)
+
 const ANTES = 0.2; // la voz entra esto después del corte
-// Ritmo de lectura (pedido de la persona). Cada cosa aparece cuando la voz la nombra; el tiempo de leer se compra
-// después, con la pantalla completa y quieta: LEE por palabra nueva (ni dicha por la voz ni vista antes en la escena)
-// más REPOSO. Si la voz sigue y no da, se le mete un silencio al empezar la frase siguiente; la voz no se cambia.
+// La voz NUNCA se parte: cada WAV suena entero y seguido (error del 2026-12-28: silencios metidos a media frase). Cada
+// cosa aparece cuando la voz la nombra; si la pantalla pide más tiempo, se le da solo entre escenas y hasta HUECO[1].
+const HUECO = [1, 1.4]; // segundos sin voz entre una frase y la siguiente, ya contado el silencio de los propios WAV
 const LEE = 0.3;
 const REPOSO = 1.5;
-// De la escena 5 al final, menos espera: con el ritmo de arriba el vídeo quedaba muy largo (segundo pedido de la persona).
+// De la escena 5 al final, menos espera (segundo pedido de la persona).
 const FINAL = { desde: 4, lee: 0.23, reposo: 1.2 };
 const CORTINA = 0.3; // lo que la transición tapa antes del cambio de escena
 // Los textos en pantalla, tal cual están en index.html: de ahí salen las palabras de cada pantalla.
@@ -30,8 +30,7 @@ const T = new Function(`return ${/const T=(\{[\s\S]*?\n\}\});\n/.exec(readFileSy
 const round = (x) => Math.round(x * 100) / 100;
 const run = (p, a) => execFileSync(p, a, { encoding: 'utf8' });
 
-// Las pantallas de cada escena. at: trozo de la frase (es, en) con el que entra la pantalla; hold: dónde se puede parar la
-// voz para dejar leer la anterior (si no, at); ev: lo que aparece dentro, cada cosa con el trozo de frase que la nombra;
+// Las pantallas de cada escena. at: trozo de la frase (es, en) con el que entra la pantalla; ev: lo que aparece dentro, cada cosa con el trozo de frase que la nombra;
 // tail: segundos desde lo último que entra hasta que el texto está completo; text: las claves de T que se leen.
 const PANTALLAS = [
   [
@@ -46,13 +45,13 @@ const PANTALLAS = [
   ],
   [
     { ev: { s4code: ['un diez', 'ten percent'] }, tail: 1.3, text: ['title', 'file', 'code'] },
-    { mark: 's4b', hold: ['El agente', 'The agent'], at: ['y hace el commit', 'and commits'], ev: { s4rej: ['Rechazado', 'Rejected'] }, text: ['term', 'bad'] },
-    { mark: 's4c', at: ['Lo añade', 'It adds'], ev: { s4in: ['y entra', 'and the commit goes'] }, tail: 0.55, text: ['good', 'goodNote'] },
+    { mark: 's4b', at: ['El agente', 'The agent'], ev: { s4rej: ['lo escribe', 'writes it'] }, text: ['term', 'bad'] },
+    { mark: 's4c', at: ['Lo añade', 'It adds'], ev: { s4in: ['Lo añade', 'It adds'] }, tail: 0.55, text: ['good', 'goodNote'] },
   ],
   [{ ev: { s5a: ['Intenta', 'It tries'], s5b: ['Antes de salir', 'The tests run'], s5c: ['y una falla', 'and one fails'], s5d: ['con dos', 'you get the discount'], s5e: ['No se sube', 'Nothing is pushed'] }, tail: 0.55, text: ['title', 'term', 'rows'] }],
   [
     { tail: 1.8, text: ['title', 'log', 'logrows'] },
-    { mark: 's6clear', hold: ['Y aquí', 'And now'], at: ['limpias', 'you clear'], tail: 0.9, text: ['chat', 'clear'] },
+    { mark: 's6clear', at: ['limpias', 'you clear'], tail: 0.9, text: ['chat', 'clear'] },
     { mark: 's6empty', at: ['La conversación', 'The conversation'], text: [] },
     { mark: 's6back', at: ['al arrancar', 'on startup'], ev: { s6fail: ['qué falló', 'what failed'], s6next: ['qué toca', 'what to do'] }, tail: 0.3, text: ['back'] },
   ],
@@ -74,6 +73,14 @@ const silences = (f, noise, min) => {
   return [...log.matchAll(/silence_end: ([\d.]+)/g)].map((m, i) => [s[i], Number(m[1])]);
 };
 
+// Dónde empieza y acaba de oírse una grabación.
+const edges = (f, d) => {
+  const l = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', f, '-af', 'silencedetect=noise=-38dB:d=0.2', '-f', 'null', '-'], { encoding: 'utf8' }).stderr;
+  const s = [...l.matchAll(/silence_start: (-?[\d.]+)/g)].map((m) => Number(m[1]));
+  const e = [...l.matchAll(/silence_end: ([\d.]+)/g)].map((m) => Number(m[1]));
+  return [s[0] <= 0.05 ? e[0] : 0, e.at(-1) >= d - 0.05 ? s.at(-1) : d];
+};
+
 function montar(lang, ESTIMADA) {
 const OUT = lang === 'es' ? VIDEO : join(PIECE, lang, 'video');
 if (lang !== 'es') {
@@ -82,17 +89,17 @@ if (lang !== 'es') {
     if (!existsSync(join(OUT, name))) symlinkSync(`../../video/${name}`, join(OUT, name));
   }
 }
-const wavs = AIRE.map((_, i) => join(VIDEO, 'voz', lang, `0${i + 1}.wav`));
+const wavs = PANTALLAS.map((_, i) => join(VIDEO, 'voz', lang, `0${i + 1}.wav`));
 const dur = wavs.map((f, i) => {
   if (existsSync(f)) return Number(run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]));
   if (!ESTIMADA[i + 1]) throw new Error(`falta ${f}`);
   return ESTIMADA[i + 1];
 });
+const spoken = wavs.map((f, i) => (existsSync(f) ? edges(f, dur[i]) : [0, dur[i]]));
 const L = T[lang];
 const script = readFileSync(join(VIDEO, `guion-${lang}.txt`), 'utf8').trim().split('\n');
 const li = lang === 'es' ? 0 : 1;
 const inner = {};
-const holds = []; // {i: escena, pos: segundo de la frase, s: silencio metido}
 const screens = []; // para el informe: [marca, segundos con el texto completo, los que pide]
 const start = [0];
 PANTALLAS.forEach((parts, i) => {
@@ -110,11 +117,10 @@ PANTALLAS.forEach((parts, i) => {
     const reach = /(^|[.,:;?!]\s*)$/.test(line.slice(0, k)) ? 1.4 : 0.55;
     const near = pauses.filter(([, e]) => e < d - 0.3 && Math.abs(e - guess) <= reach && (used.get(e) ?? phrase) === phrase).sort((x, y) => Math.abs(x[1] - guess) - Math.abs(y[1] - guess))[0];
     if (near) used.set(near[1], phrase);
-    return near ? { v: near[1], cut: near[1] - Math.min(0.12, (near[1] - near[0]) / 2) } : { v: guess, cut: Math.max(0, guess - 0.05) };
+    return { v: near ? near[1] : guess };
   };
   if (process.env.GW_ANCLAS) for (const p of parts) for (const [m, ph] of [[p.mark, p.at], ...Object.entries(p.ev ?? {})]) if (ph) console.log(`${lang} ${i + 1} ${m ?? p.mark} «${ph[li]}» ${round(voz(ph[li]).v)} s de ${d}`);
-  const mine = [];
-  const at = (v) => ANTES + v + mine.filter((h) => h.pos <= v).reduce((a, h) => a + h.s, 0);
+  const at = (v) => ANTES + v;
   const said = new Set(words(line));
   const seen = new Set();
   let done = 0; // segundo (en la escena) con la pantalla anterior completa
@@ -125,9 +131,6 @@ PANTALLAS.forEach((parts, i) => {
     let from = 0;
     if (k) {
       const cut = voz(part.at[li]);
-      const hold = part.hold ? voz(part.hold[li]) : cut;
-      const short = done + ask - at(cut.v);
-      if (short > 0 && ask) mine.push({ i, pos: hold.cut, s: round(short) });
       from = at(cut.v);
       inner[part.mark] = from;
       close(last, from);
@@ -147,11 +150,11 @@ PANTALLAS.forEach((parts, i) => {
     ask = texts.length ? lee * fresh + reposo : 0;
     last = part.mark ?? `s${i + 1}`;
   });
-  const voiceEnd = at(d);
-  const len = Math.max(voiceEnd - ANTES + AIRE[i], done + ask + (i === 8 ? CORTINA + 1.5 : CORTINA));
+  const base = spoken[i][1] - (spoken[i + 1]?.[0] ?? 0);
+  // El cierre se queda quieto 3 s; las demás escenas dejan de hueco lo que pida la lectura, dentro de HUECO.
+  const len = i === 8 ? Math.max(d + 3, done + ask + CORTINA + 1.5) : base + Math.min(HUECO[1], Math.max(HUECO[0], done + ask + CORTINA - base));
   close(last, len - (i < 8 ? CORTINA : 0));
   for (const part of parts) for (const mark of [part.mark, ...Object.keys(part.ev ?? {})]) if (mark) inner[mark] = round(start[i] + inner[mark]);
-  holds.push(...mine);
   start.push(start[i] + len);
 });
 const end = Math.ceil(start[9]);
@@ -163,31 +166,14 @@ dur.forEach((d, i) => { cuts[`s${i + 1}`] = round(start[i]); cuts[`v${i + 1}`] =
 Object.assign(cuts, inner, { end, ...(lang === 'es' ? {} : { lang }) });
 writeFileSync(join(OUT, 'cuts.js'), `// Generado por montar.mjs a partir de la voz: no editar a mano.\nglobalThis.CUTS = ${JSON.stringify(cuts, null, 2)};\n`);
 
-// La voz: cada frase entra en su escena, partida donde se le mete un silencio. Con held=false sale sin esos silencios
-// (y las escenas, más juntas): sobre esa se hacen los subtítulos.
-const before = (i) => holds.filter((h) => h.i < i).reduce((a, h) => a + h.s, 0);
-const voice = (out, held) => {
-  const have = wavs.map((f, i) => [f, i]).filter(([f]) => existsSync(f));
-  const chains = [];
-  const labels = [];
-  have.forEach(([, i], n) => {
-    const mine = held ? holds.filter((h) => h.i === i) : [];
-    const edges = [0, ...mine.map((h) => h.pos), dur[i]];
-    if (mine.length) chains.push(`[${n}:a]asplit=${edges.length - 1}${edges.slice(1).map((_, k) => `[i${n}_${k}]`).join('')}`);
-    let shift = start[i] + ANTES - (held ? 0 : before(i));
-    edges.slice(1).forEach((to, k) => {
-      if (k) shift += mine[k - 1].s;
-      chains.push(`${mine.length ? `[i${n}_${k}]` : `[${n}:a]`}atrim=${round(edges[k])}:${to},asetpts=PTS-STARTPTS,aresample=24000,adelay=${Math.round((shift + edges[k]) * 1000)}:all=1[a${n}_${k}]`);
-      labels.push(`[a${n}_${k}]`);
-    });
-  });
-  const total = round(end - (held ? 0 : before(9)));
-  run('ffmpeg', ['-v', 'error', '-y', ...have.flatMap(([f]) => ['-i', f]), '-filter_complex',
-    `${chains.join(';')};${labels.join('')}amix=inputs=${labels.length}:normalize=0,apad=whole_dur=${total}[a]`,
-    '-map', '[a]', '-t', String(total), '-ac', '1', '-c:a', 'pcm_s16le', '-bitexact', out]);
-};
+// La voz: cada frase entra en su escena, entera. voices.json dice qué grabaciones lleva: video.mjs render comprueba en
+// el mp4 que cada una suena seguida.
+const have = wavs.map((f, i) => [f, i]).filter(([f]) => existsSync(f));
 const out = join(OUT, 'voice.wav');
-voice(out, true);
+run('ffmpeg', ['-v', 'error', '-y', ...have.flatMap(([f]) => ['-i', f]), '-filter_complex',
+  `${have.map(([, i], n) => `[${n}:a]aresample=24000,adelay=${Math.round((start[i] + ANTES) * 1000)}:all=1[a${n}]`).join(';')};${have.map((_, n) => `[a${n}]`).join('')}amix=inputs=${have.length}:normalize=0,apad=whole_dur=${end}[a]`,
+  '-map', '[a]', '-t', String(end), '-ac', '1', '-c:a', 'pcm_s16le', '-bitexact', out]);
+writeFileSync(join(OUT, 'voices.json'), `${JSON.stringify(have.map(([f]) => relative(OUT, f)))}\n`);
 
 // Pausas largas: los huecos de las frases que faltan y los márgenes de las entregadas. Se declaran; no se rellenan.
 const log = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', out, '-af', 'silencedetect=noise=-45dB:d=1.2', '-f', 'null', '-'], { encoding: 'utf8' }).stderr;
@@ -203,37 +189,21 @@ sound.silences = music
 writeFileSync(config, `${JSON.stringify(sound)}\n`);
 
 // Subtítulos: el texto aprobado (guion-es.txt), con los tiempos del sonido de cada frase.
-const edges = (f, d) => {
-  const l = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', f, '-af', 'silencedetect=noise=-38dB:d=0.2', '-f', 'null', '-'], { encoding: 'utf8' }).stderr;
-  const s = [...l.matchAll(/silence_start: (-?[\d.]+)/g)].map((m) => Number(m[1]));
-  const e = [...l.matchAll(/silence_end: ([\d.]+)/g)].map((m) => Number(m[1]));
-  return [s[0] <= 0.05 ? e[0] : 0, e.at(-1) >= d - 0.05 ? s.at(-1) : d];
-};
 mkdirSync(join(VIDEO, 'work'), { recursive: true });
 mkdirSync(join(PIECE, 'media'), { recursive: true });
 const tsv = join(VIDEO, 'work/tiempos.tsv');
 writeFileSync(tsv, `frase\tinicio_s\tfin_s\n${dur.map((d, i) => {
-  const [a, b] = existsSync(wavs[i]) ? edges(wavs[i], d) : [0, d];
-  return `${i + 1}\t${round(start[i] - before(i) + ANTES + a)}\t${round(start[i] - before(i) + ANTES + b)}`;
+  const [a, b] = spoken[i];
+  return `${i + 1}\t${round(start[i] + ANTES + a)}\t${round(start[i] + ANTES + b)}`;
 }).join('\n')}\n`);
-const flat = join(VIDEO, 'work/voz-seguida.wav');
-voice(flat, false);
 const srt = join(PIECE, `media/subtitulos-${lang}.srt`);
-process.stdout.write(run('python3', [join(ROOT, 'scripts/subtitulos.py'), join(VIDEO, `guion-${lang}.txt`), tsv, flat, srt, '--rehacer']));
-const gaps = holds.map((h) => [start[h.i] - before(h.i) + ANTES + h.pos, h.s]);
-writeFileSync(srt, readFileSync(srt, 'utf8').replace(/(\d\d):(\d\d):(\d\d),(\d{3})/g, (_, h, m, sec, ms) => {
-  const t = h * 3600 + m * 60 + Number(sec) + ms / 1000;
-  const real = Math.round((t + gaps.filter(([pos]) => pos < t).reduce((a, [, s]) => a + s, 0)) * 1000);
-  return new Date(real).toISOString().slice(11, 23).replace('.', ',');
-}));
-rmSync(flat);
+process.stdout.write(run('python3', [join(ROOT, 'scripts/subtitulos.py'), join(VIDEO, `guion-${lang}.txt`), tsv, out, srt, '--rehacer']));
 rmSync(tsv);
 
 const source = join(PIECE, 'plan.json');
 const plan = join(dirname(OUT), 'plan.json'); // el inglés sale de una copia del español, con sus tiempos
 let n = 0;
 writeFileSync(plan, readFileSync(source, 'utf8').replace(/"from": [\d.]+, "to": [\d.]+/g, () => { n++; return `"from": ${cuts[`s${n}`]}, "to": ${n < 9 ? cuts[`s${n + 1}`] : end}`; }));
-console.log(`${lang}: silencios metidos (escena@segundo de la frase +s): ${holds.map((h) => `${h.i + 1}@${round(h.pos)}+${h.s}`).join(' ')}`);
 console.log(`${lang}: pantalla, s con el texto completo / s que pide: ${screens.map((x) => `${x[0]} ${x[1]}/${x[2]}`).join(' · ')}`);
 console.log(`${lang}: ${end} s; sin voz: ${wavs.map((f, i) => (existsSync(f) ? '' : `0${i + 1}`)).filter(Boolean).join(', ') || 'ninguna'}`);
 }

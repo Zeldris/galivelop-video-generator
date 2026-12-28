@@ -93,6 +93,7 @@ pedido en `P-tdb30k`. Los vídeos actuales son anteriores al arreglo del orden d
 
 ## Entrega (2026-12-28)
 
-La persona aprobó los dos vídeos: «estan perfectos». Con la voz completa y el faro 3D: `media/video-faro3d.mp4` (155 s) y
-`en/media/video-faro3d.mp4` (145 s), cada uno con su `.srt` al lado. Miniaturas: `media/miniatura.jpg` («Sigue donde iba», aprobada)
-y `en/media/miniatura.jpg` («Back on track», aprobada). Nota de la persona: 7/10. Texto para compartir: `share.md`.
+La primera entrega salió con la voz partida (silencios metidos a media frase) y se retiró. Rehecha con cada grabación
+entera: `media/video-faro3d.mp4` (104 s) y `en/media/video-faro3d.mp4` (105 s), cada uno con su `.srt` al lado; falta que
+la persona los oiga enteros. Miniaturas: `media/miniatura.jpg` («Sigue donde iba», aprobada) y `en/media/miniatura.jpg`
+(«Back on track», aprobada). Nota de la persona al primer montaje: 7/10. Texto para compartir: `share.md`.

@@ -264,8 +264,8 @@ class Mount(Folder):
         code, out, err = self.mount()
         self.assertEqual((code, err), (0, ""))
         self.assertEqual(self.written(), ["guion-en.txt", "guion-es.txt", "pieza-en/video", "pieza-en/video/voice.wav",
-                                          "pieza-es/video", "pieza-es/video/cuts.js", "pieza-es/video/onda.js",
-                                          "pieza-es/video/voice.wav"])
+                                          "pieza-en/video/voices.json", "pieza-es/video", "pieza-es/video/cuts.js",
+                                          "pieza-es/video/onda.js", "pieza-es/video/voice.wav", "pieza-es/video/voices.json"])
         for language, piece in self.pieces.items():
             self.assertEqual((piece / "video" / "voice.wav").read_bytes(),
                              (self.delivery / f"x-{language}.wav").read_bytes())

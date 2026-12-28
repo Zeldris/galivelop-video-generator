@@ -422,6 +422,8 @@ def mount(path, folder, arguments_, replace):
         try:
             with open(voice, "rb") as file:
                 outputs[os.path.join(pieces[language], "video", "voice.wav")] = file.read()
+            # La entrega es una sola grabación: video.mjs comprueba que en el vídeo suena entera.
+            outputs[os.path.join(pieces[language], "video", "voices.json")] = b'["voice.wav"]\n'
         except OSError as error:
             raise Unreadable(f"no se puede leer {voice}: {error}") from None
     first, beside = next(iter(pieces.values())), os.path.dirname(path)

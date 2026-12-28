@@ -471,6 +471,8 @@ class Engine(Case):
         self.tone("music.wav")
         self.tone("voice.wav", "0.2*sin(2*PI*220*t)*between(t,1,2)")
         self.sound(cues={"uno": "entra"})
+        self.fails("voices.json is missing", "render")
+        (self.piece / "video" / "voices.json").write_text('["voice.wav"]', encoding="utf-8")
         self.assertRegex(self.passes("render"), r"120 frames, 4\.00 s, .*-1[34](\.\d)? LUFS, .* LU under the voice")
         image, first = self.stream("v"), self.stream("a")
         for _ in range(2):

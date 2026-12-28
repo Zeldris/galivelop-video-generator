@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Renders the video of a piece: <piece>/video/index.html (picture) + <piece>/video/music.wav (music) + <piece>/video/voice.wav
 // (optional narration, from second 0), or .flac, .mp3, .ogg. The sound follows <piece>/video/sound.json: see sound.mjs.
+// A narration needs video/voices.json, the list of its recordings: check and render fail if one is split (voices.mjs).
 //
 //   node video.mjs check  <piece>              reading time, frame limits and overlaps of every [data-read] text;
 //                                             nothing painted over an <img> without data-over; music and voice;
@@ -23,6 +24,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { readClips } from './clips.mjs';
 import { master, mount, prepare, probe, request, verify } from './sound.mjs';
+import { voiceIssues } from './voices.mjs';
 
 const FPS = 30;
 const WORKERS = Number(process.env.GW_VIDEO_WORKERS) || 3;
@@ -610,10 +612,21 @@ async function render(page, poster, total, sound) {
 
 const framesOf = (file) => Number(probe('-select_streams', 'v:0', '-count_packets', '-show_entries', 'stream=nb_read_packets', '-of', 'csv=p=0', file).split(',')[0]);
 
+// The narration is never cut: every recording of video/voices.json is heard whole in `file`.
+function voiceCheck(file) {
+  const voice = ['wav', 'flac', 'mp3', 'ogg'].map((e) => join(piece, 'video', `voice.${e}`)).find((f) => existsSync(f));
+  if (!voice) return [];
+  const list = join(piece, 'video', 'voices.json');
+  if (!existsSync(list)) return [`${list} is missing: list there the recordings of the narration, in order, so it can be checked that none is split`];
+  return voiceIssues(file ?? voice, list);
+}
+
 function finish(picture, total, sound, mastered) {
   mkdirSync(work, { recursive: true });
   const out = join(work, 'video.mp4');
   const heard = mount(sound, picture, out, work, mastered);
+  const split = voiceCheck(out);
+  if (split.length) fail(`the voice of ${out} is wrong\n- ${split.join('\n- ')}`); // the previous video stays
   const [media, { size: bytes }] = [join(piece, 'media'), statSync(out)];
   mkdirSync(media, { recursive: true });
   renameSync(out, join(media, 'video.mp4'));
@@ -644,6 +657,7 @@ async function main() {
   const sound = await prepare(piece, total / FPS, cuts);
   for (const w of sound.warnings) console.error(`warning: ${w}`);
   issues.push(...sound.issues);
+  if (!sound.silent) issues.push(...voiceCheck());
   // Only here: an old video must not stop `render` or `mix` from making it again.
   if (mode === 'check' && existsSync(film)) {
     const old = verify(film, sound.silent).issues;
