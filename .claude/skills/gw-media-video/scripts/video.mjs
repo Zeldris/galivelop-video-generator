@@ -657,10 +657,12 @@ async function main() {
   const sound = await prepare(piece, total / FPS, cuts);
   for (const w of sound.warnings) console.error(`warning: ${w}`);
   issues.push(...sound.issues);
-  if (!sound.silent) issues.push(...voiceCheck());
+  const unheard = sound.silent ? [] : voiceCheck();
+  issues.push(...unheard);
   // Only here: an old video must not stop `render` or `mix` from making it again.
   if (mode === 'check' && existsSync(film)) {
     const old = verify(film, sound.silent).issues;
+    if (!sound.silent && !unheard.length) old.push(...voiceCheck(film));
     if (old.length) issues.push(`${film}: ${old.join(', ')}; render it again, or mix`);
   }
   if (issues.length) fail(`${issues.length} to fix\n- ${issues.join('\n- ')}`);

@@ -10,6 +10,7 @@ dar por buena la forma de moverse, no para publicarla.
   `video/sound.json`. Sin música.
 - **Voz:** `video/voice.wav` no va en git. Se saca de la pieza `galivelop/2026-12-23/01-presentacion-es`, que solo está en este equipo:
   `ffmpeg -i <pieza>/audio/voz/presentacion-es.wav -t 4.4 -af "afade=t=out:st=4.3:d=0.1" video/voice.wav`.
+  `video/voices.json` la lista, para que `video.mjs` compruebe que suena entera.
 
 ## Brand
 

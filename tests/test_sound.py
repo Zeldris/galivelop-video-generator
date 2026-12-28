@@ -469,7 +469,8 @@ class Engine(Case):
         self.assertIn("| 1 | uno | entra |", self.passes("brief"))
 
         self.tone("music.wav")
-        self.tone("voice.wav", "0.2*sin(2*PI*220*t)*between(t,1,2)")
+        # El volumen sube y baja como en el habla: en un tono liso no se sabe dónde empieza la grabación.
+        self.tone("voice.wav", "0.2*sin(2*PI*220*t)*between(t,1,2)*(0.2+abs(sin(9*t*t)))")
         self.sound(cues={"uno": "entra"})
         self.fails("voices.json is missing", "render")
         (self.piece / "video" / "voices.json").write_text('["voice.wav"]', encoding="utf-8")
@@ -500,6 +501,19 @@ class Engine(Case):
         subprocess.run(["ffmpeg", "-v", "error", "-y", *args, str(media / "new.mp4")], check=True, timeout=60)
         (media / "new.mp4").replace(media / "video.mp4")
         return (media / "video.mp4").read_bytes()
+
+    def test_check_hears_the_voice_of_the_video(self):
+        self.write(duration="4")
+        self.tone("voice.wav", "(random(1)*2-1)*0.3*abs(sin(11*t)*sin(3.1*t*t)+0.05)*between(t,0.5,3)")
+        self.tone("music.wav")
+        (self.piece / "video" / "voices.json").write_text('["voice.wav"]', encoding="utf-8")
+        self.passes("render")
+        self.passes("check")
+        film = str(self.piece / "media" / "video.mp4")
+        self.film("-i", film, "-c:v", "copy", "-af", "volume=0:enable='between(t,2.5,4)'")
+        done = self.run_video("check")
+        self.assertEqual(done.returncode, 1, done.stderr)
+        self.assertRegex(done.stderr, r"media/video\.mp4: .*voice\.wav does not sound as recorded near second")
 
     def test_a_sound_that_cannot_be_levelled_stops_render_before_the_frames(self):
         self.write()
