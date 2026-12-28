@@ -1,0 +1,2 @@
+{"files": ["voz/loud.wav", "voz/quiet.wav", "voz/quiet.wav"], "maxGap": 4,
+ "why": "es la misma frase tres veces; en la pausa se baja el volumen y se encaja la onda"}

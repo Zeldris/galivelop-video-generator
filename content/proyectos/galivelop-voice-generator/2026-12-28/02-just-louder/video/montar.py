@@ -26,4 +26,8 @@ for i, (k, t) in enumerate(STARTS):
 subprocess.run(['ffmpeg', '-v', 'error', '-y', *inputs, '-filter_complex',
                 ';'.join(chains) + ';[v0][v1][v2]amix=inputs=3:normalize=0,apad=whole_dur=20',
                 '-c:a', 'pcm_s24le', str(here / 'voice.wav')], check=True)
+(here / 'voz').mkdir(exist_ok=True)
+for k, name in NAMES.items():
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(src / name), '-af',
+                    f'atrim=start_sample={a}:end_sample={b}', '-c:a', 'pcm_s24le', str(here / 'voz' / f'{k}.wav')], check=True)
 print(data['seconds'])
