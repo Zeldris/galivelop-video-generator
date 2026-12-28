@@ -61,7 +61,7 @@ window.video = { duration: 20, poster: 2.5, seek(t) {
   show('wb', t >= 5.5);
   const value = mix(4.23, 4.81, lit);
   show('na', t >= 1.4); score('na', value.toFixed(2), value >= 4.35);
-  show('ta', t < 5.5); $('ta').style.color = ON;
+  show('ta', t < 5.5 || t >= 16.8); $('ta').textContent = t < 5.5 ? 'LOUD' : 'volume matched'; $('ta').style.color = ON;
   show('pa', t >= 0.6);
   show('tb', t >= 5.5 && t < 16); show('nb', t >= 6.6); score('nb', '4.81', true); show('pb', t >= 5.5);
 }};
