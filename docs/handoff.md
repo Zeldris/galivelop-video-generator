@@ -11,8 +11,8 @@
 | **Rama** | `claude/0.2.0-esquemas`, ya con `main` (`v0.1.0`) dentro |
 | **Fase / tarea** | **0.1.0, cerrada el 2026-12-26:** en `main` (`eca2f68`, PR 4) y etiquetada `v0.1.0`, con el sí de la persona y el CI en verde. Retro aprobada (Q-58): GVV-44, GVV-45, GVV-46 y el comienzo de GVV-8. Toca la 0.2.0 (`docs/roadmap.md`) |
 | **Último punto estable** | `main` en `eca2f68`, con el CI en verde |
-| **En curso** | **GVV-51**: **publicado** (la persona, 2026-12-28), no se rehace; `video.mjs` impide la voz partida. **GVV-53** (tiempos de lectura): informe en `docs/research/video-tiempos-lectura.md`. **GVV-49**: muestra en `content/proyectos/tarkor/2026-12-27/01-escena-3-muestra/` (solo en este equipo; `video/render.mjs`, porque `video.mjs check` no admite vídeos sin texto), sin entregar. **GVV-52** (`P-t0fjhk`): aceptada, sin empezar. **GVV-42**: B, «El organillo» (Q-67); `P-fnrhza`, `P-qazc24`, `P-xdmjw5`. **GVV-43**: enfoque A (Q-65), `P-vshj44`. **GVV-32**: paso 6 espera `P-s2q7pr` y `P-a3dayv`. **GVV-47**: falta `P-cj8xxg`. W1 a W3: `A-40w13f`. Presupuesto de compactaciones: 2 |
-| **Siguiente paso** | **GVV-53**: hecho; falta decidir si la línea resaltada del terminal cuenta doble o una vez. **GVV-49** (`P-eard6s`): revisar el render, con el sí de la persona, ruta y tiempo al hilo; dibujos: personaje y fondo aparte. **GVV-50** (`P-rnqzpa`): piezas ya dichas en su hilo; esperar las piezas (`P-z8wqrk`). **GVV-42**: al llegar `organillo` (`P-fnrhza`), contestar en su hilo; mientras, fijos con boceto. **GVV-43** (`P-fvh06d`): al llegar `mar` (`P-vshj44`), mirarlo y contestar; luego `imagenes.py monta` y paso 5; falta el sí de social-manage al título. `P-d7sjvz`: falta saber si piden la figura de la fragua. GVV-33 (`P-d71x96`): espera dibujos y voz. «Grito mi nombre»: `A-hd4npm`. |
+| **En curso** | **GVV-51**: **publicado** (la persona, 2026-12-28), no se rehace; `video.mjs` impide la voz partida. **GVV-49**: muestra en `content/proyectos/tarkor/2026-12-27/01-escena-3-muestra/` (solo en este equipo; `video/render.mjs`, porque `video.mjs check` no admite vídeos sin texto), sin entregar. **GVV-52** (`P-t0fjhk`): aceptada, sin empezar. **GVV-42**: B, «El organillo» (Q-67); `P-fnrhza`, `P-qazc24`, `P-xdmjw5`. **GVV-43**: enfoque A (Q-65), `P-vshj44`. **GVV-32**: paso 6 espera `P-s2q7pr` y `P-a3dayv`. **GVV-47**: falta `P-cj8xxg`. W1 a W3: `A-40w13f`. Presupuesto de compactaciones: 2 |
+| **Siguiente paso** | **GVV-49** (`P-eard6s`): revisar el render, con el sí de la persona, ruta y tiempo al hilo; dibujos: personaje y fondo aparte. **GVV-50** (`P-rnqzpa`): piezas ya dichas en su hilo; esperar las piezas (`P-z8wqrk`). **GVV-42**: al llegar `organillo` (`P-fnrhza`), contestar en su hilo; mientras, fijos con boceto. **GVV-43** (`P-fvh06d`): al llegar `mar` (`P-vshj44`), mirarlo y contestar; luego `imagenes.py monta` y paso 5; falta el sí de social-manage al título. `P-d7sjvz`: falta saber si piden la figura de la fragua. GVV-33 (`P-d71x96`): espera dibujos y voz. «Grito mi nombre»: `A-hd4npm`. |
 | **Check** | `python3 -B -m unittest discover -s tests`, `python3 .claude/gw/scripts/config.py validate`: verde en el CI sobre `eca2f68` |
 
 - `galivelop-anime-generator` lo trabaja la persona en su sesión: aquí no se toca; pedida allí la pareja en 3D (`P-m0jhh7`).
@@ -65,11 +65,11 @@ El primer commit: flujo, skill de vídeo, piezas de prueba y licencias.
 
 ## Hecho (5 últimas)
 
-1. 2026-12-27 — GVV-48: «It drew a coin» en español, en `…/2027-01/c1/dibujo-una-moneda.*` (pieza `content/proyectos/tarkor/2026-12-25/02-una-moneda-es/`, solo en este equipo). Check del motor y fotogramas mirados; sin lector en frío. Reputación sigue con el emoji (juego `d92c462f`).
-2. 2026-12-27 — GVV-46: `scripts/copia.py` guarda en la SD lo que git no tiene y compara huellas (`docs/copia.md`).
-3. 2026-12-27 — GVV-45: la bitácora, sin los avisos cerrados, que están en `docs/records/avisos-2026-12.md`.
-4. 2026-12-25 — GVV-41: «It drew a coin», 26 s, entregado en `P-7yh927` con los textos nuevos de social-manage y la base A-5 cortada a medida. Lector en frío, 3/5; tras él, el segundo golpe de la escena 5 pasó de 3,4 a 4,5 s, sin otro lector. Antes del 12 de enero hay que mirar que Reputación siga con el emoji.
-5. 2026-12-25 — GVV-31: esquemas y datos animados. `diagram.js` añade a `window.kit` trazo, enlaces, recorridos, barras y líneas (`FORMAT.md`, `docs/plans/esquemas.md`). Revisado: 1 grave y 3 medios, arreglados. La muestra interna gustó a la persona (Q-56).
+1. 2026-12-28 — GVV-53 (2026-12-28): tiempos de lectura en docs/video-guide.md y aviso en video.mjs check; informe en docs/research/video-tiempos-lectura.md
+2. 2026-12-27 — GVV-48: «It drew a coin» en español, en `…/2027-01/c1/dibujo-una-moneda.*` (pieza `content/proyectos/tarkor/2026-12-25/02-una-moneda-es/`, solo en este equipo). Check del motor y fotogramas mirados; sin lector en frío. Reputación sigue con el emoji (juego `d92c462f`).
+3. 2026-12-27 — GVV-46: `scripts/copia.py` guarda en la SD lo que git no tiene y compara huellas (`docs/copia.md`).
+4. 2026-12-27 — GVV-45: la bitácora, sin los avisos cerrados, que están en `docs/records/avisos-2026-12.md`.
+5. 2026-12-25 — GVV-41: «It drew a coin», 26 s, entregado en `P-7yh927` con los textos nuevos de social-manage y la base A-5 cortada a medida. Lector en frío, 3/5; tras él, el segundo golpe de la escena 5 pasó de 3,4 a 4,5 s, sin otro lector. Antes del 12 de enero hay que mirar que Reputación siga con el emoji.
 
 ## Pendiente
 

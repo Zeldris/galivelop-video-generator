@@ -170,14 +170,17 @@ class Check(Case):
         self.assertEqual(self.screens('<script>document.documentElement.lang="en"</script>' + code, duration="2.5"), [])
 
     def test_only_the_highlighted_line_of_a_terminal_counts(self):
-        row = '<div style="white-space:pre"{}>{}</div>'
-        def terminal(mark):
+        def terminal(line, mark=' class="hi"', tag="div"):
+            row = '<{0} style="white-space:pre"{1}>{2}</{0}>'
             return ('<div data-read style="position:absolute;left:20px;top:20px">'
-                    + row.format(mark, "npm run build:all") + row.format("", "a compiled module ok") + "</div>")
-        for mark, need in ((' class="hi"', "2.8"), ("", "3.0")):
-            with self.subTest(mark=mark):
-                line, = self.screens(terminal(mark), duration="2.5")
-                self.assertIn(f"lasts 2.5 s; it needs at least {need} s", line)
+                    + row.format(tag, mark, line) + row.format("div", "", "compiled_module_ok__") + "</div>")
+        output = "compilation_finished_correctly"
+        cases = (("command", terminal("$ npm run build:all"), "3.0"), ("output", terminal(output), "2.5"),
+                 ("in pre", terminal(output, tag="pre"), "4.5"), ("no highlight", terminal(output, ""), "3.8"))
+        for name, body, need in cases:
+            with self.subTest(name):
+                line, = self.screens(body, duration="2")
+                self.assertIn(f"lasts 2.0 s; it needs at least {need} s", line)
 
     def test_text_that_stays_from_the_screen_before_does_not_count_again(self):
         two = ('<p data-read style="left:20px;top:20px;font-size:14px">Un título que se queda puesto</p>'

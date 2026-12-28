@@ -14,7 +14,9 @@ Engine: `scripts/video.mjs check|stills|render|brief|mix <piece>`.
   counts twice; `E`: until the text is whole and still) or, without voice, over `max(1.3×min, min+1.5)`.
   Text that stays from the screen before is not counted again. **Highlight the line to read** in code and terminals (class
   `hi`, `<mark>` or `data-hi`, on the line, inside `<code>`/`<pre>` or with `white-space: pre`): then only the highlighted
-  lines of code count, twice, and the rest is scenery.
+  lines of code count and the rest is scenery. A highlighted line counts twice in `<code>`/`<pre>` or if it is a command
+  (starts with `$ ` or `> `), once if it is terminal output. With voice these warnings are only a guide: the rule was
+  calibrated without it.
 - **Nothing paints over a visible `<img>` unless it is declared.** `check` looks every 0.1 s at the real stacking order and
   rejects shapes, text, backgrounds and borders on top of an image, saying what covers which image and when. If it is on
   purpose, write `data-over` on the element or on an ancestor that does not hold that image; if not, put it behind.

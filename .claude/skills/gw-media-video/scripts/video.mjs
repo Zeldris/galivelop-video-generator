@@ -326,7 +326,8 @@ async function check(page, total, voiced) {
     // Texts left over from an ended screen are not one until something new comes: they are the rest of its way out. In the
     // screen that does come they are already read, and count no characters.
     // Code is what is in <code>/<pre> or keeps its spaces (a terminal line): with a highlighted line (.hi, <mark>,
-    // [data-hi]) on screen, only the highlighted ones are read, twice; the rest of the code is scenery.
+    // [data-hi]) on screen, only the highlighted ones are read and the rest of the code is scenery. A highlighted line
+    // counts twice in <code>/<pre> or if it is a command (starts with "$ " or "> "); terminal output counts once.
     const HOLD = 0.5;
     const speed = /^en/i.test(document.documentElement.lang) ? 17 : 15; // characters per second
     const warnings = [];
@@ -352,7 +353,9 @@ async function check(page, total, voiced) {
       const texts = [...items].filter(([e]) => ![...items.keys()].some((o) => o !== e && o.contains(e)));
       const ready = Math.max(0, ...[...items.values()].map((i) => (i.settled ?? start) - start));
       let read = texts.reduce((n, [, i]) => n + (i.carried ? 0 : marks.size ? i.prose : i.chars), 0);
-      for (const [line, text] of marks) if (counted.get(line) !== text) read += 2 * text.length;
+      for (const [line, text] of marks) {
+        if (counted.get(line) !== text) read += (line.closest('code,pre') || /^[$>] /.test(text) ? 2 : 1) * text.length;
+      }
       const min = Math.max(2, ready + 0.5 + read / speed);
       counted = marks;
       const max = Math.max(1.3 * min, min + 1.5);
