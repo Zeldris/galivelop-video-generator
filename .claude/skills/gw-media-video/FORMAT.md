@@ -9,7 +9,9 @@ Engine: `scripts/video.mjs check|stills|render|brief|mix <piece>`.
   `Math.random` or state kept between calls, because frames are drawn out of order by several pages.
 - `poster` is the second used as cover, and also as frame 0, so a feed never shows an empty first frame. Choose one
   where the main sentence is fully visible.
-- Mark each text the viewer must read with `data-read`: `check` demands about 0.3 s per word of stillness.
+- Mark each text the viewer must read with `data-read`: `check` demands about 0.3 s per word of stillness, and warns,
+  without failing, when a screen of text stays under `max(2, E + 0.5 + characters/15)` s (17 in `<html lang="en">`; code
+  counts twice; `E`: until the text is whole and still) or, without voice, over `max(1.3×min, min+1.5)`.
 - **Nothing paints over a visible `<img>` unless it is declared.** `check` looks every 0.1 s at the real stacking order and
   rejects shapes, text, backgrounds and borders on top of an image, saying what covers which image and when. If it is on
   purpose, write `data-over` on the element or on an ancestor that does not hold that image; if not, put it behind.

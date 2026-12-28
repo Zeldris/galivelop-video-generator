@@ -136,6 +136,39 @@ class Check(Case):
                 self.write(poster=poster)
                 self.fails(f"window.video.poster is {poster}; it must be", "check")
 
+    def screens(self, body=CARD, seek="", **kwargs):
+        """Los avisos de duración de pantalla de un `check` que pasa."""
+        self.write(body, seek, **kwargs)
+        (self.piece / "video" / "music.wav").write_bytes(tone(float(kwargs.get("duration", "1.2"))))
+        done = self.run_video("check")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        return [line for line in done.stderr.splitlines() if line.startswith("warning: screen")]
+
+    def test_a_screen_too_short_only_warns(self):
+        self.assertEqual(self.screens(), ['warning: screen at 0.0 s ("Hola mundo") lasts 1.2 s; it needs at least 2.0 s'])
+
+    def test_a_screen_too_long_warns_unless_there_is_a_voice(self):
+        self.assertEqual(self.screens(duration="5"),
+                         ['warning: screen at 0.0 s ("Hola mundo") lasts 5.0 s; it should last at most 3.5 s'])
+        (self.piece / "video" / "voice.wav").write_bytes(tone(1))
+        done = self.run_video("check")
+        self.assertNotIn("warning: screen", done.stderr)
+
+    def test_screens_in_their_time_do_not_warn(self):
+        """Lo añadido es la misma pantalla, los fundidos de salida no abren otra y lo tecleado no la corta."""
+        two = CARD + '<p id="b" data-read style="left:20px;top:90px">Otra línea</p>'
+        self.assertEqual(self.screens(two, "kit.show(t,'#a',0,2.6,{dur:.2});kit.show(t,'#b',.5,2.8,{dur:.2})", duration="2.8"), [])
+        self.assertEqual(self.screens(CARD, "kit.type(t,'#a','Hola mundo',0,8)", duration="3.5"), [])
+
+    def test_a_new_text_starts_a_new_screen_and_code_counts_twice(self):
+        seek = "document.getElementById('a').textContent=t<2.45?'Hola mundo':'Adios a todos'"
+        self.assertEqual(self.screens(seek=seek, duration="4"),
+                         ['warning: screen at 2.5 s ("Adios a todos") lasts 1.5 s; it needs at least 2.0 s'])
+        code = '<p data-read style="left:20px;top:20px"><code>npm run build:all</code></p>'
+        self.assertEqual(self.screens(code, duration="2.5"),
+                         ['warning: screen at 0.0 s ("npm run build:all") lasts 2.5 s; it needs at least 2.8 s'])
+        self.assertEqual(self.screens('<script>document.documentElement.lang="en"</script>' + code, duration="2.5"), [])
+
     def test_stills_needs_seconds_of_the_video(self):
         self.write()
         self.fails("give the seconds to look at", "stills")

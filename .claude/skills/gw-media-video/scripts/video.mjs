@@ -4,6 +4,7 @@
 // A narration needs video/voices.json, the list of its recordings: check and render fail if one is split (voices.mjs).
 //
 //   node video.mjs check  <piece>              reading time, frame limits and overlaps of every [data-read] text;
+//                                             a warning for a screen of text that stays too little or too long;
 //                                             nothing painted over an <img> without data-over; music and voice;
 //                                             the sound of media/video.mp4, if there is one
 //   node video.mjs stills <piece> 1.2,4,9.5    <piece>/video/work/stills.jpg, a contact sheet of those seconds
@@ -281,9 +282,9 @@ async function sight(page) {
   }, { width, height });
 }
 
-async function check(page, total) {
+async function check(page, total, voiced) {
   await sight(page);
-  return page.evaluate(async ({ width, height, total }) => {
+  return page.evaluate(async ({ width, height, total, voiced }) => {
     const STEP = 0.1;
     const all = [...document.querySelectorAll('[data-read]')];
     const seen = new Map(all.map((e) => [e, { best: 0, run: 0, rect: '', text: '' }]));
@@ -320,6 +321,52 @@ async function check(page, total) {
       }
       return looked;
     };
+    // How long each screen of text stays (docs/video-guide.md, «Cuánto dura una pantalla con texto»): only warnings.
+    // A screen ends when a text of it leaves, or changes after holding still for HOLD seconds; what is added joins it.
+    // Texts left over from an ended screen are not one until something new comes: they are the rest of its way out.
+    const HOLD = 0.5;
+    const speed = /^en/i.test(document.documentElement.lang) ? 17 : 15; // characters per second
+    const warnings = [];
+    const flat = (e) => e.textContent.trim().replace(/\s+/g, ' ');
+    const chars = (e) => {
+      if (e.closest('code,pre')) return 2 * flat(e).length;
+      const code = [...e.querySelectorAll('code,pre')].filter((c) => !c.parentElement.closest('code,pre'));
+      return code.reduce((n, c) => n + flat(c).length, flat(e).length);
+    };
+    // Whether some of the text is on screen, however little: a wipe on its way counts, a clipped away one does not.
+    const glimpsed = (e, r) => [0.02, 0.25, 0.5, 0.75, 0.98].some((u) => [0.2, 0.5, 0.8].some((v) =>
+      document.elementsFromPoint(r.left + r.width * u, r.top + r.height * v).some((n) => e.contains(n))));
+    let screen = null;
+    let left = new Map(); // the texts that stayed when the last screen ended
+    const close = (end) => {
+      const { start, items } = screen;
+      const texts = [...items].filter(([e]) => ![...items.keys()].some((o) => o !== e && o.contains(e)));
+      const ready = Math.max(0, ...[...items.values()].map((i) => (i.settled ?? start) - start));
+      const min = Math.max(2, ready + 0.5 + texts.reduce((n, [, i]) => n + i.chars, 0) / speed);
+      const max = Math.max(1.3 * min, min + 1.5);
+      const lasts = end - start;
+      const what = `screen at ${start.toFixed(1)} s (${name(texts[0][0])}) lasts ${lasts.toFixed(1)} s`;
+      if (lasts + STEP / 2 < min) warnings.push(`${what}; it needs at least ${min.toFixed(1)} s`);
+      else if (!voiced && lasts - STEP / 2 > max) warnings.push(`${what}; it should last at most ${max.toFixed(1)} s`);
+      screen = null;
+    };
+    // `now`: each text on screen at second t, and whether it is complete and holds still since the step before.
+    const watch = (t, now) => {
+      if (screen && [...screen.items].some(([e, i]) => !now.has(e) || (!now.get(e).text.startsWith(i.text) && t - i.since >= HOLD - STEP / 2))) {
+        // What arrives or changes right now is not left over: it opens the next screen.
+        left = new Map([...now].filter(([e, n]) => screen.items.get(e)?.text === n.text).map(([e, n]) => [e, n.text]));
+        close(t);
+      }
+      if (!screen) {
+        if (![...now].some(([e, n]) => left.get(e) !== n.text)) return;
+        screen = { start: t, items: new Map() };
+      }
+      for (const [e, { text, still }] of now) {
+        let item = screen.items.get(e);
+        if (item?.text !== text) screen.items.set(e, item = { text, chars: chars(e), since: t, settled: null });
+        if (still) item.settled ??= t - STEP;
+      }
+    };
     const hittable = document.head.appendChild(document.createElement('style'));
     hittable.textContent = '*{pointer-events:auto!important}';
     // Rule 7: what each <img> shows, and between which frames of the video it goes to another part of its clip.
@@ -339,6 +386,7 @@ async function check(page, total) {
       note(t * fps);
       for (const e of notices) if (e.textContent.trim()) written.add(e);
       const now = [];
+      const reading = new Map();
       for (const e of all) {
         const s = seen.get(e);
         const r = e.getBoundingClientRect();
@@ -348,6 +396,9 @@ async function check(page, total) {
         s.rect = key;
         s.text = e.textContent;
         s.best = Math.max(s.best, s.run);
+        if (r.width > 0 && getComputedStyle(e).visibility !== 'hidden' && opacity(e) > 0.5 && flat(e) && glimpsed(e, r)) {
+          reading.set(e, { text: flat(e), still: s.run > 0 });
+        }
         if (!visible) continue;
         if (r.left < 0 || r.top < 0 || r.right > width + 1 || r.bottom > height + 1) issues.add(`${name(e)} leaves the frame`);
         if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline') issues.add(`${name(e)} overflows its box`);
@@ -359,7 +410,9 @@ async function check(page, total) {
           issues.add(`${name(a)} overlaps ${name(b)} at ${t.toFixed(1)} s`);
         }
       }));
+      watch(step * STEP, reading);
     }
+    if (screen) close(window.video.duration);
     for (const [e, s] of seen) {
       const need = Math.max(0.8, e.textContent.trim().split(/\s+/).length * 0.3);
       if (s.best + STEP < need) issues.add(`${name(e)} holds still and uncovered ${s.best.toFixed(1)} s; it needs ${need.toFixed(1)} s`);
@@ -391,8 +444,8 @@ async function check(page, total) {
       }
     }
     hittable.remove();
-    return [...issues];
-  }, { width, height, total });
+    return { issues: [...issues], warnings };
+  }, { width, height, total, voiced });
 }
 
 // Nothing may paint over a visible <img> unless it, or an ancestor that does not hold that image, says data-over.
@@ -612,9 +665,11 @@ async function render(page, poster, total, sound) {
 
 const framesOf = (file) => Number(probe('-select_streams', 'v:0', '-count_packets', '-show_entries', 'stream=nb_read_packets', '-of', 'csv=p=0', file).split(',')[0]);
 
+const voiceFile = () => ['wav', 'flac', 'mp3', 'ogg'].map((e) => join(piece, 'video', `voice.${e}`)).find((f) => existsSync(f));
+
 // The narration is never cut: every recording of video/voices.json is heard whole in `file`.
 function voiceCheck(file) {
-  const voice = ['wav', 'flac', 'mp3', 'ogg'].map((e) => join(piece, 'video', `voice.${e}`)).find((f) => existsSync(f));
+  const voice = voiceFile();
   if (!voice) return [];
   const list = join(piece, 'video', 'voices.json');
   if (!existsSync(list)) return [`${list} is missing: list there the recordings of the narration, in order, so it can be checked that none is split`];
@@ -652,7 +707,10 @@ async function main() {
     if (!existsSync(film)) fail(`${film} does not exist: render it first`);
     if (framesOf(film) !== total) fail(`${film} has ${framesOf(film)} frames and the page ${total}: render it again`);
   }
-  const issues = mode === 'mix' ? [] : [...await check(page, total), ...await covers(page)];
+  // With a narration, the voice says how long a screen stays: no maximum.
+  const read = mode === 'mix' ? { issues: [], warnings: [] } : await check(page, total, Boolean(voiceFile()));
+  for (const w of read.warnings) console.error(`warning: ${w}`);
+  const issues = mode === 'mix' ? [] : [...read.issues, ...await covers(page)];
   await settled();
   const sound = await prepare(piece, total / FPS, cuts);
   for (const w of sound.warnings) console.error(`warning: ${w}`);
