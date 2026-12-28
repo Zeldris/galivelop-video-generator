@@ -95,4 +95,4 @@ pedido en `P-tdb30k`. Los vídeos actuales son anteriores al arreglo del orden d
 
 La persona aprobó los dos vídeos: «estan perfectos». Con la voz completa y el faro 3D: `media/video-faro3d.mp4` (155 s) y
 `en/media/video-faro3d.mp4` (145 s), cada uno con su `.srt` al lado. Miniaturas: `media/miniatura.jpg` («Sigue donde iba», aprobada)
-y `en/media/miniatura.jpg` («Back on track», por aprobar). Texto para compartir: `share.md`.
+y `en/media/miniatura.jpg` («Back on track», aprobada). Nota de la persona: 7/10. Texto para compartir: `share.md`.

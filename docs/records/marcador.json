@@ -34,7 +34,8 @@
     },
     {
       "pieces": [
-        "galivelop-workflow/2026-12-27/01-guia"
+        "galivelop-workflow/2026-12-27/01-guia",
+        "galivelop-workflow/2026-12-27/01-guia/en"
       ],
       "rounds": [
         {
@@ -54,11 +55,13 @@
           "asked": "Usar el faro nuevo en 3D de anime-generator en vez del 2D"
         }
       ],
-      "approved": null,
-      "classes": [],
-      "grade": null,
+      "approved": "2026-12-28T00:00:27.537790Z",
+      "classes": [
+        "tutorial"
+      ],
+      "grade": 7,
       "improve": "",
-      "render_seconds": null
+      "render_seconds": 4604.7
     }
   ]
 }
