@@ -169,6 +169,22 @@ class Check(Case):
                          ['warning: screen at 0.0 s ("npm run build:all") lasts 2.5 s; it needs at least 2.8 s'])
         self.assertEqual(self.screens('<script>document.documentElement.lang="en"</script>' + code, duration="2.5"), [])
 
+    def test_only_the_highlighted_line_of_a_terminal_counts(self):
+        row = '<div style="white-space:pre"{}>{}</div>'
+        def terminal(mark):
+            return ('<div data-read style="position:absolute;left:20px;top:20px">'
+                    + row.format(mark, "npm run build:all") + row.format("", "a compiled module ok") + "</div>")
+        for mark, need in ((' class="hi"', "2.8"), ("", "3.0")):
+            with self.subTest(mark=mark):
+                line, = self.screens(terminal(mark), duration="2.5")
+                self.assertIn(f"lasts 2.5 s; it needs at least {need} s", line)
+
+    def test_text_that_stays_from_the_screen_before_does_not_count_again(self):
+        two = ('<p data-read style="left:20px;top:20px;font-size:14px">Un título que se queda puesto</p>'
+               '<p id="b" data-read style="left:20px;top:90px">Hola mundo</p>')
+        seek = "document.getElementById('b').textContent=t<3.45?'Hola mundo':'Adios a todos'"
+        self.assertEqual(self.screens(two, seek, duration="6"), [])
+
     def test_stills_needs_seconds_of_the_video(self):
         self.write()
         self.fails("give the seconds to look at", "stills")

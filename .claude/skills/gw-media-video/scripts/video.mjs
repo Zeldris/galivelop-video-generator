@@ -323,11 +323,19 @@ async function check(page, total, voiced) {
     };
     // How long each screen of text stays (docs/video-guide.md, «Cuánto dura una pantalla con texto»): only warnings.
     // A screen ends when a text of it leaves, or changes after holding still for HOLD seconds; what is added joins it.
-    // Texts left over from an ended screen are not one until something new comes: they are the rest of its way out.
+    // Texts left over from an ended screen are not one until something new comes: they are the rest of its way out. In the
+    // screen that does come they are already read, and count no characters.
+    // Code is what is in <code>/<pre> or keeps its spaces (a terminal line): with a highlighted line (.hi, <mark>,
+    // [data-hi]) on screen, only the highlighted ones are read, twice; the rest of the code is scenery.
     const HOLD = 0.5;
     const speed = /^en/i.test(document.documentElement.lang) ? 17 : 15; // characters per second
     const warnings = [];
     const flat = (e) => e.textContent.trim().replace(/\s+/g, ' ');
+    const HIGHLIGHT = '.hi,mark,[data-hi]';
+    const isCode = (e) => Boolean(e.closest('code,pre')) || /^(pre|pre-wrap|break-spaces)$/.test(css(e).whiteSpace);
+    const codeIn = (e) => (isCode(e) ? [e] : [...e.children].flatMap(codeIn));
+    const prose = (e) => Math.max(0, codeIn(e).reduce((n, c) => n - flat(c).length, flat(e).length));
+    const highlighted = (e) => (isCode(e) && e.closest(HIGHLIGHT) ? [e] : [...e.querySelectorAll(HIGHLIGHT)].filter(isCode));
     const chars = (e) => {
       if (e.closest('code,pre')) return 2 * flat(e).length;
       const code = [...e.querySelectorAll('code,pre')].filter((c) => !c.parentElement.closest('code,pre'));
@@ -338,11 +346,15 @@ async function check(page, total, voiced) {
       document.elementsFromPoint(r.left + r.width * u, r.top + r.height * v).some((n) => e.contains(n))));
     let screen = null;
     let left = new Map(); // the texts that stayed when the last screen ended
+    let counted = new Map(); // its highlighted lines, and what each one said
     const close = (end) => {
-      const { start, items } = screen;
+      const { start, items, marks } = screen;
       const texts = [...items].filter(([e]) => ![...items.keys()].some((o) => o !== e && o.contains(e)));
       const ready = Math.max(0, ...[...items.values()].map((i) => (i.settled ?? start) - start));
-      const min = Math.max(2, ready + 0.5 + texts.reduce((n, [, i]) => n + i.chars, 0) / speed);
+      let read = texts.reduce((n, [, i]) => n + (i.carried ? 0 : marks.size ? i.prose : i.chars), 0);
+      for (const [line, text] of marks) if (counted.get(line) !== text) read += 2 * text.length;
+      const min = Math.max(2, ready + 0.5 + read / speed);
+      counted = marks;
       const max = Math.max(1.3 * min, min + 1.5);
       const lasts = end - start;
       const what = `screen at ${start.toFixed(1)} s (${name(texts[0][0])}) lasts ${lasts.toFixed(1)} s`;
@@ -352,6 +364,7 @@ async function check(page, total, voiced) {
     };
     // `now`: each text on screen at second t, and whether it is complete and holds still since the step before.
     const watch = (t, now) => {
+      for (const [e, text] of left) if (now.get(e)?.text !== text) left.delete(e);
       if (screen && [...screen.items].some(([e, i]) => !now.has(e) || (!now.get(e).text.startsWith(i.text) && t - i.since >= HOLD - STEP / 2))) {
         // What arrives or changes right now is not left over: it opens the next screen.
         left = new Map([...now].filter(([e, n]) => screen.items.get(e)?.text === n.text).map(([e, n]) => [e, n.text]));
@@ -359,12 +372,16 @@ async function check(page, total, voiced) {
       }
       if (!screen) {
         if (![...now].some(([e, n]) => left.get(e) !== n.text)) return;
-        screen = { start: t, items: new Map() };
+        screen = { start: t, items: new Map(), marks: new Map() };
       }
       for (const [e, { text, still }] of now) {
         let item = screen.items.get(e);
-        if (item?.text !== text) screen.items.set(e, item = { text, chars: chars(e), since: t, settled: null });
+        if (item?.text !== text) {
+          const carried = left.get(e) === text;
+          screen.items.set(e, item = { text, carried, chars: chars(e), prose: prose(e), since: t, settled: carried ? t : null });
+        }
         if (still) item.settled ??= t - STEP;
+        for (const line of highlighted(e)) if (flat(line)) screen.marks.set(line, flat(line));
       }
     };
     const hittable = document.head.appendChild(document.createElement('style'));

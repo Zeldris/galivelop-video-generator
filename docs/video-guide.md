@@ -30,7 +30,7 @@ Un vídeo 16:9 de 3 minutos o menos sigue siendo normal; cuadrado o vertical, Yo
 
 Recomendación calibrada con la persona el 2026-12-28 (GVV-53, [investigación](research/video-tiempos-lectura.md)).
 
-- **Mínimo:** `E + 0,5 + caracteres / v × k + V`, y nunca menos de 2 s. `E`: lo que tarda el texto en estar completo y quieto. `v`: 15 caracteres por segundo en español, 17 en inglés; código, órdenes y direcciones cuentan doble (en el código, solo la línea resaltada). `k`: 1 con fondo quieto, 1,25 con fondo en movimiento. `V`: 1 s por cada imagen que hay que mirar, hasta 3.
+- **Mínimo:** `E + 0,5 + caracteres / v × k + V`, y nunca menos de 2 s. `E`: lo que tarda el texto en estar completo y quieto. `v`: 15 caracteres por segundo en español, 17 en inglés; código, órdenes y direcciones cuentan doble (en el código y el terminal, solo la línea resaltada; sin ninguna, todo). Lo que sigue puesto de la pantalla anterior, como el título, no vuelve a contar. `k`: 1 con fondo quieto, 1,25 con fondo en movimiento. `V`: 1 s por cada imagen que hay que mirar, hasta 3.
 - **Máximo:** 1,3 veces el mínimo, o 1,5 s más que él, lo que sea mayor. Con voz manda la voz: hasta 1,5 s después de que acabe.
 
 ## Estructura de un largo
