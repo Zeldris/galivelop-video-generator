@@ -1,0 +1,12 @@
+{
+  "character": "Tres músicas de 8 s ya entregadas (P-bmtc0n), una por vuelta: traviesa, inquietante y triste. La traviesa vuelve y cierra. Encima, el roce y el encaje del cartón (P-xdmjw5). Lo une video/material.py.",
+  "cues": {
+    "comedia": "traviesa-1, entera",
+    "miedo": "inquietante-1, entera",
+    "despedida": "triste-1, entera",
+    "una": "traviesa-1 otra vez, entera"
+  },
+  "silences": [{ "from": 23.4, "to": "una" }, { "from": "calla", "to": "fin" }],
+  "margin": 10,
+  "musicMarks": "77f73bb0"
+}

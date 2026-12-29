@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="gw-size" content="1920x1080">
+<title>Solo cambia la música</title>
+<style>
+@font-face{font-family:Rotulo;src:url(fonts/BigShouldersDisplay.woff2);font-weight:100 900}
+@font-face{font-family:Texto;src:url(fonts/Literata.woff2);font-weight:200 900}
+:root{--celeste:#1aa6df;--hondo:#0072a8;--tinta:#13212b;--papel:#fbfcfd;--luz:#ffc65c}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;overflow:hidden;position:relative;background:var(--hondo)}
+body *{position:absolute}
+img,canvas,svg{display:block}
+.lleno{left:0;top:0;width:1920px;height:1080px}
+#suelo{left:0;top:0;width:1920px;height:1080px}
+.maquina{left:0;top:0;width:1920px;height:1440px;transform-origin:0 0}
+.maquina>.caja{left:0;top:0;width:1920px;height:1440px}
+/* La ventana del organillo: x 295 a 1495, y 175 a 850. Dentro, la escena de 1920x1080. */
+.ventana{left:295px;top:175px;width:1200px;height:675px;overflow:hidden}
+.escena{left:0;top:0;width:1920px;height:1080px;transform:scale(.625);transform-origin:0 0;overflow:hidden}
+.artesano{transform-origin:50% 100%}
+.carton{overflow:hidden}
+.carton .tira{left:0;top:0;width:100%;height:100%;background-repeat:repeat-x}
+.carton svg{left:0;top:0;overflow:visible}
+.carton .nota{fill:var(--luz);stroke:var(--luz)}
+.carton .borde{fill:#6d5a36;stroke:#6d5a36}
+.carton.apagado .nota{fill:#0a141b;stroke:#0a141b}
+.lector{background:var(--tinta)}
+#delante{left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+#abertura{left:0;top:909px;width:1920px;height:171px;background:#0a141b;overflow:hidden}
+#abertura .carton{left:0;top:4px;width:1920px;height:167px}
+.mano{width:360px;height:360px}
+.rotulo{font-family:Rotulo;font-weight:850;text-transform:uppercase;color:var(--papel);white-space:nowrap;line-height:1}
+.banda{left:0;top:6px;width:1920px;text-align:center;font-size:102px}
+.placa{background:var(--papel);color:var(--tinta);font-family:Texto;font-weight:560;line-height:1.24;clip-path:polygon(0 0,100% 0,100% calc(100% - 22px),calc(100% - 22px) 100%,0 100%)}
+.placa span{position:static;display:block;white-space:nowrap}
+#cierre>*{position:absolute}
+</style>
+</head>
+<body>
+<svg id="suelo" viewBox="0 0 1920 1080"><path id="piso" fill="#005f8d" d="M0 850H1920V1080H0z"/></svg>
+<div id="maquinas"></div>
+
+<div id="delante" data-over>
+  <div id="abertura"></div>
+  <img id="marco" class="lleno" alt="">
+</div>
+
+<div id="tira5" data-over style="left:0;top:909px;width:1920px;height:171px"></div>
+
+<div data-over>
+  <p class="rotulo banda" id="r1" data-read>Sube el volumen. El dibujo no va a cambiar.</p>
+  <p class="rotulo banda" id="r1b" data-read>Con esta música, una comedia.</p>
+  <p class="rotulo banda" id="r2" data-read>Con esta, alguien no va a salir de la cola.</p>
+  <p class="rotulo banda" id="r3" data-read>Y con esta, es la última noche.</p>
+  <p class="rotulo" id="r4" data-read style="left:0;top:54px;width:1920px;text-align:center;font-size:150px">¿Tú con cuál te quedas?</p>
+  <p class="placa" id="frase" data-read style="left:752px;top:146px;padding:8px 34px 14px;font-size:48px"><span>Buenas noches. Hoy hay cola en la fragua.</span></p>
+  <p class="placa" id="narra" data-read style="left:390px;top:46px;width:1140px;padding:18px 40px 26px;font-size:64px;text-align:center"><span>La misma escena, tres historias.</span><span>Solo ha cambiado la música.</span></p>
+</div>
+
+<svg id="senales" class="lleno" viewBox="0 0 1920 1080" data-over fill="none" stroke="#ffc65c" stroke-width="9" stroke-linejoin="miter"></svg>
+
+<div id="cierre" class="lleno" data-over>
+  <p class="rotulo" id="c0" style="left:1180px;top:110px;font-size:128px;line-height:.98" data-read><span style="position:static;display:block" id="c1">Dibujo,</span><span style="position:static;display:block" id="c2">voz y música,</span></p>
+  <p id="c3" data-read style="left:1184px;top:380px;font-family:Texto;font-weight:560;font-size:56px;line-height:1.22;color:var(--papel);white-space:nowrap">hechos con nuestras<br style="position:static">herramientas.</p>
+  <div id="firma" style="left:1184px;top:590px;width:700px;height:260px">
+    <img src="img/gv-logo.svg" alt="" style="left:0;top:0;width:150px;height:150px">
+    <p class="rotulo" data-read style="left:176px;top:16px;font-size:118px">Galivelop,</p>
+    <p data-read style="left:0;top:166px;font-family:Texto;font-weight:560;font-size:56px;color:var(--papel);white-space:nowrap">taller de software.</p>
+  </div>
+</div>
+
+<script src="cuts.js"></script>
+<script src="notas.js"></script>
+<script>
+// ÚNICO sitio de los dibujos. Los .svg son bocetos de bocetos.py: al llegar el definitivo, se cambia su nombre aquí.
+const PIEZAS = {
+  fondo: 'img/taller-apagada.webp', fuego: 'img/taller-encendida.webp', organillo: 'img/organillo.webp',
+  marco: 'img/marco.svg', carton: 'img/carton.svg', agarra: 'img/mano-agarra.svg', suelta: 'img/mano-suelta.svg',
+};
+// Ficha de los dibujos, sobre 2688x1512: centro, alto y pies. fase y paso, el balanceo: un número entero de veces por vuelta.
+const GENTE = [
+  { img: 'img/artesano-voz.webp', x: 235, alto: 930, pies: 1452, ancho: 239 / 760, giro: .7, paso: 2, fase: 0 },
+  { img: 'img/artesano-pintura.webp', x: 600, alto: 905, pies: 1440, ancho: 305 / 760, giro: .6, paso: 3, fase: 1.7 },
+  { img: 'img/artesano-musica.webp', x: 965, alto: 885, pies: 1430, ancho: 335 / 760, giro: .8, paso: 2, fase: 3.1 },
+  { img: 'img/artesano-imagen.webp', x: 1410, alto: 865, pies: 1420, ancho: 430 / 760, giro: .5, paso: 3, fase: 4.4 },
+  { img: 'img/artesano-fragua.svg', x: 2490, alto: 890, pies: 1436, ancho: 380 / 900, giro: .4, paso: 2, fase: 2.2, fragua: true },
+];
+const C = CUTS, { L, frase: FRASE, roce: ROCE, encaje: ENCAJE } = VUELTA, K = 1920 / 2688, VEL = 320, LECTOR = 560, TAU = Math.PI * 2;
+const $ = id => document.getElementById(id);
+const lim = v => Math.min(1, Math.max(0, v)), tramo = (t, a, b) => lim((t - a) / (b - a));
+const suave = v => v * v * (3 - 2 * v), sale = v => 1 - (1 - v) ** 3, mezcla = (a, b, v) => a + (b - a) * v;
+const poner = (padre, tag, clase = '', props = {}, encima = false) => { const e = document.createElement(tag); e.className = clase; if (encima) e.dataset.over = ''; Object.assign(e, props); padre.append(e); return e; };
+const ver = (e, o) => { e.style.opacity = o; e.style.visibility = o > 0 ? 'visible' : 'hidden'; };
+
+// --- La escena: una función de su propio reloj u, nunca de t. Todo se repite cada L, y acaba en la postura en que empieza.
+const azar = n => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+const CHISPAS = Array.from({ length: 34 }, (_, i) => ({ fase: azar(i), veces: 2 + Math.floor(azar(i + 50) * 3), x: azar(i + 100) - .5, ala: azar(i + 150) - .5, sube: 170 + 260 * azar(i + 200), r: 2 + 3 * azar(i + 250) }));
+function crearEscena(ventana) {
+  const caja = poner(ventana, 'div', 'escena');
+  poner(caja, 'img', 'lleno', { src: PIEZAS.fondo, alt: '' });
+  const fuego = poner(caja, 'img', 'lleno', { src: PIEZAS.fuego, alt: '' });
+  const sombras = poner(caja, 'canvas', 'lleno', { width: 1920, height: 1080 }, true);
+  const gente = GENTE.map(g => {
+    const e = poner(caja, 'img', 'artesano', { src: g.img, alt: '' }), alto = g.alto * K, ancho = alto * g.ancho;
+    Object.assign(e.style, { left: `${g.x * K - ancho / 2}px`, top: `${g.pies * K - alto}px`, width: `${ancho}px`, height: `${alto}px` });
+    return e;
+  });
+  const chispas = poner(caja, 'canvas', 'lleno', { width: 1920, height: 1080 }, true);
+  return (u, { habla = false, avance = 0 } = {}) => {
+    const onda = (veces, fase) => Math.sin(TAU * veces * u / L + fase);
+    fuego.style.opacity = .86 + .09 * onda(5, 0) + .05 * onda(7, 1.3);
+    const s = sombras.getContext('2d'); s.clearRect(0, 0, 1920, 1080);
+    GENTE.forEach((g, i) => {
+      const paso = g.fragua ? 0 : avance * 92, vaiven = g.fragua ? 0 : Math.sin(avance * Math.PI * 2) * 1.6;
+      // Al decir la frase, quien lleva la fragua se inclina un poco hacia la fila.
+      const saluda = g.fragua && habla ? suave(tramo(u, FRASE - .3, FRASE + .3)) * (1 - suave(tramo(u, FRASE + 2.9, FRASE + 3.5))) : 0;
+      gente[i].style.transform = `translateX(${paso}px) rotate(${g.giro * onda(g.paso, g.fase) + vaiven - 2.6 * saluda}deg) scaleY(${1 + .004 * onda(g.paso * 2, g.fase)})`;
+      for (const [r, a] of [[1, .3], [.72, .35]]) { s.fillStyle = `rgba(6,16,24,${a})`; s.beginPath(); s.ellipse(g.x * K + paso, g.pies * K - 4, r * g.alto * K * g.ancho * .56, r * 17, 0, 0, TAU); s.fill(); }
+    });
+    const c = chispas.getContext('2d'); c.clearRect(0, 0, 1920, 1080);
+    for (const q of CHISPAS) {
+      const v = (((u * q.veces / L + q.fase) % 1) + 1) % 1;
+      c.fillStyle = `rgba(255,198,92,${(1 - v) * Math.min(1, v * 8)})`;
+      c.beginPath(); c.arc(1536 + q.x * 120 + q.ala * 130 * v + 12 * Math.sin(v * 9 + q.fase * 6), 640 - q.sube * v, q.r, 0, TAU); c.fill();
+    }
+  };
+}
+
+// --- El cartón: cada nota cruza el lector cuando suena.
+function crearCarton(padre, musica, { alto, lector, vel, estilo = {} }) {
+  const e = poner(padre, 'div', 'carton'); Object.assign(e.style, estilo);
+  const tira = poner(e, 'div', 'tira'), esc = alto / 167, ancho = 2400 * alto / 300;
+  tira.style.backgroundImage = `url(${PIEZAS.carton})`; tira.style.backgroundSize = `${ancho}px ${alto}px`;
+  const dibujo = clase => NOTAS[musica].map(([ini, dur, midi, sinFin, larga]) => {
+    const x = ini * vel, y = alto * (.83 - .5 * (midi - 38) / 24), grosor = clase === 'borde' ? 7 * esc : 0;
+    const raya = sinFin || larga || dur > 1.5 ? `<path d="M${x} ${y}H${x + dur * vel}" fill="none" stroke-width="${(sinFin ? 20 : 11) * esc + grosor}"/>` : '';
+    return `<g class="${clase}">${raya}<g transform="translate(${x} ${y}) scale(${.5 * esc})" stroke-width="${clase === 'borde' ? 14 : 0}"><ellipse rx="34" ry="25" transform="rotate(-20)"/><path d="M27 -8V-120" fill="none" stroke-width="${clase === 'borde' ? 26 : 12}"/><path d="M22 -122C40 -92 74 -88 62 -44 60 -72 40 -76 32 -80z"/></g></g>`;
+  }).join('');
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('width', 10); svg.setAttribute('height', alto); svg.innerHTML = dibujo('borde') + dibujo('nota'); e.append(svg);
+  const barra = poner(e, 'div', 'lector'); Object.assign(barra.style, { left: `${lector - 5 * esc}px`, top: 0, width: `${10 * esc}px`, height: '100%' });
+  return { e, mover(u, { baja = 0, luz = true } = {}) {
+    const x = lector - u * vel;
+    tira.style.backgroundPositionX = `${x}px`; svg.style.transform = `translateX(${x}px)`;
+    e.style.transform = `translateY(${baja * (alto + 12)}px)`; e.classList.toggle('apagado', !luz);
+  } };
+}
+
+// --- Tres organillos, uno por música. La vuelta se ve siempre en el tercero, con la cámara en el mismo sitio.
+const VUELTAS = ['traviesa', 'inquietante', 'triste'];
+const maquinas = VUELTAS.map((musica, i) => {
+  const e = poner($('maquinas'), 'div', 'maquina'), pinta = crearEscena(poner(e, 'div', 'ventana'));
+  poner(e, 'img', 'caja', { src: PIEZAS.organillo, alt: '' });
+  const capa = poner(e, 'div'); capa.dataset.over = '';
+  const carton = crearCarton(capa, musica, { alto: 190, lector: 330, vel: 250, estilo: { left: '423px', top: '944px', width: '942px', height: '190px' } });
+  return { e, pinta, carton };
+});
+$('marco').src = PIEZAS.marco;
+const grandes = VUELTAS.map(m => crearCarton($('abertura'), m, { alto: 167, lector: LECTOR, vel: VEL }));
+const mano = ['agarra', 'suelta'].map(n => poner($('abertura'), 'img', 'mano', { src: PIEZAS[n], alt: '' }));
+const quinto = crearCarton($('tira5'), 'traviesa', { alto: 171, lector: LECTOR, vel: VEL, estilo: { left: 0, top: 0, width: '1920px', height: '171px' } });
+
+// Cámaras: [escala, x, y] de un organillo en el cuadro.
+const CERCA = [1840 / 1200, 40 - 295 * 1840 / 1200, -135 - 175 * 1840 / 1200], LLENA = [1.6, -472, -280], CIERRE = [.6, -50, 160];
+const JUNTAS = [0, 1, 2].map(i => [.43, -62 + i * 590, 320]);
+const camara = (a, b, v) => { const k = a[0] * (b[0] / a[0]) ** v, w = a[0] === b[0] ? v : (k - a[0]) / (b[0] - a[0]); return [k, mezcla(a[1], b[1], w), mezcla(a[2], b[2], w)]; };
+const respecto = ([k, x, y], [a, b, c]) => [k * a, x + k * b, y + k * c];   // coloca [a,b,c], que va en el mundo, con la cámara
+const colocar = (e, [k, x, y]) => { e.style.transform = `translate(${x}px,${y}px) scale(${k})`; };
+
+const [mx, my, mk] = [CIERRE[1], CIERRE[2], CIERRE[0]], P = (x, y) => `${(mx + x * mk).toFixed(1)} ${(my + y * mk).toFixed(1)}`;
+$('senales').innerHTML = [
+  `M${P(281, 161)}L${P(1509, 161)}L${P(1509, 864)}L${P(281, 864)}z`,
+  `M${P(1560, 235)}L${P(1905, 235)}L${P(1905, 800)}L${P(1560, 800)}z`,
+  `M${P(409, 930)}L${P(1379, 930)}L${P(1379, 1148)}L${P(409, 1148)}z`].map(d => `<path d="${d}"/>`).join('');
+
+const rotulo = (e, t, desde, hasta) => { ver(e, t < hasta ? (desde <= 0 ? 1 : sale(tramo(t, desde, desde + .25))) : 0); e.style.translate = `0 ${desde <= 0 ? 0 : 16 * (1 - sale(tramo(t, desde, desde + .25)))}px`; };
+
+function seek(t) {
+  t = Math.round(t * 30000) / 30000;
+  const vuelta = t < C.tres ? Math.floor(t / L + 1e-6) : 3, u = Math.round((t - vuelta * L) * 30000) / 30000, bucle = vuelta < 3;
+  // Cámara
+  const abre = suave(tramo(t, C.tres, C.tres + .8)), entra = suave(tramo(t, C.una - .1, C.una + .7)), fuera = suave(tramo(t, C.maquina, C.maquina + .8));
+  const avance = suave(tramo(t, C.maquina + .7, C.maquina + 2.1));
+  let mundo = [1, 0, 0];
+  if (!bucle && t < C.una - .1) { const c = camara(CERCA, JUNTAS[2], abre), k = c[0] / JUNTAS[2][0]; mundo = [k, c[1] - k * JUNTAS[2][1], c[2] - k * JUNTAS[2][2]]; }
+  maquinas.forEach((m, i) => {
+    let donde;
+    if (bucle) donde = CERCA;
+    else if (t < C.una - .1) donde = respecto(mundo, JUNTAS[i]);
+    else {
+      const c = camara(JUNTAS[0], LLENA, entra), k = c[0] / JUNTAS[0][0], ido = [k, c[1] - k * JUNTAS[0][1], c[2] - k * JUNTAS[0][2]];
+      donde = i ? respecto(ido, JUNTAS[i]) : camara(c, CIERRE, fuera);
+    }
+    const visible = bucle ? i === 2 : t < C.una + .7 || i === 0;
+    m.e.style.visibility = visible ? 'visible' : 'hidden';
+    if (!visible) return;
+    colocar(m.e, donde);
+    m.pinta(u, { habla: bucle, avance: bucle ? 0 : avance });
+    const suena = t >= C.una && i === 0;
+    m.carton.mover(suena ? t - C.una : bucle ? u : 2.2, { luz: suena || bucle });
+  });
+  // El marco y su cartón: fijos en las vueltas; al abrirse el plano se van con el organillo.
+  const d = $('delante');
+  ver(d, bucle ? 1 : 1 - tramo(t, C.tres, C.tres + .3));
+  if (bucle) d.style.transform = 'none'; else { const c = camara(CERCA, JUNTAS[2], abre), k = c[0] / CERCA[0]; colocar(d, [k, c[1] - k * CERCA[1], c[2] - k * CERCA[2]]); }
+  const cambia = vuelta < 2, cae = cambia ? tramo(u, ROCE + .1, ROCE + .5) ** 2 : 0, sube = sale(tramo(u, ROCE + .34, ENCAJE));
+  grandes.forEach((g, i) => {
+    const viejo = i === Math.min(vuelta, 2), nuevo = cambia && i === vuelta + 1 && u > ROCE + .3;
+    g.e.style.visibility = viejo && cae < 1 || nuevo ? 'inherit' : 'hidden';
+    if (viejo) g.mover(bucle ? u : L, { baja: cae }); else if (nuevo) g.mover(u - L, { baja: 1 - sube });
+  });
+  // La mano mete el cartón nuevo y, ya en la vuelta siguiente, lo suelta y se va. Nunca sale de la abertura.
+  const mete = cambia && u > ROCE + .3, suelta = bucle && vuelta > 0 && u < .55;
+  mano[0].style.visibility = mete ? 'inherit' : 'hidden'; mano[1].style.visibility = suelta ? 'inherit' : 'hidden';
+  mano[0].style.transform = `translate(1290px,${8 + 179 * (1 - sube)}px)`;
+  const va = tramo(u, .12, .55) ** 2; mano[1].style.transform = `translate(${1290 + 120 * va}px,${8 + 190 * va}px)`;
+  // Escena 5: el cartón pasa por delante del dibujo.
+  const pasa = sale(tramo(t, C.una + .3, C.una + .8)) * (1 - tramo(t, C.maquina - .1, C.maquina + .3) ** 2);
+  $('tira5').style.visibility = pasa > 0 ? 'visible' : 'hidden'; quinto.mover(t - C.una, { baja: 1 - pasa });
+  // Textos
+  rotulo($('r1'), t, 0, FRASE + 3.05); rotulo($('r1b'), t, FRASE + 3.05, L);
+  rotulo($('r2'), t, C.miedo, C.despedida); rotulo($('r3'), t, C.despedida, C.tres);
+  rotulo($('r4'), t, C.tres + .7, C.una - .05);
+  ver($('frase'), bucle && u >= FRASE + .1 && u < FRASE + 3.05 ? 1 : 0);
+  ver($('narra'), t >= C.una + .7 && t < C.maquina ? 1 : 0);
+  // Cierre: cada palabra señala su pieza.
+  const dice = [C.maquina + .8, C.maquina + 1.15, C.maquina + 1.15, C.maquina + 1.5, C.maquina + 1.8];
+  [...$('senales').children].forEach((e, i) => ver(e, sale(tramo(t, dice[i] + (i === 2 ? .3 : 0), dice[i] + (i === 2 ? .55 : .25)))));
+  ver($('c0'), t >= dice[0] ? 1 : 0); ver($('c1'), sale(tramo(t, dice[0], dice[0] + .25))); ver($('c2'), sale(tramo(t, dice[1], dice[1] + .25)));
+  ver($('c3'), sale(tramo(t, dice[3], dice[3] + .25))); ver($('firma'), sale(tramo(t, dice[4], dice[4] + .25)));
+}
+window.video = { duration: C.fin, poster: 1, seek };
+</script>
+</body>
+</html>
