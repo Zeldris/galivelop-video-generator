@@ -1,6 +1,6 @@
 # Plan: «Solo cambia la música» (GVV-42, `P-d7sjvz`)
 
-> **Estado: se puede empezar a montar (2026-12-29); lo que falta está en la bitácora.** Guion aprobado por la persona el 2026-12-26; está entero en el hilo de `gvsd`. Se publica el 26 de
+> **Sustituido el 2026-12-29 por `la-cola-de-la-fragua.md`.** Se conserva por la técnica de las tres vueltas.
 > enero de 2027 y la persona lo ve el 22.
 
 La misma escena tres veces, idéntica, y solo cambia la música. Dibujo, movimiento y frase tienen que coincidir fotograma a fotograma.
