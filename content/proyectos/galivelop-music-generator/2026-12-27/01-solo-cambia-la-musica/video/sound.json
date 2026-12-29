@@ -7,6 +7,6 @@
     "una": "traviesa-1 otra vez, entera"
   },
   "silences": [{ "from": 23.4, "to": "una" }, { "from": "calla", "to": "fin" }],
-  "margin": 10,
+  "margin": 13,
   "musicMarks": "77f73bb0"
 }

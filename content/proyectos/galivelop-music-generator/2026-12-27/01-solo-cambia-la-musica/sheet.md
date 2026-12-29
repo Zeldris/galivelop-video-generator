@@ -43,4 +43,4 @@ Las ilustraciones no se suben hasta que salga el vídeo (`P-fnrhza`): las trae `
 
 - Bocetos de `video/bocetos.py`: `marco`, `carton`, `mano-agarra`, `mano-suelta` (`P-fnrhza`) y `artesano-fragua` (`P-0v0ge9`). Se cambian en `PIEZAS` y `GENTE`, en `video/index.html`.
 - La narración (`P-hwnbx4`) no está grabada: tiene su sitio y su subtítulo de 27,5 a 31,4 s.
-- `margin` de `video/sound.json` (10): el valor final lo elige la persona de oído.
+- `margin` de `video/sound.json` (13): el valor final lo elige la persona de oído, entre 13 y 17. Con 10, la comprobación de voz del motor no reconoce la frase bajo la inquietante; 11 y 12, sin probar.
