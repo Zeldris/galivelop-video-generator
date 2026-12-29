@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="gw-size" content="1920x1080">
+<title>La cola de la fragua (guion gráfico)</title>
+<link rel="stylesheet" href="escena.css">
+<style>
+.plano{visibility:hidden}
+.banda{left:0;top:0;width:1920px;height:172px;background:var(--tinta);border-bottom:8px solid var(--celeste)}
+.banda .rotulo{left:0;top:18px;width:1920px;text-align:center;font-size:128px}
+</style>
+</head>
+<body>
+<script src="escena.js"></script>
+<script>
+// Guion gráfico: un plano fijo por momento, sin animar. [desde qué segundo, rótulo, qué se ve]
+const UNO = 'Cuatro IA y una sola tarjeta gráfica', DOS = 'Sin turnos, no entra nadie', TRES = 'Con turnos, entran todos';
+const FILA = { imagen: [190, 1010], voz: [450, 1024], musica: [700, 1034], pintura: [985, 1040] };
+const enFila = (p, ...quienes) => quienes.forEach(q => figura(p, q, { x: FILA[q][0], y: FILA[q][1] }));
+const herrero = p => figura(p, 'fragua', { x: 1775, y: 1030, chapa: [1775, 340] });
+const losa = p => EL(p, 'div', 'lleno', {}, { innerHTML: '<svg class="lleno" viewBox="-130 0 1920 1080"><path d="M1010 1052L1034 1010 1130 1018 1142 1052z" fill="#3d6379" stroke="#0a141b" stroke-width="6"/><path d="M1034 1010L1130 1018 1124 1028 1036 1022z" fill="#ffc65c"/></svg>' });
+const caido = (p, chapa) => figura(p, 'pintura', { x: 890, y: 935, giro: 90, sombra: 0, pose: { cuerpo: 0, piernaI: 14, botaI: 70, piernaD: -6, botaD: 10, farol: -60 }, chapa });
+const suelo = (p, x, y, w) => EL(p, 'div', 'sombra', { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: '56px' });
+
+const PLANOS = [
+  [0, UNO, p => { herrero(p); losa(p); enFila(p, 'imagen', 'voz', 'musica', 'pintura'); }],
+  [3, UNO, p => { herrero(p); losa(p); enFila(p, 'imagen', 'voz', 'musica');
+    figura(p, 'pintura', { x: 1190, y: 1030, giro: 12, pose: { cuerpo: 30, piernaI: 38, botaI: 30, piernaD: -16, botaD: 8, farol: -75 }, chapa: [1180, 330] }); golpe(p, 1175, 1000, 50); }],
+  [6, UNO, p => { herrero(p); losa(p); enFila(p, 'imagen', 'voz', 'musica'); suelo(p, 860, 1012, 700); caido(p, [1300, 740]); }],
+  [11, DOS, p => { herrero(p); losa(p); enFila(p, 'imagen'); suelo(p, 860, 1012, 700); caido(p, [1560, 990]);
+    figura(p, 'voz', { x: 560, y: 1015, giro: 14, pose: { cuerpo: 10, piernaI: 30, piernaD: -12, farol: -60 }, chapa: [640, 330] });
+    figura(p, 'musica', { x: 850, y: 960, giro: 34, sombra: 0, pose: { cuerpo: 12, piernaI: 34, piernaD: 6, farol: -90 }, chapa: [1130, 330] }); golpe(p, 880, 915, 60); }],
+  [15, DOS, p => { herrero(p); losa(p); enFila(p, 'imagen'); suelo(p, 560, 1012, 1000); caido(p, [1560, 990]);
+    figura(p, 'musica', { x: 600, y: 985, giro: 66, sombra: 0, pose: { cuerpo: 10, piernaI: -8, piernaD: 12, farol: -76 }, chapa: [1330, 640] });
+    figura(p, 'voz', { x: 520, y: 815, giro: 66, sombra: 0, pose: { cuerpo: 12, piernaI: -38, piernaD: -20, farol: -78 }, chapa: [900, 380] }); }],
+  [20, TRES, p => { herrero(p); enFila(p, 'imagen', 'voz', 'musica', 'pintura');
+    figura(p, 'gvrun', { x: 1300, y: 1046, alto: 700, chapa: [1330, 300] });
+    [['pintura', 1], ['musica', 2], ['voz', 3], ['imagen', 4]].forEach(([q, n]) => ficha(p, n, FILA[q][0], FILA[q][1] - 750)); }],
+  [25, TRES, p => { herrero(p);
+    [['voz', 3, 610], ['musica', 2, 400], ['pintura', 1, 180]].forEach(([q, n, x]) => { figura(p, q, { x, y: 960, alto: 520, espejo: true }); ficha(p, n, x, 335); hecho(p, x + 44, 392); });
+    figura(p, 'gvrun', { x: 930, y: 1046, alto: 700, espejo: true, chapa: [960, 300] });
+    figura(p, 'imagen', { x: 1320, y: 1040 }); ficha(p, 4, 1360, 290); }],
+  [28, null, p => { EL(p, 'div', 'lleno', { background: 'rgba(13,23,30,.45)' });
+    figura(p, 'gvrun', { x: 1330, y: 1050, alto: 800, espejo: true, chapa: [1310, 190] });
+    EL(p, 'div', '', { left: '70px', top: '150px', width: '1060px', height: '780px', background: '#0d171e', clipPath: 'polygon(0 0,100% 0,100% calc(100% - 60px),calc(100% - 60px) 100%,0 100%)' });
+    EL(p, 'p', 'rotulo', { left: '120px', top: '190px', fontSize: '300px', color: '#ffc65c' }, { textContent: 'gvrun,' });
+    EL(p, 'img', '', { left: '120px', top: '535px', width: '110px', height: '110px' }, { src: 'img/gv-logo.svg', alt: '' });
+    EL(p, 'p', 'rotulo', { left: '260px', top: '530px', fontSize: '120px' }, { textContent: 'de Galivelop:' });
+    EL(p, 'p', 'rotulo', { left: '120px', top: '715px', fontSize: '100px' }, { textContent: 'da turno a tus programas' }); }],
+];
+const hechos = PLANOS.map(([, texto, pinta]) => {
+  const p = EL(document.body, 'div', 'lleno plano'); taller(p); pinta(p);
+  if (texto) EL(EL(p, 'div', 'banda'), 'p', 'rotulo', {}, { textContent: texto });
+  return p;
+});
+function seek(t) { const n = PLANOS.findLastIndex(([desde]) => t >= desde); hechos.forEach((p, i) => { p.style.visibility = i === n ? 'visible' : 'hidden'; }); }
+window.video = { duration: 32, poster: 1, seek };
+seek(0);
+</script>
+</body>
+</html>

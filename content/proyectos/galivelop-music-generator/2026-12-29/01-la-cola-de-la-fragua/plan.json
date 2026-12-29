@@ -5,7 +5,10 @@
     "shows": [
       "taller",
       "fragua",
-      "cola",
+      "cola-imagen",
+      "cola-voz",
+      "cola-musica",
+      "cola-pintura",
       "pintura-caido",
       "gvrun"
     ]
@@ -19,9 +22,13 @@
       "shows": [
         "taller",
         "fragua",
-        "cola",
+        "cola-imagen",
+        "cola-voz",
+        "cola-musica",
+        "cola-pintura",
         "pintura-tropieza",
-        "pintura-caido"
+        "pintura-caido",
+        "encargado"
       ]
     },
     {
@@ -32,10 +39,14 @@
       "shows": [
         "taller",
         "fragua",
-        "cola",
+        "cola-imagen",
+        "cola-voz",
+        "cola-musica",
+        "cola-pintura",
         "pintura-caido",
         "voz-cae",
-        "musica-cae"
+        "musica-cae",
+        "encargado"
       ]
     },
     {
@@ -46,8 +57,12 @@
       "shows": [
         "taller",
         "fragua",
-        "cola",
-        "gvrun"
+        "cola-imagen",
+        "cola-voz",
+        "cola-musica",
+        "cola-pintura",
+        "gvrun",
+        "encargado"
       ]
     },
     {
@@ -67,22 +82,19 @@
     "taller": {
       "origin": "gvig",
       "source": "P-9nygag",
-      "repeat": "el mismo arranque en las tres vueltas: así se nota qué cambia"
+      "repeat": "el mismo arranque en las tres vueltas: así se nota qué cambia",
+      "file": "video/img/taller.webp"
     },
     "fragua": {
       "origin": "gvig",
       "source": "P-9nygag",
-      "repeat": "el mismo arranque en las tres vueltas: así se nota qué cambia"
-    },
-    "cola": {
-      "origin": "gvig",
-      "source": "P-9nygag",
-      "repeat": "el mismo arranque en las tres vueltas: así se nota qué cambia"
+      "repeat": "el mismo arranque en las tres vueltas: así se nota qué cambia. Va dentro del dibujo del taller"
     },
     "gvrun": {
       "origin": "gvig",
       "source": "P-gzxdvm",
-      "repeat": "quien pone orden: llega en la tercera vuelta y se queda en el cierre"
+      "repeat": "quien pone orden: llega en la tercera vuelta y se queda en el cierre",
+      "file": "video/img/gvrun.svg"
     },
     "pintura-tropieza": {
       "origin": "gvig",
@@ -104,7 +116,38 @@
     "logo": {
       "origin": "montage",
       "source": "public/marca/gv-logo.svg de galivelop",
-      "why": "es el logo real, tal cual"
+      "why": "es el logo real, tal cual",
+      "file": "video/img/gv-logo.svg"
+    },
+    "cola-imagen": {
+      "origin": "gvig",
+      "source": "P-9nygag",
+      "repeat": "el mismo arranque en las tres vueltas: así se nota qué cambia",
+      "file": "video/img/artesano-imagen.webp"
+    },
+    "cola-voz": {
+      "origin": "gvig",
+      "source": "P-9nygag",
+      "repeat": "el mismo arranque en las tres vueltas: así se nota qué cambia",
+      "file": "video/img/artesano-voz.webp"
+    },
+    "cola-musica": {
+      "origin": "gvig",
+      "source": "P-9nygag",
+      "repeat": "el mismo arranque en las tres vueltas: así se nota qué cambia",
+      "file": "video/img/artesano-musica.webp"
+    },
+    "cola-pintura": {
+      "origin": "gvig",
+      "source": "P-9nygag",
+      "repeat": "el mismo arranque en las tres vueltas: así se nota qué cambia",
+      "file": "video/img/artesano-pintura.webp"
+    },
+    "encargado": {
+      "origin": "gvig",
+      "source": "P-0v0ge9",
+      "file": "video/img/fragua.svg",
+      "repeat": "quien lleva la fragua: está en su sitio en las tres vueltas"
     }
   }
 }

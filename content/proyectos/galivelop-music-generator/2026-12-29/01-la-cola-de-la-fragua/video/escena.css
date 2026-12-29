@@ -1,0 +1,14 @@
+@font-face{font-family:Rotulo;src:url(fonts/BigShouldersDisplay.woff2);font-weight:100 900}
+@font-face{font-family:Texto;src:url(fonts/Literata.woff2);font-weight:200 900}
+:root{--celeste:#1aa6df;--tinta:#0d171e;--papel:#fbfcfd;--luz:#ffc65c}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;overflow:hidden;position:relative;background:var(--tinta)}
+body *{position:absolute}
+img,svg{display:block}
+.lleno{left:0;top:0;width:1920px;height:1080px}
+.figura{height:760px;transform-origin:50% 100%}
+.figura .parte,.figura img{left:0;top:0;width:100%;height:760px}
+.sombra{height:34px;border-radius:50%;background:rgba(6,16,24,.6)}
+.chapa{font:700 28px/1 Texto;color:var(--tinta);background:var(--papel);border:3px dashed #a03c1e;padding:4px 12px 8px;white-space:nowrap;transform:translateX(-50%)}
+.ficha{width:92px;height:92px;border-radius:50%;background:var(--luz);border:7px solid var(--tinta);color:var(--tinta);font:900 66px/76px Rotulo;text-align:center}
+.rotulo{font-family:Rotulo;font-weight:850;color:var(--papel);white-space:nowrap;line-height:1}

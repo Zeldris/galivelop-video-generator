@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>La cola de la fragua: miniatura</title>
+<link rel="stylesheet" href="escena.css"></head>
+<body>
+<script src="escena.js"></script>
+<script>
+const p = document.body;
+taller(p);
+figura(p, 'imagen', { x: 170, y: 1030, alto: 740 });
+figura(p, 'voz', { x: 430, y: 1040, alto: 740 });
+figura(p, 'musica', { x: 680, y: 1050, alto: 740 });
+figura(p, 'gvrun', { x: 1690, y: 1060, alto: 790 });
+figura(p, 'pintura', { x: 820, y: 940, alto: 740, giro: 90, sombra: 0, pose: { piernaI: 14, botaI: 70, piernaD: -6, botaD: 10, farol: -60 } });
+EL(p, 'div', '', { left: 0, top: 0, width: '1920px', height: '262px', background: '#0d171e', borderBottom: '10px solid #1aa6df' });
+EL(p, 'p', 'rotulo', { left: 0, top: '22px', width: '1920px', textAlign: 'center', fontSize: '204px' }, { textContent: '¿QUIÉN ENTRA PRIMERO?' });
+</script>
+</body></html>
