@@ -328,7 +328,12 @@ async function check(page, total, voiced) {
     // Code is what is in <code>/<pre> or keeps its spaces (a terminal line): with a highlighted line (.hi, <mark>,
     // [data-hi]) on screen, only the highlighted ones are read and the rest of the code is scenery. A highlighted line
     // counts twice in <code>/<pre> or if it is a command (starts with "$ " or "> "); terminal output counts once.
+    // A blinking cursor at the end, or a number that runs (kit.count, a timer), is the same text: it cuts no screen.
+    // The page declares neither a moving background (k) nor the images to look at (V): the minimum takes none, and the
+    // maximum takes the most the guide allows (k = 1.25, V = 3), so it never asks for less than the guide would.
     const HOLD = 0.5;
+    const bare = (s) => s.replace(/[|_▌▋▍▏█]+$/, '').trim();
+    const same = (s) => bare(s).replace(/\d+(?:[.,' ]\d+)*/g, '0');
     const speed = /^en/i.test(document.documentElement.lang) ? 17 : 15; // characters per second
     const warnings = [];
     const flat = (e) => e.textContent.trim().replace(/\s+/g, ' ');
@@ -358,30 +363,36 @@ async function check(page, total, voiced) {
       }
       const min = Math.max(2, ready + 0.5 + read / speed);
       counted = marks;
-      const max = Math.max(1.3 * min, min + 1.5);
+      const most = Math.max(2, ready + 0.5 + 1.25 * read / speed + 3);
+      const max = Math.max(1.3 * most, most + 1.5);
       const lasts = end - start;
-      const what = `screen at ${start.toFixed(1)} s (${name(texts[0][0])}) lasts ${lasts.toFixed(1)} s`;
+      const what = `screen at ${start.toFixed(1)} s ("${texts[0][1].text.slice(0, 60)}") lasts ${lasts.toFixed(1)} s`;
       if (lasts + STEP / 2 < min) warnings.push(`${what}; it needs at least ${min.toFixed(1)} s`);
       else if (!voiced && lasts - STEP / 2 > max) warnings.push(`${what}; it should last at most ${max.toFixed(1)} s`);
       screen = null;
     };
     // `now`: each text on screen at second t, and whether it is complete and holds still since the step before.
     const watch = (t, now) => {
-      for (const [e, text] of left) if (now.get(e)?.text !== text) left.delete(e);
-      if (screen && [...screen.items].some(([e, i]) => !now.has(e) || (!now.get(e).text.startsWith(i.text) && t - i.since >= HOLD - STEP / 2))) {
+      const stays = (n, text) => n !== undefined && same(n.text) === same(text);
+      for (const [e, text] of left) if (!stays(now.get(e), text)) left.delete(e);
+      if (screen && [...screen.items].some(([e, i]) => !now.has(e) || (!same(now.get(e).text).startsWith(same(i.text)) && t - i.since >= HOLD - STEP / 2))) {
         // What arrives or changes right now is not left over: it opens the next screen.
-        left = new Map([...now].filter(([e, n]) => screen.items.get(e)?.text === n.text).map(([e, n]) => [e, n.text]));
+        left = new Map([...now].filter(([e, n]) => screen.items.has(e) && stays(n, screen.items.get(e).text)).map(([e, n]) => [e, n.text]));
         close(t);
       }
       if (!screen) {
-        if (![...now].some(([e, n]) => left.get(e) !== n.text)) return;
+        if (![...now].some(([e, n]) => !left.has(e) || !stays(n, left.get(e)))) return;
         screen = { start: t, items: new Map(), marks: new Map() };
       }
       for (const [e, { text, still }] of now) {
         let item = screen.items.get(e);
-        if (item?.text !== text) {
-          const carried = left.get(e) === text;
-          screen.items.set(e, item = { text, carried, chars: chars(e), prose: prose(e), since: t, settled: carried ? t : null });
+        if (item && bare(item.text) === bare(text)) item.text = text; // only its cursor blinked
+        else if (item?.text !== text) {
+          const carried = left.has(e) && same(left.get(e)) === same(text);
+          // A number that was already still long enough to be read does not put off when the screen is ready.
+          const read = item && same(item.text) === same(text) && t - item.since >= HOLD - STEP / 2;
+          const settled = carried ? t : read ? item.settled : null;
+          screen.items.set(e, item = { text, carried, chars: chars(e), prose: prose(e), since: t, settled });
         }
         if (still) item.settled ??= t - STEP;
         for (const line of highlighted(e)) if (flat(line)) screen.marks.set(line, flat(line));

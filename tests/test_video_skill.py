@@ -148,8 +148,8 @@ class Check(Case):
         self.assertEqual(self.screens(), ['warning: screen at 0.0 s ("Hola mundo") lasts 1.2 s; it needs at least 2.0 s'])
 
     def test_a_screen_too_long_warns_unless_there_is_a_voice(self):
-        self.assertEqual(self.screens(duration="5"),
-                         ['warning: screen at 0.0 s ("Hola mundo") lasts 5.0 s; it should last at most 3.5 s'])
+        self.assertEqual(self.screens(duration="7"),
+                         ['warning: screen at 0.0 s ("Hola mundo") lasts 7.0 s; it should last at most 5.8 s'])
         (self.piece / "video" / "voice.wav").write_bytes(tone(1))
         done = self.run_video("check")
         self.assertNotIn("warning: screen", done.stderr)
@@ -159,6 +159,21 @@ class Check(Case):
         two = CARD + '<p id="b" data-read style="left:20px;top:90px">Otra línea</p>'
         self.assertEqual(self.screens(two, "kit.show(t,'#a',0,2.6,{dur:.2});kit.show(t,'#b',.5,2.8,{dur:.2})", duration="2.8"), [])
         self.assertEqual(self.screens(CARD, "kit.type(t,'#a','Hola mundo',0,8)", duration="3.5"), [])
+
+    def test_a_warning_quotes_the_text_of_its_own_screen(self):
+        seek = "document.getElementById('a').textContent=t<1.45?'Hola mundo':'Adios a todos'"
+        self.assertEqual(self.screens(seek=seek, duration="4"),
+                         ['warning: screen at 0.0 s ("Hola mundo") lasts 1.5 s; it needs at least 2.0 s'])
+
+    def test_a_number_or_a_cursor_that_changes_does_not_cut_the_screen(self):
+        for name, text in (("number", "'Quedan '+(9-Math.floor(t))+' pasos'"), ("cursor", "'Hola mundo'+(t%2<1?'_':'')")):
+            with self.subTest(name):
+                self.assertEqual(self.screens(seek=f"document.getElementById('a').textContent={text}", duration="3"), [])
+
+    def test_the_maximum_allows_for_images_and_a_moving_background(self):
+        """30 caracteres y 3 imágenes: la guía pide 5,5 s, y la página no declara las imágenes."""
+        card = '<p data-read style="left:20px;top:20px;font-size:14px">Treinta caracteres justos aquí.</p>'
+        self.assertEqual(self.screens(card, duration="5.5"), [])
 
     def test_a_new_text_starts_a_new_screen_and_code_counts_twice(self):
         seek = "document.getElementById('a').textContent=t<2.45?'Hola mundo':'Adios a todos'"

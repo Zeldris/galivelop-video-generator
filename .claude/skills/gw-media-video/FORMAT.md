@@ -11,7 +11,9 @@ Engine: `scripts/video.mjs check|stills|render|brief|mix <piece>`.
   where the main sentence is fully visible.
 - Mark each text the viewer must read with `data-read`: `check` demands about 0.3 s per word of stillness, and warns,
   without failing, when a screen of text stays under `max(2, E + 0.5 + characters/15)` s (17 in `<html lang="en">`; code
-  counts twice; `E`: until the text is whole and still) or, without voice, over `max(1.3×min, min+1.5)`.
+  counts twice; `E`: until the text is whole and still) or, without voice, over `max(1.3×most, most+1.5)`, where `most`
+  is `max(2, E + 0.5 + 1.25×characters/15 + 3)`: the page declares neither a moving background nor the images to look
+  at, so the maximum allows for both. A number that runs or a cursor that blinks at the end does not start a new screen.
   Text that stays from the screen before is not counted again. **Highlight the line to read** in code and terminals (class
   `hi`, `<mark>` or `data-hi`, on the line, inside `<code>`/`<pre>` or with `white-space: pre`): then only the highlighted
   lines of code count and the rest is scenery. A highlighted line counts twice in `<code>`/`<pre>` or if it is a command
