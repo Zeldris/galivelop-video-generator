@@ -65,3 +65,4 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - GVV-51: falta un test de que video.mjs rechace una voz partida en render y mix (check ya lo tiene)
 - GVV-51: el sheet.md:49-74 de la guía del Workflow describe la regla vieja de montar.mjs (silencios entre frases)
 - GVV-51: scripts/voz.py:426 escribe ["voice.wav"], así que check compara el archivo consigo mismo y no detecta una grabación que ya llegue partida
+- GVV-42 (2026-12-29): la persona ve el primer montaje y no se entiende (no pasa nada, falta contexto) y la frase suena casi latinoamericana; propuesta de cambio de guion y de voz pendiente de su respuesta antes de tocar el montaje
