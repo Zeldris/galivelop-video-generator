@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="512" height="512" role="img" aria-label="Monograma toVeriAI de toVeriAI">
+  <path d="M0 0H100L128 28V128H0Z" fill="#2F7A55"/>
+  <g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke-width="9">
+      <path d="M48.4 19.5 V40.2 C48.4 45.5 50 47.5 52.6 47.5 H55.9 M44.1 27.1 H55.9"/>
+      <path d="M75.7 27.1 C70.9 27.1 67.6 31 67.6 37.3 C67.6 43.6 70.9 47.5 75.7 47.5 C80.6 47.5 83.8 43.6 83.8 37.3 C83.8 31 80.6 27.1 75.7 27.1 Z"/>
+    </g>
+    <g stroke-width="7.4">
+      <path d="M14.2 64.7 L23.2 109.3 L32.2 64.7"/>
+      <path d="M38 93 H50.2 C50.2 83 47.8 76.7 44.1 76.7 C40.5 76.7 38 83 38 93 C38 103.1 40.5 109.3 44.4 109.3 C46.5 109.3 48.3 107.5 49.5 103.5"/>
+      <path d="M60.3 76.7 V109.3 M60.3 92.4 C60.3 81.6 62.5 76.7 66.6 76.7"/>
+      <path d="M75.4 76.7 V109.3 M75.4 64.7 H75.9"/>
+      <path d="M83.6 109.3 L94.1 64.7 L104.6 109.3 M86.4 97.7 H101.9"/>
+      <path d="M113.8 64.7 V109.3"/>
+    </g>
+  </g>
+</svg>

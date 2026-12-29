@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="512" height="512" role="img" aria-label="Monograma GW de Galivelop Workflow">
+  <path d="M0 0H100L128 28V128H0Z" fill="#3D6FD9"/>
+  <g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke-width="12">
+      <path d="M47.7 50.1 C44.4 45.5 39.6 43 33 43 C21.3 43 14 51.4 14 64 C14 76.6 21.3 85 33 85 C44 85 50.6 78.3 50.6 66.5 H36"/>
+      <path d="M64.1 43 L76.6 85 L89 52.2 L101.5 85 L114 43"/>
+    </g>
+  </g>
+</svg>

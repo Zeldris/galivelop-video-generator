@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="512" height="512" role="img" aria-label="Monograma GV de Galivelop">
+  <path d="M0 0H100L128 28V128H0Z" fill="#1aa6df"/>
+  <g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke-width="12">
+      <path d="M54.4 48.2 C50.5 42.9 45.1 40 37.5 40 C23.9 40 15.5 49.6 15.5 64 C15.5 78.4 23.9 88 37.5 88 C50.1 88 57.7 80.3 57.7 66.9 H40.8"/>
+      <path d="M71.2 40 L91.9 88 L112.5 40"/>
+    </g>
+  </g>
+</svg>
