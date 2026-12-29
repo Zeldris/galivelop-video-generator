@@ -2,7 +2,7 @@
 """Genera los monogramas Galivelop (GVV-42): un SVG por proyecto y, con --hoja, la hoja de comparación.
 
 Marca de `docs/marca.md` del Portal, §J: cuadrado de 128 con chaflán de 28, acento de fondo y trazo blanco
-redondeado. Las letras se trazan aquí, sin fuentes.
+redondeado, y la esquina cortada doblada en tono hondo (relieve A, elegido por la persona). Las letras se trazan aquí, sin fuentes.
 Uso: python3 monogramas.py [--variantes] [--hoja <repo del Portal>]   (las hojas piden rsvg-convert; el Portal solo se lee)
 """
 import math
@@ -129,15 +129,21 @@ def fila(letras, y, h, grosor, claro, util, centro=64):
 SEGUNDA = {1: (12.5, 0), 2: (12, 7), 3: (10, 6), 4: (8.6, 4.6), 6: (7.4, 3.6)}
 
 
-def svg(uno, dos, acento, nombre, fondo="", sombra="", centro=64):
+# Tono del pliegue donde oscurecer el acento no basta (los dos que vio la persona).
+HONDO = {"#6C5CE7": "#3a2a9e", "#EE7B72": "#a23a36"}
+
+
+def svg(uno, dos, acento, nombre, fondo="", sombra="", centro=60, plegado=True):
     """`fondo`: capas sobre el acento y bajo las letras; `sombra`: color de la sombra dura (solo en las variantes);
-    `centro`: dónde se centra la primera fila."""
+    `centro`: dónde se centra la primera de dos filas, apartada del pliegue; `plegado`: esquina doblada."""
+    if plegado:
+        fondo = f'<path d="M100 0V28H128Z" fill="{HONDO.get(acento) or tono(acento, .62)}"/>\n' + fondo
     if not dos:
         alto = 48 if uno == "GV" else 42
         filas = [(fila(uno, 64 - alto / 2, alto, 12, 6, 112), 12)]
     else:
         g, claro = SEGUNDA[len(dos)]
-        filas = [(fila(uno, 19.5, 28, 9, 6, 90, centro), 9), (fila(dos, 113 - g / 2 - (52 - g), 52 - g, g, claro, 107), g)]
+        filas = [(fila(uno, 19.5, 28, 9, 6, 82 if plegado else 90, centro), 9), (fila(dos, 113 - g / 2 - (52 - g), 52 - g, g, claro, 107), g)]
     grupos = "\n".join(f'    <g stroke-width="{n(g)}">\n' + "\n".join(f'      <path d="{t}"/>' for t in tr) + "\n    </g>"
                        for (tr, _), g in filas)
     if sombra:
@@ -199,7 +205,7 @@ def grabado(color):
 
 
 def variantes():
-    """Hoja de relieves para GV/Term y GV/AG; los SVG base siguen planos."""
+    """Hoja de relieves para GV/Term y GV/AG; sobre la base plana."""
     rotulos = ["Actual, plano", "A · esquina doblada", "B · sombra dura", "A+B", "C · dos planos", "D · grabado", "Todo junto"]
     casos = [q for q in PROYECTOS if q[0] in ("galivelop-terminal", "galivelop-anime-generator")]
     cw, ch, cab = 344, 440, 40
@@ -214,7 +220,7 @@ def variantes():
                  (planos + grabado(tono(acento, .74)) + pliegue, hondo)]
         for i, (rotulo, (fondo, sombra)) in enumerate(zip(rotulos, capas)):
             x, y = 24 + i * cw, cab + f * ch
-            dentro = svg(uno, dos, acento, nombre, fondo, sombra, 60 if pliegue in fondo else 64).split("\n", 1)[1].rsplit("</svg>", 1)[0]
+            dentro = svg(uno, dos, acento, nombre, fondo, sombra, 60 if pliegue in fondo else 64, plegado=False).split("\n", 1)[1].rsplit("</svg>", 1)[0]
             p.append(f'<text x="{x}" y="{y - 12}">{uno}/{dos} · {rotulo}</text>')
             for yy, t in ((y, 320), (y + 336, 48)):
                 p.append(f'<svg x="{x}" y="{yy}" width="{t}" height="{t}" viewBox="0 0 128 128">{dentro}</svg>')
