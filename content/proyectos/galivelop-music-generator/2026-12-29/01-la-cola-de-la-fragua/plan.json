@@ -1,0 +1,110 @@
+{
+  "promise": "Quien lo acaba entiende que varios programas de IA se disputan una sola tarjeta gráfica y se estorban, y que gvrun les da turno para que entren todos; es para quien usa IA en su equipo",
+  "thumbnail": {
+    "text": "¿QUIÉN ENTRA PRIMERO?",
+    "shows": [
+      "taller",
+      "fragua",
+      "cola",
+      "pintura-caido",
+      "gvrun"
+    ]
+  },
+  "scenes": [
+    {
+      "id": "tropiezo",
+      "from": 0,
+      "to": 9,
+      "adds": "cuatro hacen cola ante una sola fragua; quien pinta tropieza, cae y pierde el turno",
+      "shows": [
+        "taller",
+        "fragua",
+        "cola",
+        "pintura-tropieza",
+        "pintura-caido"
+      ]
+    },
+    {
+      "id": "monton",
+      "from": 9,
+      "to": 18,
+      "adds": "empieza igual; voz y música chocan con quien sigue en el suelo y caen: sin turnos no entra nadie",
+      "shows": [
+        "taller",
+        "fragua",
+        "cola",
+        "pintura-caido",
+        "voz-cae",
+        "musica-cae"
+      ]
+    },
+    {
+      "id": "turnos",
+      "from": 18,
+      "to": 28,
+      "adds": "empieza igual; llega quien pone orden, da turno y entran los cuatro",
+      "shows": [
+        "taller",
+        "fragua",
+        "cola",
+        "gvrun"
+      ]
+    },
+    {
+      "id": "cierre",
+      "from": 28,
+      "to": 32,
+      "adds": "se dice qué era cada cosa: la fragua, la tarjeta gráfica; el orden, gvrun",
+      "shows": [
+        "taller",
+        "fragua",
+        "gvrun",
+        "logo"
+      ]
+    }
+  ],
+  "images": {
+    "taller": {
+      "origin": "gvig",
+      "source": "P-9nygag",
+      "repeat": "el mismo arranque en las tres vueltas: así se nota qué cambia"
+    },
+    "fragua": {
+      "origin": "gvig",
+      "source": "P-9nygag",
+      "repeat": "el mismo arranque en las tres vueltas: así se nota qué cambia"
+    },
+    "cola": {
+      "origin": "gvig",
+      "source": "P-9nygag",
+      "repeat": "el mismo arranque en las tres vueltas: así se nota qué cambia"
+    },
+    "gvrun": {
+      "origin": "gvig",
+      "source": "P-gzxdvm",
+      "repeat": "quien pone orden: llega en la tercera vuelta y se queda en el cierre"
+    },
+    "pintura-tropieza": {
+      "origin": "gvig",
+      "source": "P-gzxdvm"
+    },
+    "pintura-caido": {
+      "origin": "gvig",
+      "source": "P-gzxdvm",
+      "repeat": "sigue en el suelo al empezar el choque"
+    },
+    "voz-cae": {
+      "origin": "gvig",
+      "source": "P-gzxdvm"
+    },
+    "musica-cae": {
+      "origin": "gvig",
+      "source": "P-gzxdvm"
+    },
+    "logo": {
+      "origin": "montage",
+      "source": "public/marca/gv-logo.svg de galivelop",
+      "why": "es el logo real, tal cual"
+    }
+  }
+}
