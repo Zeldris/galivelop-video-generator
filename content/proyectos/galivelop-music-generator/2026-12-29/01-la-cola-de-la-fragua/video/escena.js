@@ -39,9 +39,13 @@ function figura(padre, quien, { x, y, alto = 640, giro = 0, pose, espejo = false
       EL(hechas[n], 'img', '', { clipPath: `polygon(${contorno})` }, { src, alt: '' });
     }
   }
+  // El monograma real de gvrun, en el pecho; si la figura va en espejo, él no.
+  if (quien === 'gvrun') EL(e, 'img', '', { left: '158px', top: '213px', width: '122px', height: '122px', outline: '7px solid #0a141b', transform: espejo ? 'scaleX(-1)' : '' }, { src: 'img/monograma-gvrun.svg', alt: '' });
   if (chapa) EL(padre, 'p', 'chapa', { left: `${chapa[0]}px`, top: `${chapa[1]}px` }, { textContent: 'boceto' });
 }
 const taller = padre => EL(padre, 'img', 'lleno', {}, { src: 'img/taller.webp', alt: '' });
+// Qué es la fragua: el cartel cuelga de la campana y señala el fuego.
+const cartel = padre => { EL(padre, 'div', '', { left: '1530px', top: '300px', width: '60px', height: '44px', background: '#ffc65c', clipPath: 'polygon(0 0,100% 0,50% 100%)' }); EL(padre, 'p', 'cartel', { right: '30px', top: '196px' }, { textContent: 'la tarjeta gráfica' }); };
 const ficha = (padre, n, x, y) => EL(padre, 'p', 'ficha', { left: `${x - 46}px`, top: `${y}px` }, { textContent: n });
 // La marca de que ya ha pasado por la fragua.
 const hecho = (padre, x, y) => EL(padre, 'div', '', { left: `${x - 30}px`, top: `${y - 30}px` }, { innerHTML: '<svg width="60" height="60" viewBox="0 0 60 60"><circle cx="30" cy="30" r="27" fill="#1aa6df" stroke="#0d171e" stroke-width="5"/><path d="M17 31L27 41 44 20" fill="none" stroke="#fbfcfd" stroke-width="8"/></svg>' });

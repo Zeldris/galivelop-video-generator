@@ -11,4 +11,5 @@ img,svg{display:block}
 .sombra{height:34px;border-radius:50%;background:rgba(6,16,24,.6)}
 .chapa{font:700 28px/1 Texto;color:var(--tinta);background:var(--papel);border:3px dashed #a03c1e;padding:4px 12px 8px;white-space:nowrap;transform:translateX(-50%)}
 .ficha{width:92px;height:92px;border-radius:50%;background:var(--luz);border:7px solid var(--tinta);color:var(--tinta);font:900 66px/76px Rotulo;text-align:center}
+.cartel{background:var(--luz);color:var(--tinta);border:6px solid var(--tinta);font:900 84px/1 Rotulo;padding:4px 22px 12px;white-space:nowrap}
 .rotulo{font-family:Rotulo;font-weight:850;color:var(--papel);white-space:nowrap;line-height:1}

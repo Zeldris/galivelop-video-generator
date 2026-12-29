@@ -7,7 +7,7 @@ Al llegar cada una, se cambia su archivo en escena.js y se borra de aquí.
 from pathlib import Path
 
 IMG = Path(__file__).resolve().parent / 'img'
-TINTA, HONDO, CELESTE, D3, ORO, PIEL, PAPEL = '#0a141b', '#0072a8', '#1aa6df', '#004a6e', '#ffc65c', '#c98f68', '#fbfcfd'
+TINTA, AMBAR, AMBAR2, ORO, PIEL, PAPEL = '#0a141b', '#e3a008', '#a87200', '#ffc65c', '#c98f68', '#fbfcfd'
 
 
 def svg(nombre, ancho, alto, cuerpo):
@@ -15,19 +15,19 @@ def svg(nombre, ancho, alto, cuerpo):
 
 
 # gvrun: mira a la fila (a su izquierda), una mano en alto que la para y, en la otra, el tablero con las fichas de turno.
+# Va en el ámbar de su marca; el monograma real lo pone escena.js en el pecho.
 fichas = ''.join(f'<circle cx="{x}" cy="{y}" r="24" fill="{ORO}"/><path fill="none" d="M{x} {y - 24}V{y - 38}"/>' for x, y in ((368, 482), (430, 482), (368, 566), (430, 566)))
 svg('gvrun', 480, 900, f'''<g stroke="{TINTA}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
 <path fill="#1d3342" d="M168 600H318L322 850H258L246 660 226 850H162z"/><path fill="{TINTA}" d="M112 852H232V894H106zM210 852H330V894H204z"/>
-<path fill="{HONDO}" d="M292 250L352 330 372 452 322 470 292 390z"/>
-<path fill="{CELESTE}" d="M172 236L236 218 304 240 326 420 348 700H138L160 420z"/>
-<path fill="{HONDO}" d="M270 230L304 240 326 420 348 700H286L280 420z"/>
-<path fill="none" d="M214 230L204 440 196 700"/><path fill="{ORO}" d="M157 436L327 436 330 474H154z"/>
-<path fill="none" stroke="{PAPEL}" stroke-width="22" d="M182 246L306 428"/>
-<path fill="{CELESTE}" d="M178 240L128 300 104 296 92 206 42 214 60 350 122 378 196 322z"/><path fill="{PAPEL}" d="M36 186H98V216H40z"/>
+<path fill="{AMBAR2}" d="M292 250L352 330 372 452 322 470 292 390z"/>
+<path fill="{AMBAR}" d="M172 236L236 218 304 240 326 420 348 700H138L160 420z"/>
+<path fill="{AMBAR2}" d="M270 230L304 240 326 420 348 700H286L280 420z"/>
+<path fill="none" d="M214 230L204 440 196 700"/><path fill="{TINTA}" d="M157 436L327 436 330 474H154z"/>
+<path fill="{AMBAR}" d="M178 240L128 300 104 296 92 206 42 214 60 350 122 378 196 322z"/><path fill="{PAPEL}" d="M36 186H98V216H40z"/>
 <path fill="{PIEL}" d="M44 186L30 120 42 116 54 146 50 78 64 76 72 140 76 72 90 74 90 142 102 92 114 96 104 160 94 186z"/>
 <path fill="{PIEL}" d="M184 96H280V190L262 232H206L196 204H176L174 176 158 164 176 136z"/>
 <path fill="#5a3a26" d="M236 100H288V178L268 196 256 150H236z"/>
-<path fill="{CELESTE}" d="M170 56L200 22H284L300 62V104H170z"/><path fill="{ORO}" d="M170 82H300V106H170z"/><path fill="{TINTA}" d="M118 108L172 94 226 106V116H120z"/>
+<path fill="{AMBAR}" d="M170 56L200 22H284L300 62V104H170z"/><path fill="{TINTA}" d="M170 82H300V106H170z"/><path fill="{TINTA}" d="M118 108L172 94 226 106V116H120z"/>
 <path fill="#5a4632" d="M322 420H476V612H322z"/>{fichas}
 <path fill="{PIEL}" d="M312 440H352V486H318z"/>
 </g><path fill="{TINTA}" d="M186 134H202V148H186z"/>''')

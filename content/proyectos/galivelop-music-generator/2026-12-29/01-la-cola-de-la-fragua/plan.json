@@ -10,7 +10,8 @@
       "cola-musica",
       "cola-pintura",
       "pintura-caido",
-      "gvrun"
+      "gvrun",
+      "monograma-gvrun"
     ]
   },
   "scenes": [
@@ -53,7 +54,7 @@
       "id": "turnos",
       "from": 18,
       "to": 28,
-      "adds": "empieza igual; llega quien pone orden, da turno y entran los cuatro",
+      "adds": "empieza igual; llega quien pone orden, da turno y se ve entrar a los cuatro, uno a uno",
       "shows": [
         "taller",
         "fragua",
@@ -62,7 +63,8 @@
         "cola-musica",
         "cola-pintura",
         "gvrun",
-        "encargado"
+        "encargado",
+        "monograma-gvrun"
       ]
     },
     {
@@ -74,7 +76,8 @@
         "taller",
         "fragua",
         "gvrun",
-        "logo"
+        "logo",
+        "monograma-gvrun"
       ]
     }
   ],
@@ -148,6 +151,13 @@
       "source": "P-0v0ge9",
       "file": "video/img/fragua.svg",
       "repeat": "quien lleva la fragua: está en su sitio en las tres vueltas"
+    },
+    "monograma-gvrun": {
+      "origin": "montage",
+      "source": "public/marca/monogramas/galivelop-runtime.svg de Portal-Galivelop",
+      "why": "es la marca real de gvrun, tal cual",
+      "repeat": "identifica a quien pone orden en la tercera vuelta y firma el cierre",
+      "file": "video/img/monograma-gvrun.svg"
     }
   }
 }
