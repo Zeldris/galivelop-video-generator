@@ -1,10 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="512" height="512" role="img" aria-label="Monograma WMFT de Tarkor">
   <path d="M0 0H100L128 28V128H0Z" fill="#b8862b"/>
-<path d="M100 0V28H128Z" fill="#72531b"/>
   <g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
     <g stroke-width="9">
-      <path d="M24 19.5 L32.4 47.5 L40.8 25.7 L49.2 47.5 L57.6 19.5"/>
-      <path d="M69.6 47.5 V19.5 L82.8 38 L96 19.5 V47.5"/>
+      <path d="M28 19.5 L36.4 47.5 L44.8 25.7 L53.2 47.5 L61.6 19.5"/>
+      <path d="M73.6 47.5 V19.5 L86.8 38 L100 19.5 V47.5"/>
     </g>
     <g stroke-width="12">
       <path d="M54.9 67 H28.5 V107 M28.5 87 H50.7"/>
