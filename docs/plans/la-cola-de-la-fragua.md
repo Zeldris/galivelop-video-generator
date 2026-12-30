@@ -36,4 +36,5 @@ Miniatura: «¿QUIÉN ENTRA PRIMERO?», con la fila, la caída y quien pone orde
 - Sin narración ni frase hablada. Versiones en castellano y en inglés.
 - Se funde con el clip de Mastodon «One at a time» (C3), que no se monta aparte.
 - No decir ni rotular que un programa pide turno si `galivelop-runtime` no lo confirma (`P-3r5ybg`, pendiente).
-- La quinta figura de `P-0v0ge9` (quien pone orden), si sirve, sigue pedida para el 20 de enero.
+- Social llama «quien pone orden» a la quinta figura de `P-0v0ge9`; en `plan.json`, `P-0v0ge9` es quien lleva la fragua y
+  `P-gzxdvm` quien pone orden. Sigue pedida para el 20 de enero; aclararlo al contestar a social.
