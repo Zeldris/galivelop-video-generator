@@ -10,7 +10,7 @@ Cuenta que varios programas necesitan la misma tarjeta gráfica (la fragua) y qu
 | 2 | Empieza igual; quien da voz y quien hace música chocan con quien sigue en el suelo, y caen |
 | 3 | Empieza igual; llega quien representa a `gvrun`, pone orden y entran todos |
 
-Publicación, 26 de enero de 2027; la persona lo ve el 22. Del montaje anterior sirven el taller por capas y la técnica de las tres vueltas idénticas.
+Publicación: **martes 2 de febrero de 2027, en Mastodon y YouTube** (decidido por la persona el 2026-12-30; ya no va a LinkedIn ni el 26 de enero). Del montaje anterior sirven el taller por capas y la técnica de las tres vueltas idénticas.
 
 ## Plan por escena (borrador, pendiente del sí de la persona)
 
@@ -27,3 +27,13 @@ para que entren todos; es para quien usa IA en su equipo.
 | 28-32 | Cierre | gvrun, de Galivelop: da turno a tus programas |
 
 Miniatura: «¿QUIÉN ENTRA PRIMERO?», con la fila, la caída y quien pone orden.
+
+## Textos finales y condiciones (social-manage, 2026-12-30, hilo de `P-d7sjvz`)
+
+- Rótulos en español: los de la tabla, también la miniatura.
+- Rótulos en inglés: «Four AI programs, one graphics card» · «No turns, nobody gets in» · «With turns, everyone gets in» ·
+  «gvrun, by Galivelop: your programs take turns». Miniatura: «WHO GOES FIRST?».
+- Sin narración ni frase hablada. Versiones en castellano y en inglés.
+- Se funde con el clip de Mastodon «One at a time» (C3), que no se monta aparte.
+- No decir ni rotular que un programa pide turno si `galivelop-runtime` no lo confirma (`P-3r5ybg`, pendiente).
+- La quinta figura de `P-0v0ge9` (quien pone orden), si sirve, sigue pedida para el 20 de enero.
