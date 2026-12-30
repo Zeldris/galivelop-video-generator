@@ -651,7 +651,9 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-73
 - Refs: P-38g8ff
-- Status: open
+- Status: answered
 - Asked: 2026-12-30
 - Question: El faro apaisado cogerá desde ahora la Entrega nueva de anime (estable-60609fc29ed8). a) dejarlo así, b) fijar la anterior
 - Recommendation: a: anime dice que ya diste el sí a su Previo y al fotograma 56
+- Answer: a
+- Answered: 2026-12-30
