@@ -42,7 +42,7 @@ Solo lo que espera respuesta o queda por hacer (mirado el 2026-12-27); el resto 
 - 2026-12-30: cerrada `P-1qyg5z` (sonido de Gorhorn) y retirada `P-fnrhza` (organillo, `A-0xftad`); `P-38g8ff` (cortinilla del faro) aceptada (Q-72) y hecha (`750fa4e`); vídeos sobre Previos en `~/.cache/faro-cortinilla/entrada-{vertical,cuadrado}.mp4`. La persona dio el sí (30-12) y Q-73 = a. `P-38g8ff` entregada (30-12); capas pedidas a anime en `P-mhkyd0`. Escena 3 con viento en `media/video-v4.mp4` (pieza 2026-12-27, solo en local): le encanta (30-12); el soplido se va demasiado rápido. la persona aprueba `video-v5.mp4` («perfecto», 30-12): es la escena «Gorhorn hoy».
 - `P-3kv1vz` (vídeo de GVTerm, para el 22 de enero): aceptada el 2026-12-30, viva (GVV-54).
 - `P-rnqzpa` (GVV-50) y `P-t0fjhk` (GVV-52): aceptadas, vivas.
-- `P-eard6s` (GVV-49): cerrada por social-manage el 2026-12-29.
+- `P-eard6s` (GVV-49): cerrada por social-manage el 2026-12-29. Su regla para dibujos fijos, en `docs/roadmap.md`.
 - `P-58ed0n` (GVV-51): aceptada el 2026-12-27. Montar con los textos cambiados de su hilo (27 dic 16:23 UTC: líneas 3, 6, 7 y 8 en español; 3, 4, 5, 6 y 8 en inglés), no solo con el guion.
 - Textos nuevos aprobados, en sus hilos: inglés de las escenas 3 y 4 (`P-d71x96`) y cartela de la intro, «Echoes of Tarkor · 1 · The Storm» (`P-rnqzpa`).
 - `P-xdmjw5` y `P-qazc24` (GVV-42, efectos y notas): cerradas.
