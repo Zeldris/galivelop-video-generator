@@ -39,6 +39,17 @@ La pareja del faro en 3D, con los mismos textos, fuente y logotipo. La 2D sigue 
   modelos, texturas, fotografías ni movimientos de terceros; el faro está modelado a partir de la Torre de Hércules (s. XVIII) y la consola es
   una portátil genérica sin logotipos; uso comercial, público y continuado permitido por el dueño del proyecto para los vídeos de Galivelop.
 
+## Entrada en vertical y en cuadrado (`P-38g8ff`)
+
+La entrada en 3D sola, de 5 s y con su sonido, en 1080×1920 o 1080×1080. El apaisado no pasa por aquí.
+
+    GW_PLAYWRIGHT_DIR=../galivelop node content/marca/faro/entrada-formato.mjs <vertical|cuadrado> <salida.mp4> "#3D6FD9"
+
+- **Capas:** `entrada-vertical/estable-*/` y `entrada-cuadrado/estable-*/`, junto a las de `--3d` y con las mismas capas.
+- **Nombre:** el mismo grupo de `faro.html`, a la medida de la zona libre de cada formato. Queda por encima de la linterna, así que no lo descubre
+  el haz, sino una cortinilla de borde blando e inclinada 20°, como el haz: nada en el fotograma 14 (linterna encendida) y entero en el 72.
+- **Falta:** ponerla delante de un vídeo, que espera al cierre de esos formatos. Donde la ola destapa la pieza queda negro.
+
 ## Licencias
 
 - **`img/faro-noche.webp` y `img/cierre.webp`:** hechas para este proyecto por `galivelop-image-generator` (petición `P-wf1y7h`, modelo Z-Image
