@@ -27,10 +27,20 @@ Guion aprobado por la persona el 2026-12-30: `galivelop-social-manage`, rama `cl
 - Las cifras de la 1 y la 6 son medidas distintas; no se comparan entre sí. Los 1,4 GB se midieron con GVTerm 1.5.1.
 - Solapa en parte con `../../2026-12-22/` (vista Procesos, sin publicar; la primera, «pobre»): no repetir sus barras.
 
-## Cómo grabar (leído en el código de la 1.6.0, sin probar)
+## Cómo grabar: probado el 2026-12-30 (Claude Code 2.1.358, GVTerm 1.6.0)
+
+- Repo de prueba con un `unittest` que tarda 200 s, `claude --model haiku --strict-mcp-config` en un `tmux` propio y con
+  `XDG_STATE_HOME` de prueba; `tmux capture-pane -e` guarda el panel y `bocetos/c/capturas/ansi2png.py` lo pasa a imagen, recortando sin redibujar.
+- **A 60 columnas** se leen los dos paneles enteros. A 100, Sesión se corta («sin … », «ritmo: no ll…»); a 140 la captura no salió.
+- **Los dólares se quedan fuera encuadrando:** en Procesos son la última columna; en Sesión, la última fila visible a 60. También salen en el
+  aviso que aparece al terminar un agente («terminado (3m37, $0.01)»): no puede entrar en cuadro.
+- **El cambio de `●` a `✓` se ve en directo** (`capturas/serie-020` y `serie-022`). Al terminar algo, la tabla reajusta sus columnas (nombres más cortos).
+- Nombres de agente de 17 letras o menos. Debajo salen procesos del equipo (`gvig`, rutas de `/home`): se recortan o se graba en un contenedor.
+- La captura salió en 256 colores: para la final hacen falta los exactos del Tema. No se probó `/gvterm-lang en`, que puede tocar la configuración de la persona.
+
+## Leído en el código, sin probar
 
 - `/gvterm general|sesion|procesos` (en inglés, `overview|session|processes`), `/gvterm-lang es|en`.
 - No hay modo demo. Para no enseñar nada privado: `HOME`, `XDG_STATE_HOME` y `CLAUDE_CONFIG_DIR` de prueba, repo de prueba sin
   `.claude/gw.json`, y sin `gvsd`, `gvrun` ni `gvig` a mano; mejor en un contenedor.
 - Las órdenes de instalación cogen la rama `main`, no la etiqueta: grabar mientras `main` sea la 1.6.0.
-- **Por decidir:** Sesión enseña el coste en dólares y Procesos, el de cada agente; nuestra regla es que no salgan precios.

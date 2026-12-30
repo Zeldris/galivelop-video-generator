@@ -1,0 +1,44 @@
+  Si quieres, detengo los anteriores con TaskStop; no lo he
+  hecho porque no lo pediste. Les avisaré cuando terminen.
+
+[38;5;248m✻ Waiting for [1m4 [0m[38;5;248mbackground agents to finish[39m
+
+[38;5;248m[48;5;236m❯[39m [38;5;231m/gvterm[39m [49m
+  [38;5;248m⎿  [39mgvterm: Panel de GVTerm: vista Procesos.
+
+[38;5;114m● [39mBackground command "Ejecutar tests test_faro en segundo
+  plano" completed (exit code 0)
+
+  [38;5;248mRead [1m1 [0m[38;5;248mfile[39m
+
+[38;5;231m● [39mLa orden [38;5;153mpython3 -m unittest tests.test_faro [39mque lancé
+  primero ha terminado bien: 2 tests, todos OK, con código
+  de salida 0. Tardó unos 200 segundos, así que el tiempo es
+  lo más lento de esta suite.
+
+  Los otros cinco trabajos siguen en curso: los dos agentes
+  de la primera tanda, la orden en segundo plano de la
+  primera tanda y los dos agentes y la orden de la segunda.
+  Les avisaré cuando terminen.
+[2m╭────────────────────────────────────────────────────────[0m[38;5;248m✕[2m[39m─╮
+│  [0m[38;5;153m1[39m: [38;5;231m1 G [38;5;179m◌  [38;5;153m2[39m: [38;5;231m2 S [38;5;179m◌  [38;5;153m3[39m: [38;5;231m3 M [39m [38;5;153m4[39m: [1m[38;5;147m4 Procesos  [0m[38;5;153m5[39m: [38;5;231m5 E  [39m     [2m│
+│  [0m[38;5;145m── [38;5;74m● trabaja  [38;5;179m◌ espera  [38;5;72m✓ terminado  [38;5;175m✗ falló [38;5;145m─────────[39m  [2m│
+│  [0;1m[38;5;147mSEGUNDO PLA… [0m [38;5;145mModelo     [39m     [38;5;145mTokens[39m     [38;5;145mTiempo  Coste[39m  [2m│
+│  [0m[38;5;231mRevisar tes…  [38;5;147mHaiku 5.5     [39m     [38;5;231m25k  [38;5;74m●    [38;5;231m3m28  $0.00[39m  [2m│
+│  [0m[38;5;231mLeer faro.p…  [38;5;147mHaiku 5.5     [39m     [38;5;231m33k  [38;5;74m●    [38;5;231m3m28  $0.01[39m  [2m│
+│  [0m[38;5;231mRevisar tes…  [38;5;147mHaiku 5.5          [38;5;231m21k  [38;5;74m●   [39m [38;5;231m2m05  $0.00[39m  [2m│
+│  [0m[38;5;231mDocumentar    [38;5;147mHaiku 5.5     [39m     [38;5;231m24k  [38;5;74m●[39m    [38;5;231m2m05  $0.00[39m  [2m│
+│  [0m[38;5;231mEjecutar te…     [39m        [38;5;231mpico[39m [38;5;231m19 MiB  [38;5;72m✓[38;5;74m    [38;5;231m3m20[39m         [2m│
+│  [0m[38;5;231mPasar tests        [39m           [38;5;231m19 MiB  [38;5;74m●[39m    [38;5;231m2m05[39m         [2m│
+│  [0m[38;5;231m↳ Run faro …         [1m[38;5;147m [0m[38;5;231m             —  [38;5;74m●[39m    [38;5;231m1m25[39m         [2m│
+│  [0m[38;5;231m↳ Run unitt…     [38;5;145m        [39m     [38;5;231m     —  [38;5;74m●    [38;5;231m1m25       [39m  [2m│
+│  [0m[38;5;231m↳ Wait for …         [1m[38;5;147m [0m[38;5;231m           [1m[38;5;147m   [0m  [38;5;74m●[39m    [38;5;231m1m20[1m[38;5;147m       [0m  [2m│
+╰──────────────────────────────────────────────────────────╯
+
+[0m[38;5;244m────────────────────────────────────────────────────────────
+[39m❯ [2mmuestra los resultados de los agentes cuando terminen[0m
+[38;5;244m────────────────────────────────────────────────────────────
+[39m  [38;5;231m⎇          [38;5;145m│ [38;5;74m● espera: 2.º plano    [38;5;145m│[38;5;72m 5 h 17%  semana[39m
+  [38;5;220m⏵⏵ auto mode on [38;5;248m· [38;5;44m7 background tasks [38;5;248m· ← 4 agents · ↓ t…[39m
+
+[38;5;248m  [1m[39m● main[0m

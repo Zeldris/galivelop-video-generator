@@ -1,0 +1,44 @@
+  2. [1mAgente de lectura de [38;5;153mfaro.py[0m: ejecuta la misma orden y
+     propone documentación como texto, sin escribirla.
+  3. [1mYo mismo[0m: ejecuto [38;5;153mpython3 -m unittest tests.test_faro[39m
+     desde la raíz del repo, en segundo plano (id
+     [38;5;153mb1ensvgu5[39m).
+
+  Les avisaré cuando terminen. Mientras tanto no leeré sus
+  archivos de salida.
+
+[38;5;248m✻ Waiting for [1m2 [0m[38;5;248mbackground agents to finish[39m
+
+[38;5;248m[48;5;236m❯[39m [38;5;231m/gvterm[39m [49m
+  [38;5;248m⎿  [39mgvterm: Panel de GVTerm: vista Procesos.
+
+[38;5;248m[48;5;236m❯[39m [38;5;231m/gvterm[39m [49m
+  [38;5;248m⎿  [39mgvterm: Panel de GVTerm: vista Sesión.
+
+[38;5;248m[48;5;236m❯[39m [38;5;231m/gvterm[39m [49m
+  [38;5;248m⎿  [39mgvterm: Panel de GVTerm: vista General.
+
+[38;5;248m[48;5;236m❯[39m [38;5;231m/gvterm[39m [49m
+  [38;5;248m⎿  [39mgvterm: Panel de GVTerm: vista Procesos.
+[2m╭────────────────────────────────────────────────────────[0m[38;5;248m✕[2m[39m─╮
+│  [0m[38;5;153m1[39m: [38;5;231m1 G [38;5;179m◌  [38;5;153m2[39m: [38;5;231m2 S [38;5;179m◌  [38;5;153m3[39m: [38;5;231m3 M  [38;5;153m4[39m: [1m[38;5;147m4 Procesos  [0m[38;5;153m5[39m: [38;5;231m5 E   [39m    [2m│
+│  [0m[38;5;145m── [38;5;74m● trabaja  [38;5;179m◌ espera  [38;5;72m✓ terminado  [38;5;175m✗ falló [38;5;145m─────────[39m  [2m│
+│  [0;1m[38;5;147mSEGUNDO PLANO[0m      [38;5;145mModelo     Tokens     Tiempo  Coste[39m  [2m│
+│  [0m[38;5;231mRevisar tests/te… [39m [38;5;147mHaiku 5.5[38;5;145m     [38;5;231m20k  [38;5;74m●[38;5;145m [39m    [38;5;231m41s  $0.00[39m  [2m│
+│  [0m[38;5;231mLeer faro.py y p…  [38;5;147mHaiku 5.5[38;5;145m     [38;5;231m20k  [38;5;74m●[38;5;145m     [38;5;231m41s  $0.00[39m  [2m│
+│  [0m[38;5;231mEjecutar tests t…       [38;5;179m [38;5;231m     19 MiB  [38;5;74m●   [39m  [38;5;231m40s[39m         [2m│
+│[0m  [1m[38;5;147mProcesos de la sesión y servicios       [0m                [2m│
+│[0m  [38;5;145mProceso[39m  [1m[38;5;147m     [0m                   [38;5;145mRAM[39m       [38;5;145mCPU  Tiempo[39m  [2m│
+│  [0m[38;5;74m◇ gvig (450022)    [39m           [38;5;74m35 MiB[39m       [38;5;74m2 %[39m     [38;5;74m31s[39m  [2m│
+│  [0m[38;5;74m◇ gvig (453486)  [39m             [38;5;74m28 MiB[39m         [38;5;74m—[39m      [38;5;74m0s[39m  [2m│
+│  [0m[38;5;74m◇ gvig (17547)           [39m     [38;5;74m19 MiB[39m       [38;5;74m0 %    1h21[39m  [2m│
+│[0m  [38;5;231mpython3 (448675)[39m              [38;5;231m15 MiB[39m       [38;5;231m0 %[39m     [38;5;231m43s[39m  [2m│
+╰──────────────────────────────────────────────────────────╯
+
+[0m[38;5;244m────────────────────────────────────────────────────────────
+[39m❯ 
+[38;5;244m────────────────────────────────────────────────────────────
+[39m  [38;5;231m⎇          [38;5;145m│ [38;5;74m● espera: 2.º plano    [38;5;145m│ [38;5;72m5 h 16%  semana[39m
+[38;5;72m  [38;5;220m⏵⏵ auto mode on [38;5;248m· [38;5;44m3 background tasks[39m [38;5;248m· ← 4 agents · ↓ t…[39m
+
+[38;5;248m  [1m[39m● main[0m

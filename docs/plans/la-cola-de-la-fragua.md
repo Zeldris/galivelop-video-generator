@@ -40,3 +40,6 @@ Miniatura: «¿QUIÉN ENTRA PRIMERO?», con la fila, la caída y quien pone orde
 - No decir ni rotular que un programa pide turno si `galivelop-runtime` no lo confirma (`P-3r5ybg`, pendiente).
 - Social llama «quien pone orden» a la quinta figura de `P-0v0ge9`; en `plan.json`, `P-0v0ge9` es quien lleva la fragua y
   `P-gzxdvm` quien pone orden. Sigue pedida para el 20 de enero; aclararlo al contestar a social.
+- **Voz recibida y cerrada (`P-xjdh90`, 2026-12-30):** «Buenas noches. Hoy hay cola en la fragua.», `fragua-3.wav`, 3,04 s, -18 LUFS, elegida de oído por la
+  persona; sustituye a `fragua-1.wav`. Está en `~/.local/share/galivelop-voice/proyectos/portal/escucha/social-2027-01-hwnbx4/entrega-fragua-2026-12-30/`.
+  Con «sin frase hablada» no se usa en este vídeo, salvo que la persona diga otra cosa.

@@ -17,4 +17,12 @@ Propuestos el 2026-12-30 por tres subagentes que no se vieron. Elige la persona,
 | Miniatura | Mano sobre Intro y la rama ampliada. «¿En qué rama?» / «Which branch?» | El corte, con Procesos bajo el agua. «Sin ir a ciegas» / «Not working blind» | Procesos muy ampliado, una fila en índigo. «Sin ir a ciegas» / «Not flying blind» |
 | Riesgo | La voz no cuenta el error; unas cinco ilustraciones | El mar puede tapar el producto; un mar por capas | Varias tomas enteras; el contexto puede moverse poco |
 
-Sin comprobar, para los tres: que los paneles se lean en móvil y que Sesión y Procesos se puedan encuadrar sin los dólares.
+Comprobado el 2026-12-30 con capturas reales (`encargo.md`, «Cómo grabar»): los paneles se leen a 60 columnas, y Sesión y Procesos se encuadran sin
+los dólares. En C, el agente pasa de «en marcha» a terminado ante la cámara.
+
+## Miniaturas
+
+- **C**, boceto montado: `bocetos/c/media/miniatura-es.jpg` y `miniatura-en.jpg`, con la captura en español en las dos. Un lector de vistazo
+  entiende «vigilar qué hacen tus agentes y cuánto consumen», antes y después del título: coincide con la promesa. Nota 3 de 5: la tabla es letra
+  pequeña en móvil y «a ciegas» no dice respecto a qué; propone «Tus agentes, sin ir a ciegas» (5 palabras, una más de lo que admitimos).
+- **A y B** esperan los dibujos de `P-71kwem`.
