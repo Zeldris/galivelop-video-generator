@@ -1075,3 +1075,4 @@
 {"agent":"main","branch":"claude/0.2.0-esquemas","cacheRead":170994,"cacheWrite":1408,"date":"2026-12-30","input":6,"model":"claude-sonnet-5-6","output":491,"recorded":"2026-12-30T10:16:24Z","refs":[],"session":"d31cb97d"}
 {"agent":"main","branch":"claude/0.2.0-esquemas","cacheRead":174746,"cacheWrite":1001,"date":"2026-12-30","input":4,"model":"claude-sonnet-5-6","output":257,"recorded":"2026-12-30T10:16:38Z","refs":[],"session":"d31cb97d"}
 {"agent":"main","branch":"claude/0.2.0-esquemas","cacheRead":176632,"cacheWrite":547,"date":"2026-12-30","input":6,"model":"claude-sonnet-5-6","output":298,"recorded":"2026-12-30T10:26:43Z","refs":[],"session":"d31cb97d"}
+{"agent":"main","branch":"claude/0.2.0-esquemas","cacheRead":1425477,"cacheWrite":28054,"date":"2026-12-30","input":34,"model":"claude-sonnet-5-6","output":4803,"recorded":"2026-12-30T11:05:03Z","refs":[],"session":"d31cb97d"}

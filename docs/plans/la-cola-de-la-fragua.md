@@ -1,6 +1,8 @@
 # Plan: la cola de la fragua (GVV-42, `P-d7sjvz`)
 
-> **Estado (2026-12-29): idea de la persona, aceptada; sustituye a «Solo cambia la música».** Faltan el guion gráfico, los textos de social-manage y las piezas.
+> **2026-12-30: la persona da el sí a la miniatura y al guion gráfico** (monograma GVRun). Se anima cuando lleguen las piezas.
+
+> **Estado (2026-12-29): idea de la persona, aceptada; sustituye a «Solo cambia la música».** Faltan las piezas.
 
 Cuenta que varios programas necesitan la misma tarjeta gráfica (la fragua) y que sin turnos se estorban; `gvrun` da los turnos.
 
