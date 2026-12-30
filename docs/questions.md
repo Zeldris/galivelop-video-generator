@@ -657,3 +657,10 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: a: anime dice que ya diste el sí a su Previo y al fotograma 56
 - Answer: a
 - Answered: 2026-12-30
+
+## Q-74
+- Refs: P-3kv1vz
+- Status: open
+- Asked: 2026-12-30
+- Question: ¿Aceptamos P-3kv1vz, el vídeo de GVTerm en español e inglés (60 s, para verlo tú el 22 de enero; sale el 28)? a) sí, b) no
+- Recommendation: a: queda margen hasta el 22 de enero y va detrás de Tarkor (14 ene)

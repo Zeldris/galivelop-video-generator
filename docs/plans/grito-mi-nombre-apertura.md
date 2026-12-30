@@ -20,3 +20,23 @@ Guion de la persona, con su sí el 2026-12-30. Sustituye a las escenas 3 y 4 ant
 - Si se anima una imagen, se animan todas.
 - No se enseña hasta que la caída y el grito se vean bien.
 - Por comprobar contra la historia del juego: «Concordia de Hierro» y lo de los Serhu.
+
+## Tiempos provisionales (2026-12-30)
+
+Medidos sobre las cuatro grabaciones elegidas (3,76, 7,64, 6,62 y 6,08 s, enteras y sin cortes). La apertura dura **36,6 s**, lo mismo que las
+escenas 3 y 4 que sustituye: la escena 5 sigue empezando en el segundo 60,6 del vídeo y de la música, y nada se mueve detrás. El 0 es el segundo 24.
+
+| Segundo | Qué pasa |
+|---|---|
+| 0 | Tormenta sola |
+| 1,5 a 5,3 | Párrafo 1; «los Maktor», de 4,5 a 5,1: ahí afloja la tormenta |
+| 6,2 | Empieza el fundido al niño |
+| 7,0 a 14,6 | Párrafo 2; la voz calla en 14,5 |
+| 14,7 a 15,9 | Cae de rodillas (lo fija el clip) |
+| 16,4 a 18,4 | Grito (lo fija su grabación, que falta); eco hasta el 21 |
+| 20,8 | Empieza el fundido a Gorhorn hoy |
+| 21,5 a 28,1 | Párrafo 3, «Han pasado diez años» |
+| 29,0 a 35,1 | Párrafo 4 |
+| 36,6 | Empieza la escena 5 |
+
+Si el grito o la caída salen más largos, se comen el eco, no la voz; solo si no caben se alarga la apertura, y se avisa a la música.
