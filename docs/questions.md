@@ -642,7 +642,9 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-72
 - Refs: P-38g8ff
-- Status: open
+- Status: answered
 - Asked: 2026-12-30
 - Question: Faro (P-38g8ff, lo pide anime-generator con tu GVAG-45): cortinilla diagonal que descubra el nombre en entrada-vertical y entrada-cuadrado, hasta el fotograma 72. a) aceptar, b) rechazar
 - Recommendation: a (aceptar): es poco trabajo, solo dos formatos
+- Answer: a
+- Answered: 2026-12-30
