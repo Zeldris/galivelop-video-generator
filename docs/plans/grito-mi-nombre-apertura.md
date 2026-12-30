@@ -19,7 +19,10 @@ Guion de la persona, con su sí el 2026-12-30. Sustituye a las escenas 3 y 4 ant
 
 - Si se anima una imagen, se animan todas.
 - No se enseña hasta que la caída y el grito se vean bien.
-- Por comprobar contra la historia del juego: «Concordia de Hierro» y lo de los Serhu.
+- Comprobado con la historia del juego (2026-12-30, `World-Maker-Fantasy/docs/rpgtarkor/lore-mundo/`): a los Maktor los aniquila una incursión
+  de los Goirntes y los Serhu, que mandaban sobre ellos, miran sin intervenir (`clanes-orcos.md`, «El segundo golpe»). La Concordia se forma hacia
+  4.005-4.008, después de la matanza (4.000), aunque `cronologia.md:52` ya la nombra entonces. Edades, Berig y el honor, bien. El tótem lo talló él con
+  el trozo que rescató: licencia menor, se deja. Párrafo 2, pendiente de la persona (Q-75).
 
 ## Tiempos provisionales (2026-12-30)
 

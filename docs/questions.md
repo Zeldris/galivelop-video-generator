@@ -660,7 +660,16 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-74
 - Refs: P-3kv1vz
-- Status: open
+- Status: answered
 - Asked: 2026-12-30
 - Question: ¿Aceptamos P-3kv1vz, el vídeo de GVTerm en español e inglés (60 s, para verlo tú el 22 de enero; sale el 28)? a) sí, b) no
 - Recommendation: a: queda margen hasta el 22 de enero y va detrás de Tarkor (14 ene)
+- Answer: a
+- Answered: 2026-12-30
+
+## Q-75
+- Refs: GVV-33
+- Status: open
+- Asked: 2026-12-30
+- Question: Apertura de Tarkor, párrafo 2: en la historia del juego, a los Maktor los aniquilan los Goirntes (la Concordia de Hierro se forma años después, aunque algún texto del juego la nombra ya) y los Serhu miran sin intervenir. a) «Tenía diez años cuando los Goirntes arrasaron mi clan. Los Serhu nos traicionaron: se quedaron mirando.» b) dejar el texto grabado
+- Recommendation: a: es lo que cuenta la historia del juego, conserva tu «nos traicionaron» y solo se regraba el párrafo 2
