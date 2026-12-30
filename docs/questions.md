@@ -639,3 +639,10 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: a, con el final de c (las dos ondas iguales y sus notas)
 - Answer: c (la persona dijo a, luego b y al final c, el 2026-12-28)
 - Answered: 2026-12-28
+
+## Q-72
+- Refs: P-38g8ff
+- Status: open
+- Asked: 2026-12-30
+- Question: Faro (P-38g8ff, lo pide anime-generator con tu GVAG-45): cortinilla diagonal que descubra el nombre en entrada-vertical y entrada-cuadrado, hasta el fotograma 72. a) aceptar, b) rechazar
+- Recommendation: a (aceptar): es poco trabajo, solo dos formatos
