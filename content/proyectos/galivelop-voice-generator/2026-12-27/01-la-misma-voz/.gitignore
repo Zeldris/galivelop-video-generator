@@ -1,6 +1,7 @@
 # Prueba de la onda (GVV-43): el vídeo se regenera con video.mjs render; los audios, con video/onda.py; el mar es provisional
 media/onda-*.mp4
 media/onda-hoja-*.jpg
+media/poster.jpg
 video/voz/*.wav
 video/voice.wav
 video/img/mar-provisional.*

@@ -693,3 +693,10 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: a: el dibujo sirve tal cual para los dos vídeos y así llega a tiempo; de reserva, el final de la huida de la partida grabada
 - Answer: a
 - Answered: 2026-12-31
+
+## Q-78
+- Refs: GVV-43
+- Status: open
+- Asked: 2026-12-31
+- Question: «La voz que se comía los finales»: las tomas de «antes» dicen casi todo «termine», no «a que ter». Tras oír la prueba, ¿qué se hace? a) pedir a voz otra grabación real, con un corte que se note b) seguir con una de estas y escribir en pantalla lo que se oye («a que termin»); di si antes-1 o antes-2
+- Recommendation: a: el vídeo enseña un fallo real y tiene que oírse; las dos tomas que hay se cortan en la última «e», no en «ter». Si no hay otra toma, b
