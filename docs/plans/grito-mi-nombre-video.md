@@ -74,11 +74,11 @@ Aullador, si se rehace, a galivelop-image-generator; la miniatura sigue pendient
 
 ## Dudas
 
-1. **Corte de la música en la 7.** El guion la corta en «descanso» (100,25); el boceto que eligió la persona, antes de la frase (98,2). Se propone el boceto.
+1. **Corte de la música en la 7: decidido (Q-76, 2026-12-31).** Antes de la frase (98,2), como en el boceto, y no en «descanso» como dice el guion.
 2. **Los 5,9 s de silencio de la 2.** Se propone dejarlos: el texto del turno quieto y el viento que crece hasta la tormenta. Si al verlo se hace
    largo, se retrasan las grabaciones 1 y 2 hasta 1 s; el 24 no se toca.
-3. **Gorhorn herido en la 9.** El dibujo 4 de `P-qdc5py` sirve tal cual, pero llega el 12 de enero como pronto. Se propone pedir a
-   social-manage que vaya el primero de los cuatro; si no llega el 10, el final de la huida de la toma 8.
+3. **Gorhorn herido en la 9.** El dibujo 4 de `P-qdc5py` sirve tal cual, pero llega el 12 de enero como pronto. Decidido (Q-77,
+   2026-12-31): pedido a social-manage en `P-d71x96` que vaya el primero de los cuatro; si no llega el 10, el final de la huida de la toma 8.
 4. **Esperas recortadas en la 6, la 7 y la 8.** Social pidió decirlo en pantalla y el guion solo trae ese rótulo en la 2. Se propone repetirlo, pequeño.
 5. **El Aullador de la 7 y la 11.** Es el que enseña el juego, pero no lo hizo nuestra herramienta. Se propone dejarlo: es la partida real.
 6. **Cartela.** Si lleva la de entrada, todos los segundos se corren al montar; la música se compone sobre estos, sin ella.

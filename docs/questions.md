@@ -678,14 +678,18 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-76
 - Refs: GVV-33
-- Status: open
+- Status: answered
 - Asked: 2026-12-31
 - Question: Tarkor, escena 7: ¿dónde se corta la música en seco? a) antes de «Me siento junto a una roca y descanso» (98,2 s) b) en la palabra «descanso» (100,25 s), como dice el guion
 - Recommendation: a: es el boceto que ya elegiste; la frase «Me siento junto a una roca y descanso» se oye sola, y el silencio sigue hasta «Y el juego te hace caso»
+- Answer: a
+- Answered: 2026-12-31
 
 ## Q-77
 - Refs: GVV-33
-- Status: open
+- Status: answered
 - Asked: 2026-12-31
 - Question: Tarkor, escena 9: el dibujo de Gorhorn herido alejándose está pedido para «Ecos de Tarkor» (P-qdc5py, 12 de enero, sin asegurar) y el vídeo sale el 14. a) pedir a social-manage que ese dibujo se haga el primero de los cuatro b) usar solo la partida grabada
 - Recommendation: a: el dibujo sirve tal cual para los dos vídeos y así llega a tiempo; de reserva, el final de la huida de la partida grabada
+- Answer: a
+- Answered: 2026-12-31
