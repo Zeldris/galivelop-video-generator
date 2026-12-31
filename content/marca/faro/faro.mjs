@@ -109,13 +109,16 @@ try {
       await Promise.all([...document.images].map((i) => i.decode()));
     }, [color, lang]);
     if (layers) await textShots(page, color, lang, [join(work, 'a.png'), join(work, 'b.png')]);
-    // `optimizeForSpeed` comprime menos el PNG, sin perder nada: los mismos píxeles en la mitad de tiempo (GVV-44).
+    // `optimizeForSpeed` comprime menos el PNG, sin perder nada, y tarda la mitad (GVV-44).
+    // El fondo transparente se pone y se quita en cada captura, como hace Playwright: así se repinta la página entera. Puesto una
+    // sola vez, Chromium repinta solo lo que cambia y 50 de los 276 fotogramas salen con algún píxel distinto.
     const cdp = await page.context().newCDPSession(page);
-    await cdp.send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } });
     for (let i = 0; !layers && i < OPEN + CLOSE; i++) {
       await page.evaluate((t) => window.draw(t), i / FPS);
       const name = i < OPEN ? `a${String(i).padStart(3, '0')}` : `b${String(i - OPEN).padStart(3, '0')}`;
+      await cdp.send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } });
       const { data } = await cdp.send('Page.captureScreenshot', { format: 'png', optimizeForSpeed: true });
+      await cdp.send('Emulation.setDefaultBackgroundColorOverride', {});
       writeFileSync(join(work, `${name}.png`), Buffer.from(data, 'base64'));
     }
   } finally { await browser.close(); }
