@@ -56,15 +56,15 @@ def number(value):
     return type(value) is int or (type(value) is float and math.isfinite(value))
 
 
-def piece_key(argument):
-    """La ruta de la pieza, relativa a content/proyectos/, con `/` y en NFC."""
+def piece_key(argument, mounted=True):
+    """La ruta de la pieza, relativa a content/proyectos/, con `/` y en NFC. Sin `mounted`, vale antes de tener vídeo."""
     real = os.path.realpath(argument)
     if not os.path.isdir(real):
         raise Rejected(f"«{argument}» no es una carpeta.")
     base = os.path.realpath(projects())
     if real == base or os.path.commonpath([base, real]) != base:
         raise Rejected(f"«{argument}» no está dentro de content/proyectos/.")
-    if not os.path.isdir(os.path.join(real, "video")):
+    if mounted and not os.path.isdir(os.path.join(real, "video")):
         raise Rejected(f"«{argument}» no tiene carpeta video/: no es una pieza.")
     return unicodedata.normalize("NFC", os.path.relpath(real, base).replace(os.sep, "/"))
 
@@ -124,9 +124,9 @@ def load():
     return data
 
 
-def save(data):
+def save(data, path=None):
     """Escribe entero o nada: un archivo temporal en la misma carpeta y `os.replace`."""
-    path = records()
+    path = path or records()
     temporary = None
     try:
         os.makedirs(os.path.dirname(path), exist_ok=True)

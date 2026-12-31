@@ -14,6 +14,7 @@ ocurrió.
 ## 1. La promesa
 
 Lee antes la columna «A mejorar» de `python3 scripts/marcador.py tabla`: es lo que la persona echó en falta en los anteriores.
+Lee también las reglas que ya dio, con `python3 scripts/metodo.py reglas <pieza>`, y apunta con `cumple` qué harás con cada una ([`docs/metodo.md`](../../../docs/metodo.md)).
 
 Escribe en una frase qué entiende o hace quien acaba el vídeo, y para quién es. Si presenta algo, la frase dice para qué sirve, no solo qué hace. Sale del encargo; si no está, se propone y la persona la
 confirma. Va en `promise` del plan.
@@ -58,7 +59,10 @@ Hecho cuando cada imagen del plan existe, la has mirado y es la que dice su orig
 4. Repasa los casos de `docs/guion-grafico.md` uno a uno, y di también qué se puede quitar.
 5. Enseña a la persona el guion gráfico, la miniatura, lo que dijeron los lectores y lo que te has saltado, con su porqué.
 
-Hecho cuando la persona lo aprueba. Solo entonces se anima.
+Lo que comente se apunta en el momento con `python3 scripts/metodo.py apunta <pieza> "<sus palabras>"`; al aprobar o rechazar, se le enseña la lista
+de `pendientes` con una propuesta para cada uno y se clasifica con su respuesta.
+
+Hecho cuando la persona lo aprueba y `python3 scripts/metodo.py comprueba <pieza>` sale en regla. Solo entonces se anima.
 
 ## Los lectores
 

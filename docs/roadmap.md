@@ -59,6 +59,7 @@ Toda la línea `0.x` es **beta**: puede romper contratos. `1.0.0` es la primera 
 | GVV-51 | Guía de Galivelop-workflow para YouTube, ES y EN, 85 s, para el 29 de diciembre (`P-58ed0n`) | aceptada el 2026-12-27; **va primero**; narración en `P-txdf92` |
 | GVV-52 | Clip «Just louder», 20 s, en inglés, para Mastodon y Discord (19 de enero; entrega antes del 15) (`P-t0fjhk`) | hecho: entregado y cerrado por social-manage el 2026-12-28 |
 | GVV-54 | Vídeo de GVTerm, «tres preguntas desde la terminal», unos 60 s, ES y EN, LinkedIn y YouTube (`P-3kv1vz`) | aceptada el 2026-12-30 (Q-74); para que la vea la persona el 22 de enero, sale el 28; detrás de Tarkor |
+| GVV-55 | Retro de pieza: lo que comenta la persona se apunta, se clasifica con ella y obliga a la siguiente pieza (`docs/metodo.md`; prueba de `P-q8zmda`) | en marcha desde el 2026-12-31: herramienta hecha; falta clasificar el primer caso (Q-81) y ver si funciona en la siguiente pieza |
 
 **Se cierra** con el vídeo de Tarkor aprobado y su nota en el Marcador.
 

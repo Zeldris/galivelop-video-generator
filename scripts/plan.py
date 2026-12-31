@@ -14,6 +14,9 @@ import re
 import sys
 import unicodedata
 
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+import metodo  # noqa: E402
+
 ORIGINS = ("capture", "gvig", "montage")
 PENDING = "pending"
 IMAGES_DIR = "video/img"
@@ -29,6 +32,7 @@ COLOR = re.compile(r"#[0-9a-fA-F]{6}")
 KEY = re.compile(r"[a-z0-9][a-z0-9._-]{0,63}")  # la `key` de una pieza de gvsd
 LANGUAGE = re.compile(r"[a-z]{2,3}")
 GVIG_PIXELS = 1048576  # tope de gvig en su perfil steam-deck-libre (visto el 2026-12-24); no es nuestro
+METHOD = "Método (`scripts/metodo.py`): "
 SIBLING = re.compile(r"^\.\./\d+-[^/]+/.")  # otra pieza: las versiones de idioma comparten imágenes
 
 
@@ -299,6 +303,12 @@ def main(argv):
         print(f"plan: no se puede leer {source}: {error}", file=sys.stderr)
         return 2
     problems, warnings = check_piece(plan, piece)
+    try:
+        key = metodo.inside(piece)
+        problems += [METHOD + line for line in (metodo.problems(key) if key else ())]
+    except metodo.Unreadable as error:
+        print(f"plan: {error}", file=sys.stderr)
+        return 2
     print("Hay que arreglar:" if problems else "plan OK")
     for n, problem in enumerate(problems, 1):
         print(f"{n}. {problem}")

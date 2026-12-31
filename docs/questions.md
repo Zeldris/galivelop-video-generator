@@ -720,3 +720,17 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: a: da el golpe de efecto que falta en las tiradas; las cifras siguen siendo las reales de la partida
 - Answer: a
 - Answered: 2026-12-31
+
+## Q-81
+- Refs: GVV-55
+- Status: open
+- Asked: 2026-12-31
+- Question: Primera retro de pieza, «Grito mi nombre»: ¿hasta dónde vale cada comentario tuyo (general, proyecto, pieza o descartado)? C-1 si se anima una imagen, se animan todas; C-2 antes de montar, buscar tu referencia y decir qué se toma de ella; C-3 lo que no está bien no se enseña: se dice qué falta; C-4 el viento sube y baja poco a poco, sin cortes; C-5 sin ondas ni aros sobre el dibujo; C-6 cada vídeo lleva al menos un efecto que sorprenda
+- Recommendation: general: C-1, C-2 y C-3; proyecto Tarkor: C-4, C-5 y C-6
+
+## Q-82
+- Refs: GVV-43
+- Status: open
+- Asked: 2026-12-31
+- Question: «La voz que se comía los finales»: con la frase de ahora el fallo real no se nota; voz entrega otra, «…Funciona en Linux y no necesita conexión.», que se para en seco en «conexión». ¿Se cambia? a) sí: pedir a social-manage el guion y la miniatura con esa frase b) seguir con la frase de ahora
+- Recommendation: a: es un fallo real, ya lo has oído y no hay que exagerarlo
