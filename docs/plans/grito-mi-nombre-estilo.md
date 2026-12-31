@@ -30,6 +30,20 @@ social-manage: fijas con movimiento leve, un color por momento, detalles y negro
 | 10 | La Hondonada en calma; el viento escribe su nombre en la arena y lo borra |
 | 11 | Negro, los ojos del Aullador y un cursor que espera |
 
+## Efectos (aprobados por la persona el 2026-12-31)
+
+Las ondas se quitaron porque no pegan con un mundo de orcos y porque se abusó de ellas. Cada efecto sale en un solo momento; solo la arena se
+repite, porque es el hilo del vídeo.
+
+| Momento | Qué se ve | Cómo se hace |
+|---|---|---|
+| Se escribe la frase | Las letras se deshacen en arena, que levanta la Hondonada | Granos que salen de las letras y acaban formando el dibujo |
+| Gorhorn grita | Saltan las piedras, tiembla el pelo y la roca se agrieta con brasas dentro | Gorhorn en 3 poses; piedras, grietas y brasas, por capas |
+| Los tres ecos | 1: caen piedras cerca. 2: polvo de las cuevas. 3: una bandada huye en el horizonte | Cada golpe, más lejos y más pequeño |
+| El Aullador | Ojos que se encienden, vaho entre los colmillos y un relámpago que lo enseña entero | Cabeza en 3 poses, humo y luz roja que recorta la silueta |
+| La calma | Congelado a medio salto, con ceniza y piedras quietas en el aire; Gorhorn se sienta delante | Se para todo menos Gorhorn y la cámara |
+| Los dados | El dado de hueso cae en la roca; si falla, se agrieta; si acierta, prende | Dado en 3D (`P-8krm3a`) |
+
 ## Piezas nuevas
 
 - galivelop-image-generator (`P-ehs9ay`; el Aullador y la tormenta, para el 4 de enero, y el resto, el 7): Gorhorn gritando de cara (3 poses) y levantándose (3); cabeza del Aullador de frente (3), Aullador saltando (2) y seis siluetas.
@@ -37,5 +51,7 @@ social-manage: fijas con movimiento leve, un color por momento, detalles y negro
 
 ## Orden
 
-Primero una muestra: la escena 7 y el corte a la calma (82,9 a 102,0). Con el sí de la persona a la muestra, el resto. Las fechas son las que hemos pedido, sin confirmar; el vídeo sale el
+Antes de nada, una prueba corta de los tres ecos con la Hondonada por capas, sin Gorhorn (su dibujo gritando no ha llegado).
+
+Luego una muestra: la escena 7 y el corte a la calma (82,9 a 102,0). Con el sí de la persona a la muestra, el resto. Las fechas son las que hemos pedido, sin confirmar; el vídeo sale el
 14 de enero.

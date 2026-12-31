@@ -5,42 +5,70 @@
       "date": "2026-12-30",
       "piece": "tarkor/2026-12-31/01-grito-mi-nombre-entero",
       "said": "si animamos la imagen de Gorhorn con movimientos, deberíamos hacerlo con el resto; queda muy cutre",
-      "kind": null
+      "kind": "general",
+      "decided": "2026-12-31",
+      "rule": "Si se anima un personaje o una imagen, se animan todos los de la pieza.",
+      "why": "Uno en movimiento entre otros quietos queda cutre."
     },
     {
       "id": "C-2",
       "date": "2026-12-30",
       "piece": "tarkor/2026-12-31/01-grito-mi-nombre-entero",
       "said": "teníamos un vídeo de referencia del WoW que quería imitar y por lo que veo me has ignorado por completo",
-      "kind": null
+      "kind": "general",
+      "decided": "2026-12-31",
+      "rule": "Antes de empezar se mira el vídeo de referencia que dio la persona y se le dice qué se toma de él.",
+      "why": "Se montó una prueba sin mirarla, después de que la señalara varias veces."
     },
     {
       "id": "C-3",
       "date": "2026-12-30",
       "piece": "tarkor/2026-12-31/01-grito-mi-nombre-entero",
       "said": "las cosas mal hechas es mejor no entregarlas",
-      "kind": null
+      "kind": "general",
+      "decided": "2026-12-31",
+      "rule": "Lo que no está bien no se enseña como terminado: se dice qué falta.",
+      "why": "Un montaje flojo gasta su tiempo y su confianza; saber qué falta, no."
     },
     {
       "id": "C-4",
       "date": "2026-12-30",
       "piece": "tarkor/2026-12-31/01-grito-mi-nombre-entero",
       "said": "el único detalle son las físicas del viento: llega ese soplido, la intensidad aumenta y se va demasiado rápido",
-      "kind": null
+      "kind": "proyecto",
+      "decided": "2026-12-31",
+      "rule": "El viento sube y baja poco a poco: ninguna racha llega o se va de golpe.",
+      "why": "Las rachas que se cortan no parecen viento de verdad."
     },
     {
       "id": "C-5",
       "date": "2026-12-31",
       "piece": "tarkor/2026-12-31/01-grito-mi-nombre-entero",
       "said": "demasiadas ondas; no sé por qué esa decisión de meterle ondas a todo",
-      "kind": null
+      "kind": "proyecto",
+      "decided": "2026-12-31",
+      "rule": "Sin ondas ni aros sobre el dibujo: un sonido se ve en lo que mueve o rompe de ese mundo (arena, pelo, piedra, fuego, polvo).",
+      "why": "No pegan con un mundo de orcos y fantasía, y además se abusó de ellas."
     },
     {
       "id": "C-6",
       "date": "2026-12-31",
       "piece": "tarkor/2026-12-31/01-grito-mi-nombre-entero",
       "said": "la idea es ver hasta dónde podemos llegar en calidad de efectos, con animaciones que me sorprendan más",
-      "kind": null
+      "kind": "proyecto",
+      "decided": "2026-12-31",
+      "rule": "Cada vídeo lleva al menos un efecto que sorprenda.",
+      "why": "Estos vídeos son también para ver hasta dónde se llega en calidad de efectos."
+    },
+    {
+      "id": "C-7",
+      "date": "2026-12-31",
+      "piece": "tarkor/2026-12-31/01-grito-mi-nombre-entero",
+      "said": "estamos hablando de orcos y de un mundo de fantasía; seguro que hay efectos que encajan mucho más y le dan ese toque que representa Tarkor",
+      "kind": "proyecto",
+      "decided": "2026-12-31",
+      "rule": "Los efectos salen del mundo de Tarkor (arena, piedra, brasas, ceniza, vaho, hueso) y cada uno se usa en un solo momento; solo la arena se repite.",
+      "why": "Es un mundo de orcos y fantasía: un efecto genérico o repetido le quita lo que lo representa."
     }
   ]
 }
