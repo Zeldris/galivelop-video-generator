@@ -30,7 +30,7 @@ Guion aprobado por la persona el 2026-12-30: `galivelop-social-manage`, rama `cl
 ## Cómo grabar: probado el 2026-12-30 (Claude Code 2.1.358, GVTerm 1.6.0)
 
 - Repo de prueba con un `unittest` que tarda 200 s, `claude --model haiku --strict-mcp-config` en un `tmux` propio y con
-  `XDG_STATE_HOME` de prueba; `tmux capture-pane -e` guarda el panel y `bocetos/c/capturas/ansi2png.py` lo pasa a imagen, recortando sin redibujar.
+  `XDG_STATE_HOME` de prueba; `tmux capture-pane -e` guarda el panel y `bocetos/c/capturas/ansi2png.py` lo pasa a HTML y `foto.mjs`, a imagen, recortando sin redibujar.
 - **A 60 columnas** se leen los dos paneles enteros. A 100, Sesión se corta («sin … », «ritmo: no ll…»); a 140 la captura no salió.
 - **Los dólares se quedan fuera encuadrando:** en Procesos son la última columna; en Sesión, la última fila visible a 60. También salen en el
   aviso que aparece al terminar un agente («terminado (3m37, $0.01)»): no puede entrar en cuadro.

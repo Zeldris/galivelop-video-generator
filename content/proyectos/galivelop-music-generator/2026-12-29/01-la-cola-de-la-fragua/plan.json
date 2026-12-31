@@ -154,7 +154,7 @@
     },
     "monograma-gvrun": {
       "origin": "montage",
-      "source": "public/marca/monogramas/galivelop-runtime.svg de Portal-Galivelop",
+      "source": "docs/research/monogramas/galivelop-runtime.svg (rehecho aquí; Portal-Galivelop lo recoge en P-se5671)",
       "why": "es la marca real de gvrun, tal cual",
       "repeat": "identifica a quien pone orden en la tercera vuelta y firma el cierre",
       "file": "video/img/monograma-gvrun.svg"
