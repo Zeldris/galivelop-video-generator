@@ -702,3 +702,17 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: a: el vídeo enseña un fallo real y tiene que oírse; las dos tomas que hay se cortan en la última «e», no en «ter». Si no hay otra toma, b
 - Answer: a
 - Answered: 2026-12-31
+
+## Q-79
+- Refs: GVV-33
+- Status: open
+- Asked: 2026-12-31
+- Question: Vídeo de Tarkor, estilo nuevo (docs/plans/grito-mi-nombre-estilo.md): ¿se piden los dibujos y se monta la muestra de la escena 7? a) sí b) sí, pero con otra escena c) cambiar el diseño antes
+- Recommendation: a: tiene el monstruo, la tormenta y el corte a la calma; si convence ahí, vale para el resto
+
+## Q-80
+- Refs: GVV-33
+- Status: open
+- Asked: 2026-12-31
+- Question: Vídeo de Tarkor: ¿cómo son los dados? a) un dado de hueso en 3D que cae sobre la roca b) los dados del juego, tal cual
+- Recommendation: a: da el golpe de efecto que falta en las tiradas; las cifras siguen siendo las reales de la partida

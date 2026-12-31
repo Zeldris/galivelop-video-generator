@@ -1,0 +1,41 @@
+# Tarkor, «Grito mi nombre»: estilo nuevo (GVV-33)
+
+**Estado:** propuesta del 2026-12-31, sin aplicar. Espera el sí de la persona (Q-79 y Q-80). La voz, los tiempos y la música no cambian.
+
+La persona rechazó el montaje: «demasiadas ondas». Quiere el método del vídeo de referencia del WoW (`Lords of War`), con más calidad de animación
+y cosas que sorprendan. Era la cuarta vez que señalaba esa referencia.
+
+**Qué se ha visto de la referencia:** solo su primer minuto en movimiento (presentación en 3D): planos de 2 a 4 s, cámara que nunca para, corte
+seco, un foco de luz sobre negro y planos de detalle. La parte pintada no se ha podido ver; lo que se sabe de ella sale de las notas de
+social-manage: fijas con movimiento leve, un color por momento, detalles y negro entre momentos.
+
+## Reglas
+
+1. Nada de aros, ondas ni gráficos sobre el dibujo. Un sonido se ve en lo que mueve: arena, pelo, piedras, polvo, luz.
+2. Cada plano es un cuadro con fondo, figura y primer término, y la cámara se mete dentro. De 2 a 4 s y corte seco.
+3. Lo vivo se mueve con 3 o 4 poses casi iguales del mismo dibujo. Si se anima una imagen, se animan todas.
+4. Planos de detalle entre los generales: ojo, mano, colmillo, filo del hacha.
+5. Un color por momento, con los nuestros: ocre (hoy), azul (el niño), rojo (Aullador). Negro entre momentos.
+
+## Escenas
+
+| Escena | Qué se ve |
+|---|---|
+| 1 y 2 | La frase escrita se deshace en arena y la arena forma la Hondonada. Gorhorn se levanta y grita, en primer plano. Los tres ecos, cada uno más lejos: saltan las piedras a sus pies, cae polvo de las cuevas, tiembla el horizonte. Silencio: la arena se posa |
+| 3 y 4 | Como está planeado (tormenta, niño, Gorhorn hoy) |
+| 5 y 6 | La partida real, a pantalla casi entera; el dado cae sobre la roca, con peso y polvo |
+| 7 | Tormenta roja casi a oscuras; se encienden dos ojos, luego más; un relámpago enseña al Aullador entero; salta hacia la cámara. En 98,2 todo se congela a medio salto y calla: Gorhorn se sienta delante, tan tranquilo |
+| 8 | La tormenta arranca de golpe. Seis siluetas lo rodean; dado y falla; dado y escapa, a la carrera |
+| 9 | La misma cara con dos luces: Clemente y Verdugo. El dibujo de Gorhorn herido (Q-77) |
+| 10 | La Hondonada en calma; el viento escribe su nombre en la arena y lo borra |
+| 11 | Negro, los ojos del Aullador y un cursor que espera |
+
+## Piezas nuevas
+
+- galivelop-image-generator: Gorhorn gritando de cara (3 poses) y levantándose (3); cabeza del Aullador de frente (3), Aullador saltando (2) y seis siluetas.
+- galivelop-anime-generator: el dado en 3D, si la persona dice que sí (Q-80).
+
+## Orden
+
+Primero una muestra: la escena 7 y el corte a la calma (82,9 a 102,0). Con su sí, el resto. Las fechas de las piezas están sin confirmar; el vídeo sale el
+14 de enero.
