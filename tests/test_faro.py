@@ -26,8 +26,9 @@ def run(*args, **kwargs):
     return subprocess.run(args, capture_output=True, check=True, timeout=120, **kwargs)
 
 
-@requires(NO_TOOLS)
-class Faro(unittest.TestCase):
+class Bench:
+    """Las ayudas de las clases de abajo. Van separadas porque las pruebas se reparten por clases y cada montaje es lento."""
+
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -102,52 +103,15 @@ class Faro(unittest.TestCase):
         self.assert_colour(96, (63, 102, 240))
         self.assert_colour(315, (34, 132, 123))
 
-    @requires(MISSING)
-    def test_a_piece_tagged_bt709_keeps_its_colours(self):
-        self.video(tags=BT709)
-        done = self.run_faro()
-        self.assertEqual(done.returncode, 0, done.stderr)
-        self.assert_colours()
 
+@requires(NO_TOOLS)
+class Faro(Bench, unittest.TestCase):
     def test_a_piece_tagged_otherwise(self):
         for tags in ({**BT709, "color_space": "smpte170m"}, {**BT709, "color_range": "pc"}):
             with self.subTest(tags):
                 self.video(tags=tags)
                 self.rejects("está etiquetado en otro color")
                 (self.piece / "media" / "video.mp4").unlink()
-
-    @requires(MISSING)
-    def test_the_whole_mount(self):
-        self.video()
-        srt = self.tmp / "piece.srt"
-        srt.write_text(SRT, encoding="utf-8")
-        done = self.run_faro(srt)
-        self.assertEqual(done.returncode, 0, done.stderr)
-        info = json.loads(run("ffprobe", "-v", "error", "-count_packets", "-show_entries",
-                              "stream=codec_type,nb_read_packets,width,height,color_space", "-of", "json",
-                              str(self.out)).stdout)
-        picture, sound = info["streams"]
-        self.assertEqual((picture["width"], picture["height"], picture["nb_read_packets"], picture["color_space"]),
-                         (1920, 1080, str(96 + 40 + 180), "bt709"))
-        self.assertEqual(sound["codec_type"], "audio")
-        log = run("ffmpeg", "-hide_banner", "-nostats", "-i", str(self.out), "-map", "0:a", "-af",
-                  "ebur128=peak=true:framelog=quiet", "-f", "null", "-", text=True).stderr
-        summary = log[log.rindex("Summary:"):]
-        self.assertAlmostEqual(float(summary.split("I:")[1].split()[0]), -14, delta=1)
-        self.assertLessEqual(float(summary.split("Peak:")[1].split()[0]), -1)
-        self.assertIn("00:00:03,300 --> 00:00:04,200", (self.tmp / "salida.srt").read_text(encoding="utf-8"))
-        # El primer fotograma de la pieza es el 1 (rojo), no su portada (azul); el último sigue siendo suyo.
-        centre = 108 // 2 * 192 + 96
-        for frame in (96, 135):
-            red, _, blue = self.pixels(frame)[centre]
-            self.assertGreater(red, 200, frame)
-            self.assertLess(blue, 60, frame)
-        # A 2,8 s la ola va por la mitad, con el color del proyecto en su borde y la pieza destapada debajo.
-        wave = self.pixels(84)
-        self.assertTrue(any(g > 180 and r < 90 and b < 90 for r, g, b in wave), "no se ve el color del proyecto")
-        self.assertTrue(any(r > 200 and g < 60 and b < 60 for r, g, b in wave), "la ola no destapa la pieza")
-        self.assert_colours()  # pieza sin etiquetas de color
-        self.assertEqual(list(self.work.glob("faro-*")), [])
 
     def test_bad_arguments(self):
         for args in ({"color": "violeta"}, {"lang": "fr"}, {"out": self.tmp / "salida.mov"}):
@@ -244,6 +208,68 @@ class Faro(unittest.TestCase):
         self.rejects("no empieza en el segundo 0")
 
     @requires(MISSING)
+    def test_the_closing_link_in_each_language(self):
+        js = ("const {createRequire}=require('module');const {pathToFileURL}=require('url');"
+              "const {chromium}=createRequire(process.argv[1]+'/x.js')('playwright');"
+              "(async()=>{const b=await chromium.launch();const p=await b.newPage();"
+              "await p.goto(pathToFileURL(process.argv[2]).href);const out={};"
+              "for(const l of ['es','en'])out[l]=await p.evaluate((l)=>{window.setup('#00FF00',l);"
+              "return document.getElementById('url').textContent},l);"
+              "console.log(JSON.stringify(out));await b.close()})()")
+        done = run(NODE, "-e", js, PLAYWRIGHT, str(SCRIPT.parent / "faro.html"))
+        self.assertEqual(json.loads(done.stdout), {"es": "galivelop.com/es/taller", "en": "galivelop.com/workshop"})
+
+    def test_without_playwright(self):
+        self.video()
+        self.rejects("GW_PLAYWRIGHT_DIR", GW_PLAYWRIGHT_DIR=str(self.work))
+
+
+@requires(NO_TOOLS)
+class FaroMount(Bench, unittest.TestCase):
+    @requires(MISSING)
+    def test_the_whole_mount(self):
+        self.video()
+        srt = self.tmp / "piece.srt"
+        srt.write_text(SRT, encoding="utf-8")
+        done = self.run_faro(srt)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        info = json.loads(run("ffprobe", "-v", "error", "-count_packets", "-show_entries",
+                              "stream=codec_type,nb_read_packets,width,height,color_space", "-of", "json",
+                              str(self.out)).stdout)
+        picture, sound = info["streams"]
+        self.assertEqual((picture["width"], picture["height"], picture["nb_read_packets"], picture["color_space"]),
+                         (1920, 1080, str(96 + 40 + 180), "bt709"))
+        self.assertEqual(sound["codec_type"], "audio")
+        log = run("ffmpeg", "-hide_banner", "-nostats", "-i", str(self.out), "-map", "0:a", "-af",
+                  "ebur128=peak=true:framelog=quiet", "-f", "null", "-", text=True).stderr
+        summary = log[log.rindex("Summary:"):]
+        self.assertAlmostEqual(float(summary.split("I:")[1].split()[0]), -14, delta=1)
+        self.assertLessEqual(float(summary.split("Peak:")[1].split()[0]), -1)
+        self.assertIn("00:00:03,300 --> 00:00:04,200", (self.tmp / "salida.srt").read_text(encoding="utf-8"))
+        # El primer fotograma de la pieza es el 1 (rojo), no su portada (azul); el último sigue siendo suyo.
+        centre = 108 // 2 * 192 + 96
+        for frame in (96, 135):
+            red, _, blue = self.pixels(frame)[centre]
+            self.assertGreater(red, 200, frame)
+            self.assertLess(blue, 60, frame)
+        # A 2,8 s la ola va por la mitad, con el color del proyecto en su borde y la pieza destapada debajo.
+        wave = self.pixels(84)
+        self.assertTrue(any(g > 180 and r < 90 and b < 90 for r, g, b in wave), "no se ve el color del proyecto")
+        self.assertTrue(any(r > 200 and g < 60 and b < 60 for r, g, b in wave), "la ola no destapa la pieza")
+        self.assert_colours()  # pieza sin etiquetas de color
+        self.assertEqual(list(self.work.glob("faro-*")), [])
+
+    @requires(MISSING)
+    def test_a_piece_tagged_bt709_keeps_its_colours(self):
+        self.video(tags=BT709)
+        done = self.run_faro()
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assert_colours()
+
+
+@requires(NO_TOOLS)
+class FaroSound(Bench, unittest.TestCase):
+    @requires(MISSING)
     def test_each_sound_in_its_place(self):
         """La pieza, cuyo sonido empieza 0,4 s después que su imagen, y el cierre."""
         self.video(sound=HIGH)
@@ -290,22 +316,6 @@ class Faro(unittest.TestCase):
         calls = log.read_text().splitlines()
         self.assertTrue(calls)
         self.assertEqual([c for c in calls if "-nostdin" not in c.split()], [])
-
-    @requires(MISSING)
-    def test_the_closing_link_in_each_language(self):
-        js = ("const {createRequire}=require('module');const {pathToFileURL}=require('url');"
-              "const {chromium}=createRequire(process.argv[1]+'/x.js')('playwright');"
-              "(async()=>{const b=await chromium.launch();const p=await b.newPage();"
-              "await p.goto(pathToFileURL(process.argv[2]).href);const out={};"
-              "for(const l of ['es','en'])out[l]=await p.evaluate((l)=>{window.setup('#00FF00',l);"
-              "return document.getElementById('url').textContent},l);"
-              "console.log(JSON.stringify(out));await b.close()})()")
-        done = run(NODE, "-e", js, PLAYWRIGHT, str(SCRIPT.parent / "faro.html"))
-        self.assertEqual(json.loads(done.stdout), {"es": "galivelop.com/es/taller", "en": "galivelop.com/workshop"})
-
-    def test_without_playwright(self):
-        self.video()
-        self.rejects("GW_PLAYWRIGHT_DIR", GW_PLAYWRIGHT_DIR=str(self.work))
 
 
 if __name__ == "__main__":
