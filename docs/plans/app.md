@@ -1,0 +1,47 @@
+# La app (GVV-56)
+
+> **Estado:** borrador 1 (2026-12-31). La base viene de la persona (D-18); lo marcado «propuesta» espera su sí. Nada de esto está programado.
+
+## La idea base, común a los generadores
+
+Lo que ha pedido la persona el 2026-12-31. También se pide a música (`P-0j9ae4`) y a anime (`P-58kmp8`), que aún no tienen app, para que las tres salgan de la misma idea.
+
+1. **Un ecosistema:** cada app hace su parte y las apps se comunican entre sí. Es lo más importante.
+2. **Desacopladas:** cada una se instala y se usa sola. Lo que dependa de otra que no está se dice claro y no rompe lo demás.
+3. **Tres formas de uso:** con agentes, sin ellos y con agentes locales.
+4. **Peticiones a la vista:** las que llegan y las que se hacen, en qué punto está cada una, y gestionarlas desde la app.
+5. **Trabajo en la propia app:** editar el encargo, ver los resultados, rechazar uno y pedir modificaciones.
+6. **Validar con nota:** cuánto cumple el resultado lo que se pidió, la marca y las demás reglas.
+
+## Lo propio de esta app
+
+- **Guion:** leerlo, editarlo y ver qué cambia en los tiempos.
+- **Escenas:** cada una con su vista previa, su estado y lo que le falta; aprobarla, rechazarla o pedir un cambio.
+- **Piezas:** voz, música, imágenes, clips y efectos: a quién se pidió cada una, en qué punto está, si vale o se devuelve.
+- **Montaje a mano:** montar escenas ya grabadas: colocarlas, recortarlas, ordenarlas y ajustar volúmenes, sin agente.
+- **Validación:** el vídeo frente a la petición, la marca y la guía, con su nota y sus fallos.
+- **Entrega:** el vídeo, la portada, los textos y los subtítulos, a quien los pidió o a una carpeta.
+
+## Cómo se hace (propuesta)
+
+- **Una sola capa por debajo.** Pantallas, órdenes y agentes llaman a las mismas funciones: lo que hace un agente se puede hacer a mano, y al revés.
+- **Un agente propone y la persona confirma.** Sus propuestas esperan en una bandeja. Un modelo local usa esa misma bandeja; si no hay ninguno, el
+  trabajo se hace en las pantallas.
+- **Comunicación por `gvsd`, desde la app.** Hoy lo usa el agente a mano. Sin `gvsd` instalado, las piezas se añaden desde una carpeta y el vídeo se
+  guarda en otra. Aceptar o rechazar una petición sigue siendo de la persona.
+- **Estado legible por las demás apps:** un formato con versión, como el `gvig.status/1` de galivelop-image-generator, que crece sin romper lo anterior.
+- **Validar en tres capas:** lo medible lo comprueba un script (duración, volumen, contraste, piezas que faltan, cada punto de la petición); un agente
+  puede señalar fallos; la nota que vale es la de la persona. En galivelop-image-generator la nota automática no distinguía lo bueno de lo malo.
+- **Nada atado a este equipo:** rutas, marca, modelos y generadores se configuran.
+
+## Qué hay ya hecho y sirve
+
+El motor (`video.mjs`: comprobar, fotogramas y render) y los scripts de encargo, plan por escena, voz, imágenes, miniatura, subtítulos, Marcador y Método.
+Falta: la capa común, las pantallas, la bandeja, `gvsd` desde la app, el montaje a mano y el instalador.
+
+De galivelop-image-generator se copia: una sola capa para órdenes e interfaz, servicio local que se enciende cuando hace falta, `doctor` que dice qué falta e
+instalación en la carpeta de la persona. **No lo tiene, y se diseña nuevo:** `gvsd` dentro de la app y la nota de «cumple el pedido».
+
+## Preguntas abiertas
+
+Q-84 a Q-87, en [`docs/questions.md`](../questions.md): por dónde se empieza, la interfaz, la nota y el nombre.

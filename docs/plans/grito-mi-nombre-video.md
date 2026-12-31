@@ -1,10 +1,12 @@
 # Tarkor, «Grito mi nombre»: el vídeo entero en español (GVV-33, `P-d71x96`)
 
-Tiempos cerrados el 2026-12-31 con las 13 grabaciones definitivas, enteras. Dura **172,0 s (2:52)**, sin contar la cartela. La apertura (escenas 3
+Tiempos cerrados el 2026-12-31 con las 13 grabaciones definitivas, enteras. Dura **176,0 s (2:56)**, sin contar la cartela: el 31-12 la persona
+aprobó en galivelop-anime-generator una Hondonada más larga (3 s limpia, sin tormenta), y todo lo que va tras el primer párrafo se corrió 4,0 s. La apertura (escenas 3
 y 4) tiene su plan: [`grito-mi-nombre-apertura.md`](grito-mi-nombre-apertura.md). Sale el 14 de enero.
 
-Datos: `video/tiempos.json` de la pieza (escenas, grabaciones y cada frase). Pista: `video/montar-voz-entera.sh` hace `video/work/voz-entera.wav`
-(48 kHz, 172,0 s, cada grabación a -24 LUFS). La pieza, solo en este equipo: `content/proyectos/tarkor/2026-12-29/01-grito-mi-nombre/`.
+Datos: `video/tiempos.json` de la pieza (escenas, grabaciones y cada frase). Pista: `video/montar-voz-entera.sh` hace `video/voice.wav`
+(48 kHz, 176,0 s, cada grabación a -24 LUFS). La pieza, solo en este equipo: `content/proyectos/tarkor/2026-12-31/01-grito-mi-nombre-entero/`; la de 172 s se
+guarda en `video/tiempos-172.json`.
 
 ## Tiempos
 
@@ -14,17 +16,17 @@ Segundos del vídeo. «Archivo» es dónde se coloca la grabación; «Se oye», 
 |---|---|---|---|---|
 | 1 | 0 a 8,0 | 1,6 a 7,2 | 2,85 a 6,97 | 2,0 |
 | 2 | 8,0 a 24 | 8,2 a 18,36 | 9,0 a 18,06 | 7,5: silencio, y 1,5 de tormenta |
-| 3 | 24 a 44,8 | 25,5 a 29,26 y 31,0 a 37,67 | 25,54 a 29,14 y 31,04 a 37,54 | 8,0: caída, grito y eco |
-| 4 | 44,8 a 60,6 | 45,5 a 52,12 y 53,0 a 59,08 | 45,53 a 51,99 y 53,03 a 58,98 | 3,2 |
-| 5 | 60,6 a 69,8 | 61,2 a 69,36 | 62,15 a 69,25 | 1,2 |
-| 6 | 69,8 a 82,9 | 70,4 a 82,59 | 70,48 a 82,51 | 3,9: 3,5 vienen dentro de la 7 |
-| 7 | 82,9 a 102,0 | 82,9 a 101,58 | 86,42 a 101,44 | 1,2 |
-| 8 | 102,0 a 121,9 | 102,5 a 119,73 | 102,59 a 119,65 | 2,8: grito final |
-| 9 | 121,9 a 140,4 | 122,4 a 139,47 | 122,49 a 139,38 | 2,0 |
-| 10 | 140,4 a 155,0 | 140,8 a 154,32 | 141,41 a 154,22 | 2,0 |
-| 11 | 155,0 a 172,0 | 155,0 a 165,8 | 156,24 a 165,64 | 6,4: cola |
+| 3 | 24 a 48,8 | 25,5 a 29,26 y 35,0 a 41,67 | 25,54 a 29,14 y 35,04 a 41,54 | 8,0: caída, grito y eco |
+| 4 | 48,8 a 64,6 | 49,5 a 56,12 y 57,0 a 63,08 | 49,53 a 55,99 y 57,03 a 62,98 | 3,2 |
+| 5 | 64,6 a 73,8 | 65,2 a 73,36 | 66,15 a 73,25 | 1,2 |
+| 6 | 73,8 a 86,9 | 74,4 a 86,59 | 74,48 a 86,51 | 3,9: 3,5 vienen dentro de la 7 |
+| 7 | 86,9 a 106,0 | 86,9 a 105,58 | 90,42 a 105,44 | 1,2 |
+| 8 | 106,0 a 125,9 | 106,5 a 123,73 | 106,59 a 123,65 | 2,8: grito final |
+| 9 | 125,9 a 144,4 | 126,4 a 143,47 | 126,49 a 143,38 | 2,0 |
+| 10 | 144,4 a 159,0 | 144,8 a 158,32 | 145,41 a 158,22 | 2,0 |
+| 11 | 159,0 a 176,0 | 159,0 a 169,8 | 160,24 a 169,64 | 6,4: cola |
 
-- **La 1 y la 2 caben en 0-24** y sobran 5,9 s tras «silencio» (18,06). No se mueven ni el 24 ni el 60,6.
+- **La 1 y la 2 caben en 0-24** y sobran 5,9 s tras «silencio» (18,06). El 24 no se mueve; la escena 5 empieza ahora en 64,6.
 - Los huecos de más de 2 s son a propósito (guion o música) y están en `video/voices-entera.json`.
 - Las frases salen de los silencios medidos, no de una transcripción: el número de tramos cuadra con el de frases en las 13.
 
@@ -35,20 +37,20 @@ Segundos del vídeo. «Archivo» es dónde se coloca la grabación; «Se oye», 
 | 0 a 8,0 | Solo teclas y viento. Se escribe la frase de 3,9 a 5,7; «Actuar» se pulsa hacia 6,9 |
 | 14,3, 15,3 y 16,2 | «Una vez», «Dos», «Tres»: los tres golpes, cada vez más lejos; caben tras cada palabra (14,75, 15,68 y 16,57) |
 | 18,1 a 24 | Silencio tras «Y luego, silencio»; el viento puede asomar hacia el 22 |
-| 24 a 60,6 | Como se dio en `P-hfva98`, sin cambios |
-| 60,6 | Arranca el ritmo |
-| 77,3 | Dados: acaba «eso lo deciden los dados». «Lo que menos esperabas» acaba en 82,5 |
-| 82,9 a 86,4 | Música sola, dos gritos |
-| 91,9 a 94,2 | Tras «los ojos encendidos», dos gritos seguidos |
-| 95,3 a 98,2 | Tras «Y lo que escribimos fue»: gritan todos y **corte en seco**, antes de 98,2 |
-| 98,2 a 103,8 | Silencio total: «Me siento… y descanso» (98,2 a 100,25), «Como si nada» y «Y el juego te hace caso» |
-| 109,1 a 111,9 | «En cuanto echa a andar, se topa de frente con seis»: pasos cada vez más cerca, desde el 104 |
-| 115,1 y 117,2 | Dados: antes de «Falla» (115,4) y antes de «y escapa» (117,6) |
-| 119,7 a 121,9 | Grito final |
-| 139,4 | Tras «Y puede que Gorhorn lo lamente»: un solo golpe del eco |
-| 146,1 a 150,6 | La promesa (el nombre y el yugo): el motivo entero, bajo la voz; se apaga antes del 151,2 |
-| 152,3 a 154,2 | «Ese nombre solo se lo devolvía el viento»: solo viento |
-| 165,0 a 165,6 | «¿Qué escribes?». Después, viento y cursor, y la cola hasta el 172,0 |
+| 24 a 64,6 | La apertura: 4 s más de Hondonada, solo viento, entre el primer párrafo y el segundo |
+| 64,6 | Arranca el ritmo |
+| 81,3 | Dados: acaba «eso lo deciden los dados». «Lo que menos esperabas» acaba en 86,5 |
+| 86,9 a 90,4 | Música sola, dos gritos |
+| 95,9 a 98,2 | Tras «los ojos encendidos», dos gritos seguidos |
+| 99,3 a 102,2 | Tras «Y lo que escribimos fue»: gritan todos y **corte en seco**, antes de 102,2 |
+| 102,2 a 107,8 | Silencio total: «Me siento… y descanso» (102,2 a 104,25), «Como si nada» y «Y el juego te hace caso» |
+| 113,1 a 115,9 | «En cuanto echa a andar, se topa de frente con seis»: pasos cada vez más cerca, desde el 108 |
+| 119,1 y 121,2 | Dados: antes de «Falla» (119,4) y antes de «y escapa» (121,6) |
+| 123,7 a 125,9 | Grito final |
+| 143,4 | Tras «Y puede que Gorhorn lo lamente»: un solo golpe del eco |
+| 150,1 a 154,6 | La promesa (el nombre y el yugo): el motivo entero, bajo la voz; se apaga antes del 155,2 |
+| 156,3 a 158,2 | «Ese nombre solo se lo devolvía el viento»: solo viento |
+| 169,0 a 169,6 | «¿Qué escribes?». Después, viento y cursor, y la cola hasta el 176,0 |
 
 ## La imagen, escena por escena
 
@@ -74,7 +76,7 @@ Aullador, si se rehace, a galivelop-image-generator; la miniatura sigue pendient
 
 ## Dudas
 
-1. **Corte de la música en la 7: decidido (Q-76, 2026-12-31).** Antes de la frase (98,2), como en el boceto, y no en «descanso» como dice el guion.
+1. **Corte de la música en la 7: decidido (Q-76, 2026-12-31).** Antes de la frase (102,2), como en el boceto, y no en «descanso» como dice el guion.
 2. **Los 5,9 s de silencio de la 2.** Se propone dejarlos: el texto del turno quieto y el viento que crece hasta la tormenta. Si al verlo se hace
    largo, se retrasan las grabaciones 1 y 2 hasta 1 s; el 24 no se toca.
 3. **Gorhorn herido en la 9.** El dibujo 4 de `P-qdc5py` sirve tal cual, pero llega el 12 de enero como pronto. Decidido (Q-77,

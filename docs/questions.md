@@ -741,7 +741,37 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-83
 - Refs: GVV-56
-- Status: open
+- Status: answered
 - Asked: 2026-12-31
 - Question: La app instalable (con agentes, sin ellos y con agentes locales): ¿cuándo se diseña? a) ya, en los huecos mientras llegan las piezas de Tarkor, sin mover ninguna fecha de vídeo b) después de entregar Tarkor, a partir del 14 de enero
 - Recommendation: a: hasta el 4 de enero solo se esperan piezas, y así lo que se programe para los vídeos ya nace para la app
+- Answer: a
+- Answered: 2026-12-31
+
+## Q-84
+- Refs: GVV-56
+- Status: open
+- Asked: 2026-12-31
+- Question: La app: ¿qué parte se hace primero? a) el mando: peticiones, en qué punto está cada pieza, ver escenas y aprobarlas, rechazarlas o pedir cambios b) el montaje a mano: colocar, recortar y ordenar escenas grabadas
+- Recommendation: a: es lo que haces cada día conmigo y donde más se pierde la información; el montaje a mano va justo después
+
+## Q-85
+- Refs: GVV-56
+- Status: open
+- Asked: 2026-12-31
+- Question: La app: ¿dónde se ve? a) en el navegador, abierta desde un icono b) en ventana propia desde el principio, como la que quiere hacer gvig
+- Recommendation: a: nuestras escenas ya son páginas web, así que la vista previa es lo mismo que sale en el vídeo; la ventana propia puede venir después sin rehacer lo de debajo
+
+## Q-86
+- Refs: GVV-56
+- Status: open
+- Asked: 2026-12-31
+- Question: La nota de «cumple el pedido»: ¿quién la pone? a) la app comprueba lo medible, el agente propone una nota con sus motivos y la que vale es la tuya b) solo tú, como ahora en el Marcador c) la app sola, y si llega a un mínimo se aprueba
+- Recommendation: a: ahorra revisar lo evidente sin quitarte la decisión; en gvig la nota automática no separaba lo bueno de lo malo
+
+## Q-87
+- Refs: GVV-56
+- Status: open
+- Asked: 2026-12-31
+- Question: ¿Cómo se llama la app y su orden? a) gvvideo b) gvv c) otro nombre
+- Recommendation: a: se entiende al leerlo y no se confunde con gvvg, el de voces; fijarlo ya evita el cambio de nombre que tuvo que hacer gvig
