@@ -69,6 +69,16 @@
       "decided": "2026-12-31",
       "rule": "Los efectos salen del mundo de Tarkor (arena, piedra, brasas, ceniza, vaho, hueso) y cada uno se usa en un solo momento; solo la arena se repite.",
       "why": "Es un mundo de orcos y fantasía: un efecto genérico o repetido le quita lo que lo representa."
+    },
+    {
+      "id": "C-8",
+      "date": "2026-12-31",
+      "piece": "tarkor/2026-12-31/01-grito-mi-nombre-entero",
+      "said": "no está mal, pero este tipo de cosas prefiero que se las mandes a gvag; tú las montas, verificas, coordinas y maquetas; música, voces, anime e imágenes te dan las cosas sueltas que luego encajas o devuelves",
+      "kind": "general",
+      "decided": "2026-12-31",
+      "rule": "Los efectos visuales, el 3D y la animación se piden a galivelop-anime-generator, como la música, la voz y las imágenes a sus repos; aquí, como mucho, un boceto. Este repo propone, dirige, comprueba, encaja o devuelve cada pieza.",
+      "why": "Cada repo tiene su especialidad; aquí se responde del vídeo entero y la persona aprueba."
     }
   ]
 }

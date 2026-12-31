@@ -71,6 +71,7 @@ Toda la línea `0.x` es **beta**: puede romper contratos. `1.0.0` es la primera 
 | GVV-44 | Pruebas por módulos y en paralelo, con tope de procesos (retro de la 0.1.0, P1) | pendiente |
 | GVV-8 | Hallazgos leves de las revisiones (`docs/records/pending.md`). Primero, los 4 de `scripts/imagenes.py` (retro de la 0.1.0, P4) | pendiente |
 | GVV-13 | Variantes 9:16 y 1:1 | pendiente |
+| GVV-56 | Diseño de la app instalable (D-18): uso con agentes, sin ellos y con agentes locales; qué hace cada pantalla y cada orden, de dónde salen las piezas si no están los demás generadores, y en qué versión entra cada parte | pendiente: se decide con la persona (Q-83) |
 
 **Se cierra** con un vídeo real entregado también en vertical, con todas las comprobaciones pasadas.
 
@@ -124,5 +125,6 @@ Toda la línea `0.x` es **beta**: puede romper contratos. `1.0.0` es la primera 
 | GVV-20 | Contrato del Encargo y de la Entrega documentado y probado por un test | pendiente |
 | GVV-21 | Al menos dos repos han pedido y recibido vídeos aprobados | pendiente |
 | GVV-22 | Sin hallazgos graves ni medios abiertos | pendiente |
+| GVV-57 | La app instalada en un equipo limpio hace un vídeo entero de las tres formas de D-18, sin este repo ni sus rutas | pendiente: depende de GVV-56 |
 
 La Clase que no llegue a fuerte sale marcada «en pruebas» y no bloquea la versión (Q-49).

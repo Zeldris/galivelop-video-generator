@@ -738,3 +738,10 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: a: es un fallo real, ya lo has oído y no hay que exagerarlo
 - Answer: a
 - Answered: 2026-12-31
+
+## Q-83
+- Refs: GVV-56
+- Status: open
+- Asked: 2026-12-31
+- Question: La app instalable (con agentes, sin ellos y con agentes locales): ¿cuándo se diseña? a) ya, en los huecos mientras llegan las piezas de Tarkor, sin mover ninguna fecha de vídeo b) después de entregar Tarkor, a partir del 14 de enero
+- Recommendation: a: hasta el 4 de enero solo se esperan piezas, y así lo que se programe para los vídeos ya nace para la app

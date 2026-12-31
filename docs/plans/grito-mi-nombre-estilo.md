@@ -1,6 +1,6 @@
 # Tarkor, «Grito mi nombre»: estilo nuevo (GVV-33)
 
-**Estado:** aprobado por la persona el 2026-12-31 (Q-79 a, Q-80 a). Dibujos y dado, pedidos; el montaje no ha empezado. La voz, los tiempos y la música no cambian.
+**Estado:** aprobado por la persona el 2026-12-31 (Q-79 a, Q-80 a). Dibujos, dado y efectos, pedidos; el montaje no ha empezado. La voz, los tiempos y la música no cambian.
 
 La persona rechazó el montaje: «demasiadas ondas». Quiere el método del vídeo de referencia del WoW (`Lords of War`), con más calidad de animación
 y cosas que sorprendan. Era la cuarta vez que señalaba esa referencia.
@@ -48,10 +48,13 @@ repite, porque es el hilo del vídeo.
 
 - galivelop-image-generator (`P-ehs9ay`; el Aullador y la tormenta, para el 4 de enero, y el resto, el 7): Gorhorn gritando de cara (3 poses) y levantándose (3); cabeza del Aullador de frente (3), Aullador saltando (2) y seis siluetas.
 - galivelop-anime-generator (`P-8krm3a`, para el 7 de enero): dado de hueso de veinte caras, en 3D, con tres caídas: 4, 3 y 14, los números reales.
+- galivelop-anime-generator (`P-2m6sgx`; la muestra, para el 5 de enero, y el resto, el 10; sin confirmar): todos los efectos de la tabla y el nombre
+  que el viento escribe en la arena (escena 10). Lo decidió la persona el 2026-12-31, al ver la prueba hecha aquí.
 
 ## Orden
 
-Antes de nada, una prueba corta de los tres ecos con la Hondonada por capas, sin Gorhorn (su dibujo gritando no ha llegado).
+La prueba corta de los tres ecos se hizo aquí el 2026-12-31 («no está mal») y queda como boceto para galivelop-anime-generator, que empieza por el
+primer eco.
 
 Luego una muestra: la escena 7 y el corte a la calma (82,9 a 102,0). Con el sí de la persona a la muestra, el resto. Las fechas son las que hemos pedido, sin confirmar; el vídeo sale el
 14 de enero.

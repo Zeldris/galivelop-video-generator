@@ -9,6 +9,9 @@ Hacer los vídeos de los proyectos Galivelop, cortos y largos, con la marca de c
 Este repo los **diseña y los monta**: estructura, planos, ritmo, rótulos, sonido y volúmenes. No decide qué se publica ni lo publica, y no genera
 música, sonidos, voces, imágenes ni 3D: los pide. Sus diez funciones, con lo que falta de cada una, en `docs/plans/maquetador.md`.
 
+**Además, será una app instalable** (D-18), como `galivelop-image-generator`: con agentes, sin ellos o con agentes locales. Hoy no lo es todavía: son
+scripts y skills que usa un agente en este repo.
+
 **Hecho cuando** otro repo pide un vídeo por `gvsd` y recibe el `.mp4` con su portada, sus textos y su hoja de datos, aprobado por la persona.
 
 ## 2. Lenguaje del dominio
@@ -53,8 +56,8 @@ generadores) → Escenas → comprobación → render y mezcla → Cartela o far
 
 - **Dentro:** vídeos cortos y largos, captura de pantallas reales, mezcla y volúmenes, montaje de portada y miniatura, cartela, subtítulos y capítulos;
   la skill `gw-media-video` y su motor.
-- **Fuera:** música y sonidos (`galivelop-music-generator`), voz (`galivelop-voice-generator`), imágenes (`galivelop-image-generator`), 3D y personajes
-  (`galivelop-anime-generator`); guion, título y descripción, calendario, publicación,
+- **Fuera:** música y sonidos (`galivelop-music-generator`), voz (`galivelop-voice-generator`), imágenes (`galivelop-image-generator`), 3D, personajes y
+  efectos visuales (`galivelop-anime-generator`); guion, título y descripción, calendario, publicación,
   comentarios y perfil del canal (`galivelop-social-manage`).
 
 ## 6. Relación con otros repos
@@ -112,7 +115,7 @@ las horas de render. Una Clase es **fuerte** con un 8 o más en dos vídeos segu
 - **D-9** (persona, 2026-12-24, Q-4): los demás repos piden los vídeos solo por `gvsd`. Su copia de la skill queda para piezas propias sencillas, sin Entrega de
   este repo.
 - **D-10** (persona, 2026-12-24, Q-5): los vídeos terminados van fuera de git; en git, las fuentes y la hoja.
-- **D-11** (persona, 2026-12-24, Q-40 y Q-41): este repo es el estudio de vídeo de Galivelop, no un programa para gente de fuera. Se prueban todas las
+- **D-11** (persona, 2026-12-24, Q-40 y Q-41; **lo de «no un programa», sustituido por D-18**): este repo es el estudio de vídeo de Galivelop, no un programa para gente de fuera. Se prueban todas las
   Clases y se ve en cuáles es fuerte.
 - **D-12** (persona, 2026-12-24, Q-42): el 3D y los personajes van en `galivelop-anime-generator`, repo público que la persona trabaja en su propia sesión.
 - **D-13** (persona, 2026-12-24, Q-43 a Q-47): la entrega con fecha va primero, cada versión se estrena en un vídeo real y, si algo no está listo, pasa
@@ -121,3 +124,8 @@ las horas de render. Una Clase es **fuerte** con un 8 o más en dos vídeos segu
 - **D-15** (persona, 2026-12-25, Q-55): una sola nota general del 1 al 10, con lo que hay que mejorar, en vez de cinco del 1 al 5. El 8 para «fuerte» es el
   equivalente del 4 de antes.
 - **D-16** (persona, 2026-12-25): los vídeos se tienen que entender sin ser del oficio: qué es, para qué sirve y a quién. Regla 10 de `docs/video-guide.md`.
+- **D-17** (persona, 2026-12-31): los efectos visuales (polvo, piedras, brasas, arena…) también se piden a `galivelop-anime-generator`. Aquí se propone, se
+  dirige y se encaja o devuelve cada pieza; la persona da ideas y aprueba. Un boceto hecho aquí solo sirve para explicar la idea.
+- **D-18** (persona, 2026-12-31; sustituye a D-11 y a Q-40): el repo acaba siendo una **app instalable**, como `galivelop-image-generator`, para
+  cualquiera y no solo para los vídeos de la persona. Se usa de tres formas con el mismo resultado: **con agentes, sin ellos y con agentes
+  locales**. El diseño es la tarea GVV-56.
