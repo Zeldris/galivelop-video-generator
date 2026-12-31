@@ -57,7 +57,7 @@ Toda la línea `0.x` es **beta**: puede romper contratos. `1.0.0` es la primera 
 | GVV-49 | Muestra de 8-10 s de «Ecos de Tarkor», escena 3: dibujo fijo con movimiento leve (`P-eard6s`) | cerrada el 2026-12-29 (`P-eard6s`). La base para dibujos fijos: movimiento lento, sin cortes ni ampliar el dibujo; animarlos es de anime-generator |
 | GVV-50 | Intro animada de Tarkor, 6-8 s (`P-rnqzpa`) | aceptada el 2026-12-27; necesidades de las piezas dichas en su hilo; espera las piezas |
 | GVV-51 | Guía de Galivelop-workflow para YouTube, ES y EN, 85 s, para el 29 de diciembre (`P-58ed0n`) | aceptada el 2026-12-27; **va primero**; narración en `P-txdf92` |
-| GVV-52 | Clip «Just louder», 20 s, en inglés, para Mastodon y Discord (19 de enero; entrega antes del 15) (`P-t0fjhk`) | aceptada el 2026-12-28; detrás de Tarkor y de GVV-51; audios listos |
+| GVV-52 | Clip «Just louder», 20 s, en inglés, para Mastodon y Discord (19 de enero; entrega antes del 15) (`P-t0fjhk`) | hecho: entregado y cerrado por social-manage el 2026-12-28 |
 | GVV-54 | Vídeo de GVTerm, «tres preguntas desde la terminal», unos 60 s, ES y EN, LinkedIn y YouTube (`P-3kv1vz`) | aceptada el 2026-12-30 (Q-74); para que la vea la persona el 22 de enero, sale el 28; detrás de Tarkor |
 
 **Se cierra** con el vídeo de Tarkor aprobado y su nota en el Marcador.

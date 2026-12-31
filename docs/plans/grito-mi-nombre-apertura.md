@@ -46,6 +46,16 @@ escenas 3 y 4 que sustituye: la escena 5 sigue empezando en el segundo 60,6 del 
 El párrafo 2 nuevo dura 1 s menos que el anterior: ese segundo va a la caída y al grito, no a adelantar lo de detrás. Si el grito o la caída salen
 más largos, se comen el eco, no la voz; solo si no caben se alarga la apertura, y se avisa a la música.
 
+## Montaje (2026-12-31)
+
+`content/proyectos/tarkor/2026-12-29/01-grito-mi-nombre/` (solo en este equipo), v2: los tiempos de arriba, la voz definitiva y las imágenes fijas.
+Provisionales: la tormenta (polvo y niebla del motor), el niño quieto y la música, que es la de la apertura anterior. No se enseña.
+
+- **Clips:** cada uno a `video/clips/` y a `video/clips.json`, con su huella; en `index.html`, un `kit.clip` por clip en los segundos de
+  `video/cuts.js` (`hondonada`, `nino`, `cae` y `grito`), en lugar de los dibujos y de los dos `ambient` de la tormenta.
+- **Grito:** con su eco, lo entrega la música (`P-hfva98`). Si va en la voz, se añade a `montar-voz.sh` y a `voices.json`.
+- **El silencio de 8 s** entre los párrafos 2 y 3 pasa del tope de 2 s del motor: está declarado en `voices.json` (`maxGap`, con su porqué).
+
 ## La escena 10 (2026-12-31)
 
 El guion pedía la Hondonada «con la misma luz que en la 3», y la 3 es ahora una tormenta. En la 10 sale **en calma**: el mismo encuadre y las
