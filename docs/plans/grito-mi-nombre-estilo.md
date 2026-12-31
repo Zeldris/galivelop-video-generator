@@ -1,6 +1,6 @@
 # Tarkor, «Grito mi nombre»: estilo nuevo (GVV-33)
 
-**Estado:** propuesta del 2026-12-31, sin aplicar. Espera el sí de la persona (Q-79 y Q-80). La voz, los tiempos y la música no cambian.
+**Estado:** aprobado por la persona el 2026-12-31 (Q-79 a, Q-80 a). Dibujos y dado, pedidos; el montaje no ha empezado. La voz, los tiempos y la música no cambian.
 
 La persona rechazó el montaje: «demasiadas ondas». Quiere el método del vídeo de referencia del WoW (`Lords of War`), con más calidad de animación
 y cosas que sorprendan. Era la cuarta vez que señalaba esa referencia.
@@ -32,10 +32,10 @@ social-manage: fijas con movimiento leve, un color por momento, detalles y negro
 
 ## Piezas nuevas
 
-- galivelop-image-generator: Gorhorn gritando de cara (3 poses) y levantándose (3); cabeza del Aullador de frente (3), Aullador saltando (2) y seis siluetas.
-- galivelop-anime-generator: el dado en 3D, si la persona dice que sí (Q-80).
+- galivelop-image-generator (`P-ehs9ay`; el Aullador y la tormenta, para el 4 de enero, y el resto, el 7): Gorhorn gritando de cara (3 poses) y levantándose (3); cabeza del Aullador de frente (3), Aullador saltando (2) y seis siluetas.
+- galivelop-anime-generator (`P-8krm3a`, para el 7 de enero): dado de hueso de veinte caras, en 3D, con tres caídas: 4, 3 y 14, los números reales.
 
 ## Orden
 
-Primero una muestra: la escena 7 y el corte a la calma (82,9 a 102,0). Con su sí, el resto. Las fechas de las piezas están sin confirmar; el vídeo sale el
+Primero una muestra: la escena 7 y el corte a la calma (82,9 a 102,0). Con el sí de la persona a la muestra, el resto. Las fechas son las que hemos pedido, sin confirmar; el vídeo sale el
 14 de enero.
