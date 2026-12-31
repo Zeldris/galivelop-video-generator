@@ -41,7 +41,7 @@ def measure(x, spec):
     *starts, pause, end = [onset(x, float(s[:-1])) if isinstance(s, str) else s for s in spec]
     if spec is not WORDS['ahora']:  # el corte: la última muestra que suena
         end = max(i for i, v in enumerate(x) if abs(v) > 30) / 24000
-    level = [max(0, min(1, (db(x, i / RATE, .045) + 42) / 30)) if i / RATE <= end + .15 else 0
+    level = [max(0, min(1, (db(x, i / RATE, .045) + 42) / 34)) if i / RATE <= end + .15 else 0
              for i in range(int(len(x) / 24000 * RATE) + 1)]
     return {'words': [round(s, 3) for s in starts], 'pause': pause, 'end': round(end, 3), 'level': [round(v, 3) for v in level]}
 

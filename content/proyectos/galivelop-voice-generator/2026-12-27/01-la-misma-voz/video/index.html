@@ -5,12 +5,13 @@
 body{position:relative;width:1920px;height:1080px;overflow:hidden;background:#0d171e;color:#f3efe2;font-family:M}
 canvas{position:absolute;left:0;top:0}
 #world{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
-#band{position:absolute;background:#0d171e;top:112px;height:104px;left:-900px}
-.w{position:absolute;top:112px;font:600 66.667px/104px M;white-space:pre;clip-path:inset(0 -9px)}
+#band{position:absolute;background:#0d171e;top:128px;height:104px;left:-900px}
+.w{position:absolute;top:128px;font:600 66.667px/104px M;white-space:pre;clip-path:inset(0 -9px)}
 .w i{display:inline-block;font-style:normal}
 #tag{position:absolute;left:0;top:56px;height:76px;padding:0 28px 0 96px;background:#0d171e;font:700 44px/76px M;text-transform:uppercase;letter-spacing:.04em;white-space:pre}
 #tag b{color:#e75485}
-#note{position:absolute;right:0;top:0;background:#f3efe2;color:#13212b;font:600 24px/40px M;padding:0 16px}
+#top{z-index:2}
+#note{z-index:3;position:absolute;right:0;top:0;background:#f3efe2;color:#13212b;font:600 24px/40px M;padding:0 16px}
 </style></head><body>
 <canvas id="c" width="1920" height="1080"></canvas>
 <div id="world"><div id="band"></div></div>
@@ -25,7 +26,7 @@ const ANTES = 'antes-2';                  // o 'antes-1'; el mismo nombre va en 
 const FIN = 'ter';                        // hasta dónde se escribe la palabra cortada
 
 const D = window.ONDA, C = { acc: '#d9467a', dark: '#8f2148', deep: '#b8335f', ink: '#0d171e', line: '#1d2226', cream: '#f3efe2', ok: '#7fd6a8' };
-const W = 1920, H = 1080, BASE = 690, CW = 40, TALL = 300; // línea de agua, ancho de letra y altura de la voz a pleno nivel
+const W = 1920, H = 1080, BASE = 690, CW = 40, TALL = 350; // línea de agua, ancho de letra y altura de la voz a pleno nivel
 const $ = (id) => document.getElementById(id), g = $('c').getContext('2d'), top2 = $('top').getContext('2d');
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), mix = (a, b, k) => a + (b - a) * k;
 const ease = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
@@ -51,7 +52,7 @@ function take(name, cut) {
   const col = (t) => { for (let i = 1; i < keys.length; i++) if (t <= keys[i][0]) { const [a, b] = [keys[i - 1], keys[i]]; return mix(a[1], b[1], clamp((t - a[0]) / (b[0] - a[0]))); } return stop; };
   const level = (t) => { const x = t * D.rate, i = Math.floor(x); return t < 0 || t > d.end + (cut ? 0 : .15) ? 0 : mix(d.level[i] ?? 0, d.level[i + 1] ?? 0, x - i); };
   const raw = []; for (let t = d.words[0] - .03; t < d.end - (cut ? .012 : 0); t += 1 / D.rate) raw.push({ t, c: col(t), v: level(t) });
-  let v = facets(raw, .075);
+  let v = facets(raw, .05);
   if (!cut) v = [...v, ...[[.8, .11], [1.7, .13], [2.5, .05], [3.4, .03]].map(([c, l], i) => ({ t: d.end + .02 + i * .07, c: END + c, v: l }))];
   // sílabas: los picos, que salpican
   const beats = v.filter((p, i) => i && i < v.length - 1 && p.v > .5 && p.v >= v[i - 1].v && p.v >= v[i + 1].v);
@@ -84,15 +85,15 @@ function water(t, cam) {
 // Dónde está cada punto del lomo en el segundo s de su grabación.
 function pose(k, s, t) {
   const head = k.col(s), over = s - k.end, still = k.cut && over > 0;
-  const hurt = still ? .8 + .2 * Math.exp(-9 * over) * Math.cos(17 * over) : 1; // se encoge y se queda quieta
-  const rest = !k.cut && over > 0 ? 1 - .42 * ease(over / 1.15) : 1;            // se posa: suelta el aire
+  const hurt = still ? .87 + .13 * Math.exp(-9 * over) * Math.cos(17 * over) : 1; // se encoge y se queda quieta
+  const rest = !k.cut && over > 0 ? ease(over / 1.15) : 0;            // se posa: suelta el aire
   const pts = [];
   const put = (c, v, born) => {
     const d = Math.max(0, head - c), age = s - born;
     const wave = still ? 0 : k.level(s - .02 - d / 26) * Math.exp(-d / 13);      // la sílaba que suena recorre el lomo
     const calm = still ? 0 : .035 * Math.sin(t * 2.6 - c * .22);
     const grow = 1 - .5 * Math.exp(-9 * age) * Math.cos(17 * age);
-    const up = v * TALL * grow * (.8 + .26 * wave + calm) * hurt * rest;
+    const up = v * TALL * grow * (.8 + .26 * wave + calm) * hurt * (1 - rest * (.34 + .5 * Math.exp(-d / 5)));
     const jolt = still ? -30 * Math.exp(-6 * over) * Math.sin(21 * over) * Math.exp(-d / 7) - 7 * (1 - Math.exp(-8 * over)) * Math.exp(-d / 7) : 0;
     pts.push([c * CW + up * .13 * wave + jolt, BASE - up, d]);
   };
@@ -102,7 +103,7 @@ function pose(k, s, t) {
   if (speaking || k.cut) put(head, k.level(Math.min(s, k.end - .035)), Math.min(s, k.end) - .12);
   const first = pts[0], last = pts.at(-1);
   const face = still ? { x: last[0], y: last[1] } : null;
-  const sink = 5 + 4 * Math.sin(t * 1.9) * (still ? .25 : 1) + (rest < 1 ? 16 * ease(over / 1.1) : 0) + (still ? 9 * (1 - Math.exp(-7 * over) * Math.cos(14 * over)) : 0);
+  const sink = 5 + 4 * Math.sin(t * 1.9) * (still ? .25 : 1) + (rest ? 16 * ease(over / 1.1) : 0) + (still ? 9 * (1 - Math.exp(-7 * over) * Math.cos(14 * over)) : 0);
   const line = [[first[0] - 26, BASE], ...pts, ...(face ? [] : [[last[0] + (speaking ? 26 + 34 * k.level(s) : 26), BASE]])].map(([x, y]) => [x, y + sink]);
   return { line, face, sink, tip: line.at(-1)[0], over };
 }
@@ -129,16 +130,16 @@ function rings(k, s) { // cada sílaba empuja el agua
   for (const [x, age, v] of list) {
     if (age <= 0 || age > 1.7) continue;
     const R = 30 + 270 * v * (1 - Math.exp(-1.6 * age));
-    g.strokeStyle = C.cream; g.globalAlpha = .75 * (1 - age / 1.7) ** 1.4; g.lineWidth = 4.5 - 1.6 * age;
+    g.strokeStyle = C.cream; g.globalAlpha = .75 * (1 - age / 1.7); g.lineWidth = 7 - 2.4 * age;
     g.setLineDash([R * .5, R * .09, R * .22, R * .13]);
-    g.beginPath(); g.ellipse(x, BASE + 4, R, R * .2, 0, .06, Math.PI - .06); g.stroke();
+    g.beginPath(); g.ellipse(x, BASE + 4, R, R * .24, 0, .06, Math.PI - .06); g.stroke();
   }
   g.setLineDash([]); g.globalAlpha = 1;
 }
 function drops(k, s) {
   for (const [n, p] of k.beats.entries()) for (let i = 0; i < 5; i++) {
     const age = s - p.t + .03; if (age < 0 || age > .62) continue;
-    const a = noise(n * 9 + i), b = noise(n * 9 + i + 40), x = p.c * CW + 34 + (a * 150 + 20) * age * 1.6, y = BASE - (200 + 240 * b) * p.v * age + 760 * age * age, z = 4 + 6 * a;
+    const a = noise(n * 9 + i), b = noise(n * 9 + i + 40), x = p.c * CW + 34 + (a * 150 + 20) * age * 1.6, y = BASE - (200 + 240 * b) * p.v * age + 760 * age * age, z = 7 + 9 * a;
     if (y < BASE) paint(g, [[x, y - z], [x + z * .7, y], [x, y + z], [x - z * .7, y]], C.cream, C.line, 1.5);
   }
 }
@@ -149,7 +150,7 @@ function body(b) {
     const [p, q] = [L[i], L[i + 1]];
     paint(g, [p, q, [q[0] + ex, q[1] + ey], [p[0] + ex, p[1] + ey]], q[1] > p[1] ? C.dark : C.deep, C.line, 3);
   }
-  if (b.face) { const { x } = b.face, y = b.face.y + b.sink; paint(g, [[x, BASE + 9], [x, y], [x + 46, y - 29], [x + 46, BASE + 9]], C.cream, C.line, 5); }
+  if (b.face) { const { x } = b.face, y = b.face.y + b.sink; paint(g, [[x, BASE + 9], [x, y], [x + 62, y - 39], [x + 62, BASE + 9]], C.cream, C.line, 5); }
   g.lineJoin = 'miter'; g.miterLimit = 3;
   const skin = [...L, [b.tip, BASE + 40], [L[0][0], BASE + 40]];
   paint(g, skin, C.acc); path(g, skin); g.save(); g.clip();
@@ -179,8 +180,8 @@ function mark(q, x, y, s, k, good) {
 }
 const REACH = (END + 3.4) * CW; // hasta donde tenía que llegar
 function camera(k, s) { // el mismo final en las dos: el corte, a la misma altura del encuadre
-  const m = ease((s - .75) / (k.words.at(-1) + .1 - .75)), z = mix(1, 1.32, ease((s - .6) / (k.words.at(-1) + .1 - .6)));
-  return { x: mix(-150, REACH + 90 - W / 1.32, m), s: z };
+  const m = ease((s - .75) / (k.words.at(-1) + .1 - .75)), z = mix(1, 1.16, ease((s - .6) / (k.words.at(-1) + .1 - .6)));
+  return { x: mix(-150, 24.2 * CW, m), s: z };
 }
 function scene(k, t) {
   const s = t - k.at, cam = camera(k, s), b = pose(k, s, t), over = s - k.end;
@@ -192,14 +193,14 @@ function scene(k, t) {
   top2.setTransform(1, 0, 0, 1, 0, 0); top2.clearRect(0, 0, W, H); place(top2);
   top2.strokeStyle = C.cream; top2.lineWidth = 6;
   if (k.cut && over > 0) {
-    const x0 = b.face.x + 72, x1 = mix(x0, REACH, ease((over - .25) / .45));
+    const x0 = b.face.x + 88, x1 = mix(x0, REACH, ease((over - .25) / .45));
     if (over > .25) { top2.setLineDash([20, 17]); top2.beginPath(); top2.moveTo(x0, BASE); top2.lineTo(x1, BASE); top2.stroke(); top2.setLineDash([]); }
     if (over > .66) { top2.beginPath(); top2.moveTo(REACH, BASE - 40); top2.lineTo(REACH, BASE + 40); top2.stroke(); }
-    if (over < .2) { top2.globalAlpha = 1 - over / .2; top2.lineWidth = 16 * (1 - over / .2) + 2; top2.beginPath(); top2.moveTo(CUT * CW + 22, -100); top2.lineTo(CUT * CW + 22, BASE + 8); top2.stroke(); top2.globalAlpha = 1; }
-    mark(top2, CUT * CW + 23, BASE - TALL - 22, 36, pop(over - .1), false);
+    if (over < .2) { top2.globalAlpha = 1 - over / .2; top2.lineWidth = 16 * (1 - over / .2) + 2; top2.beginPath(); top2.moveTo(CUT * CW + 31, -100); top2.lineTo(CUT * CW + 31, BASE + 8); top2.stroke(); top2.globalAlpha = 1; }
+    mark(top2, CUT * CW + 31, BASE - TALL - 22, 36, pop(over - .1), false);
   }
   if (!k.cut) { // la raya de antes: se aparta cuando la voz la cruza y vuelve a su sitio
-    const x = CUT * CW + 23, hit = s - k.v.find((p) => p.c >= CUT).t, push = hit > 0 ? 34 * Math.exp(-4.5 * hit) * Math.sin(15 * hit) : 0;
+    const x = CUT * CW + 31, hit = s - k.v.find((p) => p.c >= CUT).t, push = hit > 0 ? 34 * Math.exp(-4.5 * hit) * Math.sin(15 * hit) : 0;
     top2.setLineDash([20, 17]); top2.beginPath(); top2.moveTo(x, BASE - TALL + 24); top2.quadraticCurveTo(x + push * 2, BASE - 120, x, BASE + 84); top2.stroke(); top2.setLineDash([]);
     mark(top2, x + push * .3, BASE - TALL - 22, 28, 1, false);
     mark(top2, REACH - 6, BASE - 100, 42, pop(over - .55), true);
@@ -211,7 +212,7 @@ function scene(k, t) {
     const a = s - k.words[i], text = k.cut && i === words.length - 1 ? FIN : w.text;
     w.in.textContent = text; w.el.style.visibility = a >= 0 ? 'visible' : 'hidden';
     w.in.style.transform = `translateY(${34 * Math.exp(-22 * Math.max(0, a))}px)`;
-    if (a >= 0) right = mix(right < 0 ? -20 : right, (w.col + text.length) * CW + 24, clamp(a / .09));
+    if (a >= 0) right = (w.col + text.length) * CW + 24;
   });
   $('band').style.width = right + 900 + 'px'; $('band').style.visibility = s >= k.words[0] ? 'visible' : 'hidden';
   $('when').textContent = k.cut ? 'antes' : 'ahora';
