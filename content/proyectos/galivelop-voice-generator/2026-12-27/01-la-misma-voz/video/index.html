@@ -58,7 +58,7 @@ function take(name, cut) {
   const beats = v.filter((p, i) => i && i < v.length - 1 && p.v > .5 && p.v >= v[i - 1].v && p.v >= v[i + 1].v);
   return { ...d, cut, col, level, v, beats, at: cut ? D.start.antes : D.start.ahora };
 }
-const A = take(ANTES, true), B = take('ahora', false), SWAP = 5.35; // aquí cambia la escena, tapada por el plano
+const A = take(ANTES, true), B = take('ahora', false), SWAP = D.start.ahora - .05; // aquí cambia la escena, tapada por el plano
 
 for (const [i, w] of words.entries()) {
   const e = document.createElement('div'); e.className = 'w'; e.style.left = w.col * CW + 'px'; e.innerHTML = '<i></i>'; $('world').append(e); w.el = e; w.in = e.firstChild;
@@ -202,7 +202,6 @@ function scene(k, t) {
   if (!k.cut) { // la raya de antes: se aparta cuando la voz la cruza y vuelve a su sitio
     const x = CUT * CW + 31, hit = s - k.v.find((p) => p.c >= CUT).t, push = hit > 0 ? 34 * Math.exp(-4.5 * hit) * Math.sin(15 * hit) : 0;
     top2.setLineDash([20, 17]); top2.beginPath(); top2.moveTo(x, BASE - TALL + 24); top2.quadraticCurveTo(x + push * 2, BASE - 120, x, BASE + 84); top2.stroke(); top2.setLineDash([]);
-    mark(top2, x + push * .3, BASE - TALL - 22, 28, 1, false);
     mark(top2, REACH - 6, BASE - 100, 42, pop(over - .55), true);
   }
   // la frase, palabra a palabra

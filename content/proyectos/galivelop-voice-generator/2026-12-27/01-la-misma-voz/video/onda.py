@@ -17,8 +17,8 @@ WORDS = {
     'antes-1': ['.12!', .57, '1.07!', 1.38, 1.86, 1.93, 2.27, 2.49, 2.97, '3.06!', '3.16!', .92, 3.60],
     'ahora': ['.12!', .55, '1.24!', 1.60, 2.03, 2.10, 2.47, 2.71, 3.15, '3.25!', '3.35!', .85, 3.78],
 }
-START = {'antes': 0.35, 'ahora': 5.65}  # segundo del vídeo en que empieza cada grabación
-TOTAL = 11.0
+START = {'antes': 0.5, 'ahora': 5.9}  # segundo del vídeo en que empieza cada grabación
+TOTAL = 12.0
 RATE = 120  # valores de nivel por segundo: cuatro por fotograma
 
 
