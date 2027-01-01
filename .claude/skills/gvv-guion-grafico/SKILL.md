@@ -15,6 +15,7 @@ ocurrió.
 
 Lee antes la columna «A mejorar» de `python3 scripts/marcador.py tabla`: es lo que la persona echó en falta en los anteriores.
 Lee también las reglas que ya dio, con `python3 scripts/metodo.py reglas <pieza>`, y apunta con `cumple` qué harás con cada una ([`docs/metodo.md`](../../../docs/metodo.md)).
+Mira si encaja algún método de [`docs/metodos-probados.md`](../../../docs/metodos-probados.md): son opciones, no reglas.
 
 Escribe en una frase qué entiende o hace quien acaba el vídeo, y para quién es. Si presenta algo, la frase dice para qué sirve, no solo qué hace. Sale del encargo; si no está, se propone y la persona la
 confirma. Va en `promise` del plan.

@@ -32,6 +32,9 @@ Los comentarios y sus reglas están en `docs/records/metodo.json`; cómo cumple 
 | `pieza` | solo esa, con sus carpetas de dentro (`en/`, `bocetos/c/`): cada una con su plan responde en su `metodo.json` |
 | `descartado` | ninguna; queda lo que se dijo |
 
+**Ante la duda, la clase más corta** (persona, 2027-01-01): no todo se hace de la misma forma. El agente propone `pieza` o `proyecto`; `general`, solo cuando la persona lo dice. Lo
+que ha salido bien y puede servir a otros vídeos va a [`metodos-probados.md`](metodos-probados.md), como opción y con cuándo encaja.
+
 Si una regla ya decidida se cambia por otra, `clasifica` le da un número nuevo y descarta el anterior: lo que las piezas contestaron a la vieja no
 vale para la nueva. Cambiar solo su clase conserva el número.
 

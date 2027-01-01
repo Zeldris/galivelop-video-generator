@@ -902,3 +902,21 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: sí; un lector nuevo la entendió sin el título
 - Answer: sí
 - Answered: 2027-01-01
+
+## Q-101
+- Refs: GVV-33
+- Status: answered
+- Asked: 2027-01-01
+- Question: Escena 9, plano final: VERDUGO sale cortado a la derecha («VER»). ¿Cómo acaba la cámara? a) un poco más a la derecha: nombre entero, enemigo más estrecho y medio tapado por la roca; b) como está, cortado; c) más a la izquierda: sin nombre y con el enemigo más ancho, pero se corta el brazo de Gorhorn
+- Recommendation: a: el nombre entero es el remate; el enemigo se pide a gvig pensado para ese hueco
+- Answer: a
+- Answered: 2027-01-01
+
+## Q-102
+- Refs: GVV-33, GVV-55
+- Status: answered
+- Asked: 2027-01-01
+- Question: Las cuatro pautas de cámara de la escena 9 (sin zoom como movimiento, transiciones que nacen de algo que se mueve, planos más largos, viaje de cámara) valen hoy para todos los vídeos con dibujos (Q-96). ¿Se cambian? a) pasan a ser otro método probado, para cuando encaje; b) siguen como están
+- Recommendation: a: se apuntaron con un solo vídeo detrás
+- Answer: a
+- Answered: 2027-01-01

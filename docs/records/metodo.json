@@ -85,7 +85,7 @@
       "date": "2027-01-01",
       "piece": "tarkor/2026-12-31/01-grito-mi-nombre-entero",
       "said": "Escena 9, 2/10: las transiciones parecen parpadeos",
-      "kind": "general",
+      "kind": "pieza",
       "decided": "2027-01-01",
       "rule": "Se pasa de una escena a otra porque algo se mueve (una ráfaga, una sombra, la cámara), nunca con un corte que parpadee",
       "why": "Los cortes de luz entre planos parecen parpadeos"
@@ -95,7 +95,7 @@
       "date": "2027-01-01",
       "piece": "tarkor/2026-12-31/01-grito-mi-nombre-entero",
       "said": "Escena 9: va muy rápido",
-      "kind": "general",
+      "kind": "pieza",
       "decided": "2027-01-01",
       "rule": "Menos planos y más largos: cada uno dura lo que tarda en entenderse lo que pasa",
       "why": "Seis planos en 18 segundos se ven acelerados"
@@ -105,7 +105,7 @@
       "date": "2027-01-01",
       "piece": "tarkor/2026-12-31/01-grito-mi-nombre-entero",
       "said": "Escena 9: hacer zoom tan de cerca parece cutre; en la referencia del WoW los zooms son mucho menos notables. Se resolvería mejor con animaciones en vez de zoomear la escena",
-      "kind": "general",
+      "kind": "pieza",
       "decided": "2027-01-01",
       "rule": "El movimiento no es un zoom: acercarse, apenas, y que se mueva lo que hay en la escena",
       "why": "Acercarse mucho a un dibujo quieto queda cutre"
@@ -115,7 +115,7 @@
       "date": "2027-01-01",
       "piece": "tarkor/2026-12-31/01-grito-mi-nombre-entero",
       "said": "Las transiciones de la referencia del WoW siempre desatan un movimiento: es como si te movieses en una escena cinematográfica, aunque sea con imágenes",
-      "kind": "general",
+      "kind": "pieza",
       "decided": "2027-01-01",
       "rule": "La cámara viaja por la escena como en el cine, también cuando son dibujos",
       "why": "Es lo que hace la referencia del WoW"
@@ -135,7 +135,7 @@
       "date": "2027-01-01",
       "piece": "tarkor/2026-12-31/01-grito-mi-nombre-entero",
       "said": "ese enemigo o esa sombra de un enemigo es mejor pedírsela a GVIG, la idea me gusta pero creo que podemos mejorar la calidad de eso",
-      "kind": "general",
+      "kind": "pieza",
       "decided": "2027-01-01",
       "rule": "Personajes y criaturas los dibuja galivelop-image-generator; una silueta hecha con código solo vale en un boceto, y rotulada como provisional",
       "why": "lo pidió la persona el 1-01: la idea gustó, pero el dibujo hecho aquí no tiene calidad"
@@ -145,7 +145,7 @@
       "date": "2027-01-01",
       "piece": "tarkor/2026-12-31/01-grito-mi-nombre-entero",
       "said": "cuando cambia a verdugo lo que haces es ponerlo todo en rojo, de forma plena, sin graduarlo o ver de qué forma quedaría mejor",
-      "kind": "general",
+      "kind": "pieza",
       "decided": "2027-01-01",
       "rule": "Un cambio de luz o de color se gradúa: avanza a lo largo de la escena, tiene dirección y cada cosa conserva su color; nunca un tinte plano sobre todo el cuadro. Antes de montar se comparan tres tratamientos",
       "why": "el paso a VERDUGO teñía toda la imagen del mismo rojo"
@@ -155,7 +155,7 @@
       "date": "2027-01-01",
       "piece": "tarkor/2026-12-31/01-grito-mi-nombre-entero",
       "said": "con las luces y las sombras te estás cargando la calidad de la imagen, porque no está bien integrado el color con la propia imagen",
-      "kind": "general",
+      "kind": "pieza",
       "decided": "2027-01-01",
       "rule": "La luz de un dibujo va pintada en el dibujo: se pide a galivelop-image-generator una versión por luz, con el dibujo en el mismo sitio, y aquí solo se funde de una a otra; nunca tintes, brillos ni sombras por código encima",
       "why": "los tintes de la escena 9 quitaban calidad al dibujo y el color no se integraba"
@@ -165,7 +165,7 @@
       "date": "2027-01-01",
       "piece": "tarkor/2026-12-31/01-grito-mi-nombre-entero",
       "said": "sobre todo ese borde como de sombra que le pones a Gorhorn es lo que más lo jode al principio, luego ya la mezcla de colores",
-      "kind": "general",
+      "kind": "pieza",
       "decided": "2027-01-01",
       "rule": "Un personaje se recorta de su fondo solo si se mueve aparte; si no, se usa el dibujo entero. Todo recorte se compara a tamaño real con el original antes de montar: sin cerco oscuro ni claro",
       "why": "las capas apiladas dejaban un cerco oscuro alrededor de Gorhorn que el original no tiene"
