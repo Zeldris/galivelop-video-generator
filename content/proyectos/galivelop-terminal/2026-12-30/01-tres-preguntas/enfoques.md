@@ -25,4 +25,6 @@ los dólares. En C, el agente pasa de «en marcha» a terminado ante la cámara.
 - **C**, boceto montado: `bocetos/c/media/miniatura-es.jpg` y `miniatura-en.jpg`, con la captura en español en las dos. Un lector de vistazo
   entiende «vigilar qué hacen tus agentes y cuánto consumen», antes y después del título: coincide con la promesa. Nota 3 de 5: la tabla es letra
   pequeña en móvil y «a ciegas» no dice respecto a qué; propone «Tus agentes, sin ir a ciegas» (5 palabras, una más de lo que admitimos).
-- **A y B** esperan los dibujos de `P-71kwem`.
+- **A**, `bocetos/a/media/miniatura-es.jpg` y `-en.jpg`: dibujo de gvig y la línea «Rama destellos» de una captura real del panel Sesión.
+- **B**, `bocetos/b/media/miniatura-es.jpg` y `-en.jpg`: dibujo de gvig y la misma captura de Procesos que C.
+- Los dibujos son bocetos de `P-71kwem` (gvig, `fa6aeb9`); el acabado va en un encargo aparte si se elige A o B. Lectores de A y B: en curso.
