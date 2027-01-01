@@ -851,21 +851,27 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-95
 - Refs: GVV-33
-- Status: open
+- Status: answered
 - Asked: 2027-01-01
 - Question: ¿Vale el diseño nuevo de la escena 9 de «Grito mi nombre»: un solo viaje de cámara sin cortes, docs/plans/grito-mi-nombre-estilo.md?
 - Recommendation: sí, empezando por un boceto en movimiento con los dibujos que hay
+- Answer: sí
+- Answered: 2027-01-01
 
 ## Q-96
 - Refs: GVV-33
-- Status: open
+- Status: answered
 - Asked: 2027-01-01
 - Question: Lo de la escena 9 (sin zoom como movimiento, transiciones que nacen de algo que se mueve, menos planos y más largos), ¿dónde se aplica? a) en todos los vídeos con dibujos o escenas; b) solo en Tarkor
 - Recommendation: a: en todos los vídeos con dibujos o escenas
+- Answer: a
+- Answered: 2027-01-01
 
 ## Q-97
 - Refs: GVV-43
-- Status: open
+- Status: answered
 - Asked: 2027-01-01
 - Question: ¿Vale el texto de las escenas 2 y 5: «Funciona en Linux y no necesita conexió—» y «Funciona en Linux y no necesita conexión.», con los rótulos «Grabación · antes» y «Grabación · ahora»?
 - Recommendation: sí
+- Answer: sí
+- Answered: 2027-01-01
