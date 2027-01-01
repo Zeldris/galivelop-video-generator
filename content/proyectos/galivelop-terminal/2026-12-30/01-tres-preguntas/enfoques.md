@@ -27,4 +27,16 @@ los dólares. En C, el agente pasa de «en marcha» a terminado ante la cámara.
   pequeña en móvil y «a ciegas» no dice respecto a qué; propone «Tus agentes, sin ir a ciegas» (5 palabras, una más de lo que admitimos).
 - **A**, `bocetos/a/media/miniatura-es.jpg` y `-en.jpg`: dibujo de gvig y la línea «Rama destellos» de una captura real del panel Sesión.
 - **B**, `bocetos/b/media/miniatura-es.jpg` y `-en.jpg`: dibujo de gvig y la misma captura de Procesos que C.
-- Los dibujos son bocetos de `P-71kwem` (gvig, `fa6aeb9`); el acabado va en un encargo aparte si se elige A o B. Lectores de A y B: en curso.
+- Los dibujos son bocetos de `P-71kwem` (gvig, `fa6aeb9`); el acabado va en un encargo aparte si se elige A o B.
+
+Lectores de vistazo de A y B (1-01), uno por miniatura, a 336 px:
+
+| | Entiende al verla | Con el título | Nota | Cambiaría |
+|---|---|---|---|---|
+| A | Saber en qué rama de git estás antes de teclear; no ve qué gana | Un terminal que responde tres preguntas; la imagen solo enseña una | 3 de 5 | Enseñar un trozo de terminal real con la rama resaltada |
+| B | Vigilar qué hacen tus agentes en la terminal: **coincide con la promesa** | Lo mismo; no sabe cuáles son las preguntas | 3 de 5 | La tabla es ruido en dos segundos: las tres preguntas en grande |
+
+**Recomendación:** el vídeo, **C**, con una sola imagen de A: la mano que se frena sobre Intro, en la escena 2. C enseña el producto de verdad y resuelve la
+escena 5, porque un agente termina ante la cámara en vez de repetir pregunta y lista; la mano da en un segundo el porqué, que a C le falta. Cuesta una
+ilustración acabada en vez de las cinco de A. Ninguna miniatura pasa de 3: la final sería la mano con un trozo grande del panel real, la rama
+resaltada y «Sin ir a ciegas», y la ve un lector nuevo antes de enseñarla como buena.

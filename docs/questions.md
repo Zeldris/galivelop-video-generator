@@ -825,3 +825,10 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Asked: 2027-01-01
 - Question: Oye content/proyectos/galivelop-voice-generator/2026-12-27/01-la-misma-voz/pruebas/pareja-para-oir.wav (6 s: primero la de antes, luego la de ahora; solo la segunda frase). ¿Vale para las escenas 2 y 5? a) sí; b) no, prefiero la frase entera aunque el vídeo dure 8 s más.
 - Recommendation: a, si en la de antes se nota que «conexión» se queda a medias y en la de ahora no
+
+## Q-94
+- Refs: GVV-54
+- Status: open
+- Asked: 2027-01-01
+- Question: ¿Qué enfoque hacemos para el vídeo de GVTerm? a) A, historia: la rama equivocada; b) B, metáfora: la línea de flotación; c) C, demostración: un trabajo real hasta que termina; d) C con la mano de A en la escena 2. Miniaturas en content/proyectos/galivelop-terminal/2026-12-30/01-tres-preguntas/bocetos/{a,b,c}/media/miniatura-es.jpg.
+- Recommendation: d: el vídeo C, que enseña el producto de verdad, con la mano de A frenándose sobre Intro en la escena 2
