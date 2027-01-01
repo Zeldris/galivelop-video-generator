@@ -193,6 +193,13 @@
       "decided": "2027-01-01",
       "rule": "La narración se pide por partes, una por idea, y el silencio entre ellas se decide al montar.",
       "why": "Con la escena entera en una grabación no se puede dar tiempo a leer sin cortarla."
+    },
+    {
+      "id": "C-21",
+      "date": "2027-01-02",
+      "piece": "tarkor/2026-12-31/01-grito-mi-nombre-entero",
+      "said": "Para valorar la escena 10 hacen falta las imágenes finales; sin ellas nada tiene sentido (2-01, al ver la escena 10 con el humo quieto y sin el nombre en la arena)",
+      "kind": null
     }
   ]
 }

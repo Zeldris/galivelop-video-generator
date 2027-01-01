@@ -135,6 +135,10 @@ en la 6, el silencio del final (2,9 s).
 
 ### El resto del vídeo (aprobado por la persona el 1-01, Q-106)
 
+**Una escena se enseña cuando tiene sus piezas finales** (persona, 2-01, C-21, al ver la 10 con el humo quieto y sin el nombre en la arena). «Ya», en
+la tabla, es que el montaje está hecho, no que se pueda enseñar. Para la 10 se pidió el 2-01 la Hondonada en calma completa, con el nombre, en un clip
+(`P-2m6sgx`), y el niño de pie con el humo y el fuego en movimiento (`P-ty62py`).
+
 Las mismas cinco reglas. Ninguna escena tiene aros ni cámara que entre en un dibujo.
 
 | Escena | Queda así (segundos del vídeo de 181 s) | Se puede montar |
@@ -146,7 +150,7 @@ Las mismas cinco reglas. Ninguna escena tiene aros ni cámara que entre en un di
 | 5 | La pantalla del juego, quieta; la luz señala la barra con «Tú dices…» y el texto con «el juego te cuenta…» | Ya |
 | 7 | Tormenta roja: se encienden los ojos (89,4-96,8) · un relámpago enseña al Aullador entero, que salta y se congela (96,8-102) · la caja grande, con él desenfocado detrás: «Me siento junto a una roca y descanso» (102-107) · Gorhorn sentado, tan tranquilo, con el Aullador congelado encima: «Como si nada» (107 al final, 3 s o más con la voz por partes) | Con el Aullador (`P-ehs9ay`; muestra, 4-01). No se monta con el dibujo del juego: ya sale en la 8 |
 | 9 | La aprobada (Q-95, Q-98, Q-101) | Con `P-d9wve2` |
-| 10 | El niño ante su clan (149,4-154,6) · la Hondonada en calma (154,6-164), con la luz que la cruza en el motivo de la música y el nombre que el viento escribe y borra. Antes, cinco encuadres de la Hondonada | Ya; el nombre en la arena, con `P-2m6sgx` |
+| 10 | El niño ante su clan (149,4-154,6) · la Hondonada en calma (154,6-164), con la luz que la cruza en el motivo de la música y el nombre que el viento escribe y borra. Antes, cinco encuadres de la Hondonada | Montada con dibujos quietos; espera los dos clips (`P-2m6sgx`, `P-ty62py`) |
 | 11 | La partida con «Todavía no hay instalador» (164-168,4) · negro, los ojos del Aullador y el cursor que espera (168,4-181) | Lo primero, ya; los ojos, con `P-ehs9ay` |
 
 **Montadas el 1-01: 1, 2, 4, 5 y 10**, sin el sí de la persona todavía. Lo de antes, en `pruebas/antes-q106/` de la pieza. Los ecos de la 2 son tres ráfagas de polvo
