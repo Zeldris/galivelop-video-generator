@@ -51,7 +51,7 @@ repite, porque es el hilo del vídeo.
 
 - galivelop-image-generator (`P-ehs9ay`; el Aullador y la tormenta, para el 4 de enero, y el resto, el 7): dos poses por grupo: Gorhorn gritando de cara y levantándose, cabeza del Aullador de frente y Aullador saltando; ojos en capa aparte, y seis siluetas.
   La muestra, el 4 de enero; el resto, sin fecha.
-- galivelop-anime-generator (`P-8krm3a`, para el 7 de enero): dado de hueso de veinte caras, en 3D, con tres caídas: 4, 3 y 14, los números reales.
+- galivelop-anime-generator (`P-8krm3a`, recibido el 1-01): dado de hueso de veinte caras, en 3D, con tres caídas: 4, 3 y 14, los números reales. Montado: en la 6, el 4 se para en 81,30 y de ahí se pasa a la cuenta real; en la 8, un solo plano de roca, el 3 se para en 119,4, una ráfaga lo tapa en 120,35 y el 14 se para en 121,58.
 - galivelop-anime-generator (`P-2m6sgx`; la muestra, para el 5 de enero, y el resto, el 10; sin confirmar): todos los efectos de la tabla y el nombre
   que el viento escribe en la arena (escena 10). Lo decidió la persona el 2026-12-31, al ver la prueba hecha aquí.
 

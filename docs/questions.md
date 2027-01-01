@@ -920,3 +920,17 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: a: se apuntaron con un solo vídeo detrás
 - Answer: a
 - Answered: 2027-01-01
+
+## Q-103
+- Refs: GVV-33
+- Status: open
+- Asked: 2027-01-01
+- Question: «Grito mi nombre», dados de hueso de las escenas 6 y 8 (media/escena-6-v3.mp4 y media/escena-8-v3.mp4): a) valen así; b) hay que cambiar algo (di qué).
+- Recommendation: a: queda así; al llegar los remates de gvag (el hueso se agrieta o prende) se añaden encima sin mover nada
+
+## Q-104
+- Refs: GVV-33
+- Status: open
+- Asked: 2027-01-01
+- Question: «Grito mi nombre», escena 9: image-generator no asegura todos los dibujos para el 9 de enero y pregunta qué es lo mínimo para salir el 14. a) la luz de brasa a lo ancho con su fondo, el enemigo fuerte y VERDUGO tallado; b) esperar a todo y mover la fecha.
+- Recommendation: a: pedir solo la luz de brasa, el enemigo fuerte y VERDUGO tallado; lo demás entra si llega y, si no, se queda la luz ocre que ya tenemos
