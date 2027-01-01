@@ -129,6 +129,46 @@
       "decided": "2027-01-01",
       "rule": "Nada del plano magenta del cierre se sale de su borde",
       "why": "La cola de la onda pasaba del borde y se metía en el mar"
+    },
+    {
+      "id": "C-14",
+      "date": "2027-01-01",
+      "piece": "tarkor/2026-12-31/01-grito-mi-nombre-entero",
+      "said": "ese enemigo o esa sombra de un enemigo es mejor pedírsela a GVIG, la idea me gusta pero creo que podemos mejorar la calidad de eso",
+      "kind": "general",
+      "decided": "2027-01-01",
+      "rule": "Personajes y criaturas los dibuja galivelop-image-generator; una silueta hecha con código solo vale en un boceto, y rotulada como provisional",
+      "why": "lo pidió la persona el 1-01: la idea gustó, pero el dibujo hecho aquí no tiene calidad"
+    },
+    {
+      "id": "C-15",
+      "date": "2027-01-01",
+      "piece": "tarkor/2026-12-31/01-grito-mi-nombre-entero",
+      "said": "cuando cambia a verdugo lo que haces es ponerlo todo en rojo, de forma plena, sin graduarlo o ver de qué forma quedaría mejor",
+      "kind": "general",
+      "decided": "2027-01-01",
+      "rule": "Un cambio de luz o de color se gradúa: avanza a lo largo de la escena, tiene dirección y cada cosa conserva su color; nunca un tinte plano sobre todo el cuadro. Antes de montar se comparan tres tratamientos",
+      "why": "el paso a VERDUGO teñía toda la imagen del mismo rojo"
+    },
+    {
+      "id": "C-16",
+      "date": "2027-01-01",
+      "piece": "tarkor/2026-12-31/01-grito-mi-nombre-entero",
+      "said": "con las luces y las sombras te estás cargando la calidad de la imagen, porque no está bien integrado el color con la propia imagen",
+      "kind": "general",
+      "decided": "2027-01-01",
+      "rule": "La luz de un dibujo va pintada en el dibujo: se pide a galivelop-image-generator una versión por luz, con el dibujo en el mismo sitio, y aquí solo se funde de una a otra; nunca tintes, brillos ni sombras por código encima",
+      "why": "los tintes de la escena 9 quitaban calidad al dibujo y el color no se integraba"
+    },
+    {
+      "id": "C-17",
+      "date": "2027-01-01",
+      "piece": "tarkor/2026-12-31/01-grito-mi-nombre-entero",
+      "said": "sobre todo ese borde como de sombra que le pones a Gorhorn es lo que más lo jode al principio, luego ya la mezcla de colores",
+      "kind": "general",
+      "decided": "2027-01-01",
+      "rule": "Un personaje se recorta de su fondo solo si se mueve aparte; si no, se usa el dibujo entero. Todo recorte se compara a tamaño real con el original antes de montar: sin cerco oscuro ni claro",
+      "why": "las capas apiladas dejaban un cerco oscuro alrededor de Gorhorn que el original no tiene"
     }
   ]
 }

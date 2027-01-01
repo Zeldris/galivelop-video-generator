@@ -14,7 +14,7 @@ El guion y los tiempos por escena, en `plan.json`; las reglas del Método respon
 | 5 | 29,93–33,62 | montada: «Grabación · ahora», mismo encuadre y escala (30,23–32,62); acaba entera y baja al agua |
 | 6 | 33,62–41,3 | montada, con el sitio de la boya libre |
 
-Falta además el mar definitivo y la boya (`P-vshj44`), la música y los efectos (sin pedir), y que la persona lo vea. Mientras, el cartel de arriba
+Falta además el mar definitivo y la boya (`P-vshj44`), y la música, los efectos y el ambiente de mar (`P-684xy2`). La persona aprobó el vídeo entero y la miniatura el 1-01 (Q-99, Q-100). Mientras, el cartel de arriba
 a la derecha dice qué es provisional.
 
 ## Cómo se hace
@@ -34,3 +34,10 @@ a la derecha dice qué es provisional.
 | «Funciona en Linux y no necesita conexió—» y «…conexión.» | las dos grabaciones de `pruebas/`, la segunda frase de la pareja real de galivelop-voice-generator |
 | «5 de 24» y «17 de 24» | las 48 lecturas vueltas a pasar por el filtro el 2027-01-01: `video/criba.txt`. Cortes, tono y clics, de ahí; la nota de calidad de las semillas 7 y 11 está aparte (`parejas/verif/` de voice), así que contar líneas del archivo no da el total: lo cuenta y lo exige `datos.py`. Falta DNSMOS en todas. Los mismos números que dio galivelop-voice-generator |
 | Las siete que fallan ahora lo hacen por clics | la misma criba |
+
+## Miniatura (1-01)
+
+`media/miniatura.jpg`, sacada de `video/miniatura.html` con `node scripts/miniatura.mjs es=<pieza>`; sin fallos ni avisos. Es la elegida,
+con la palabra que suena ahora («conexió—» y «conexión.») y las ondas de esa palabra en cada grabación. La bajada al agua es un remate
+dibujado, como en el vídeo. Lector nuevo, a tamaño de móvil: 4 de 5 sin el título y 5 con él; el mar y la palabra «conexión» le hicieron
+dudar un momento. Aprobada (Q-100).

@@ -77,9 +77,21 @@ Gorhorn hacia el horizonte (en `tarkor-3`, de derecha a izquierda), sin cortes. 
 | 135,7-141,6 | El enemigo con nombre | La silueta de un orco, lejos, encorvado y herido. Pasan tres ráfagas: tras cada una está más cerca, y en la última, erguido, con armadura y los ojos encendidos | La tercera ráfaga tapa el cuadro |
 | 141,6-144,4 | Puede que lo lamente | Se aclara: Gorhorn sentado, de espaldas a la silueta, que ya es enorme | El golpe del eco, a negro |
 
+**Luz (1-01, la persona: «lo pones todo en rojo de forma plena, sin graduarlo»).** Un sol que se pone tras la tormenta: ocre, sombra
+fría de la nube, ámbar con «Verdugo», brasa en el horizonte con las huellas y rojo profundo solo con el enemigo fuerte. El rojo nace en
+el horizonte y en los bordes; piel, cuero y roca conservan su color. Nunca un tinte sobre todo el cuadro.
+
+**El enemigo** lo pinta galivelop-image-generator con el acabado de Gorhorn, sin cuernos; la persona elige entre 2 o 3 diseños. Viaje de
+cámara, aprobado (Q-98). «Verdugo» se lee al menos 2 s y solo la tercera ráfaga tapa el cuadro.
+
 **Qué hace falta.** De galivelop-image-generator: el fondo y la pared de `tarkor-3`, más anchos; Gorhorn sentado, cabizbajo; las huellas, y el enemigo en dos poses.
 De galivelop-anime-generator: la cabeza que se levanta, la sombra, las ráfagas y el nombre que se graba y se raja. Gorhorn herido es el dibujo 4 de
 `P-qdc5py` (12 de enero como pronto); si no llega, quedan solo las huellas. Con el sí a la propuesta: primero un boceto en movimiento con lo que hay,
 para juzgar el viaje de cámara, y después los encargos.
 
 **En el resto del vídeo:** las escenas 7 y 8 tienen seis y cinco planos a corte; se rehacen con la misma regla, que vale para todos los vídeos con dibujos o escenas (Q-96, a).
+
+**La luz va pintada, no puesta encima (persona, 1-01).** Los tres tratamientos por código (`pruebas/escena-9-v2/media/hoja-3-tratamientos.jpg`) quedan descartados: quitan calidad al
+dibujo. Además, las capas de pared y Gorhorn, apiladas, dejan un cerco oscuro que el original no tiene (`hoja-borde-capas.jpg`). Desde ahora: Gorhorn y la roca, una sola
+imagen, el original entero; y la misma escena pintada por gvig con cuatro luces (ocre, nube, ámbar y brasa), con un fundido lento de una a otra. Primero, una prueba de la luz de
+brasa para ver si el dibujo se queda en su sitio (`P-d9wve2`, 4-01, sin confirmar). De los párrafos anteriores queda el orden de las luces, no la forma de hacerlas.
