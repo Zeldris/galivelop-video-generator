@@ -1,6 +1,7 @@
-# La app (GVV-56)
+# GVVideo, la app (GVV-56)
 
-> **Estado:** borrador 1 (2026-12-31). La base viene de la persona (D-18); lo marcado «propuesta» espera su sí. Nada de esto está programado.
+> **Estado:** borrador 2 (2027-01-01). La base viene de la persona (D-18) y lo de «Decidido» tiene su sí; lo marcado «propuesta» se concreta en el
+> diseño del mando. Nada de esto está programado.
 
 ## La idea base, común a los generadores
 
@@ -12,6 +13,13 @@ Lo que ha pedido la persona el 2026-12-31. También se pide a música (`P-0j9ae4
 4. **Peticiones a la vista:** las que llegan y las que se hacen, en qué punto está cada una, y gestionarlas desde la app.
 5. **Trabajo en la propia app:** editar el encargo, ver los resultados, rechazar uno y pedir modificaciones.
 6. **Validar con nota:** cuánto cumple el resultado lo que se pidió, la marca y las demás reglas.
+
+## Decidido por la persona (2027-01-01, Q-84 a Q-87)
+
+- **Se llama GVVideo**; su orden es `gvvideo`.
+- **Primero, el mando:** peticiones, en qué punto está cada pieza, guiones y escenas, con aprobar, rechazar y pedir cambios. Justo después, el montaje a mano.
+- **Se abre en el navegador**, desde un icono. La ventana propia puede venir luego sin rehacer lo de debajo.
+- **La nota:** un script comprueba lo medible, el agente propone una nota con sus motivos y la que vale es la de la persona.
 
 ## Lo propio de esta app
 
@@ -30,8 +38,8 @@ Lo que ha pedido la persona el 2026-12-31. También se pide a música (`P-0j9ae4
 - **Comunicación por `gvsd`, desde la app.** Hoy lo usa el agente a mano. Sin `gvsd` instalado, las piezas se añaden desde una carpeta y el vídeo se
   guarda en otra. Aceptar o rechazar una petición sigue siendo de la persona.
 - **Estado legible por las demás apps:** un formato con versión, como el `gvig.status/1` de galivelop-image-generator, que crece sin romper lo anterior.
-- **Validar en tres capas:** lo medible lo comprueba un script (duración, volumen, contraste, piezas que faltan, cada punto de la petición); un agente
-  puede señalar fallos; la nota que vale es la de la persona. En galivelop-image-generator la nota automática no distinguía lo bueno de lo malo.
+- **Lo medible de la nota:** duración, volumen, contraste, piezas que faltan y cada punto de la petición. En galivelop-image-generator la nota
+  automática no distinguía lo bueno de lo malo: por eso decide la persona.
 - **Nada atado a este equipo:** rutas, marca, modelos y generadores se configuran.
 
 ## Qué hay ya hecho y sirve
@@ -42,6 +50,6 @@ Falta: la capa común, las pantallas, la bandeja, `gvsd` desde la app, el montaj
 De galivelop-image-generator se copia: una sola capa para órdenes e interfaz, servicio local que se enciende cuando hace falta, `doctor` que dice qué falta e
 instalación en la carpeta de la persona. **No lo tiene, y se diseña nuevo:** `gvsd` dentro de la app y la nota de «cumple el pedido».
 
-## Preguntas abiertas
+## Siguiente paso
 
-Q-84 a Q-87, en [`docs/questions.md`](../questions.md): por dónde se empieza, la interfaz, la nota y el nombre.
+Diseñar el mando: qué pantallas tiene, qué se hace en cada una y de dónde sale cada dato, con un prototipo que la persona pueda tocar antes de programar.
