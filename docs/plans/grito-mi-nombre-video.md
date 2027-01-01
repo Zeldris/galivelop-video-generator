@@ -60,7 +60,7 @@ Tomas en `~/Desktop/images-social/galivelop/Tarkor/2027-01/`; las del eco, en `W
 |---|---|---|
 | 1 | `entrega/clip-es.mp4` (48,7 s): se escribe la frase y se pulsa | Montarla de cerca |
 | 2 | el mismo clip, o el de espera recortada (13,8 s) | Montar el texto y el rótulo; qué se ve en los 5,9 s de silencio |
-| 3 | Hondonada en 4 capas, niño de espaldas, fondo, suelo y niño de pie nuevos | Clips de tormenta, caída y grito (`P-ty62py`, 6 de enero); el grito (`P-r2m3vz`) |
+| 3 | Hondonada en 4 capas, niño de espaldas, fondo, suelo y niño de pie nuevos | Tormenta, montada (1-01). Clip de la caída y el grito (`P-ty62py`), sin fecha segura: espera las poses del niño |
 | 4 | Gorhorn hoy en 3 capas, pelo con viento, primeros planos de cara y mano | Hacha y tótem de cerca (prometidos para el 7 de enero) |
 | 5 | `partida/toma-7-8-jauria.mp4`, montada en la v2 | Nada; mejorar la pantalla sostenida |
 | 6 | `partida/toma-6-tirada.mp4` (90,1 s): falla, 9 contra 15 | Montarla; la herida que cuenta el narrador no se destaca |
