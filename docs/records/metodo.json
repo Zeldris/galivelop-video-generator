@@ -169,6 +169,13 @@
       "decided": "2027-01-01",
       "rule": "Un personaje se recorta de su fondo solo si se mueve aparte; si no, se usa el dibujo entero. Todo recorte se compara a tamaño real con el original antes de montar: sin cerco oscuro ni claro",
       "why": "las capas apiladas dejaban un cerco oscuro alrededor de Gorhorn que el original no tiene"
+    },
+    {
+      "id": "C-18",
+      "date": "2027-01-01",
+      "piece": "tarkor/2026-12-31/01-grito-mi-nombre-entero",
+      "said": "«¿va todo rapidísimo?»; los zooms y las transiciones dentro de una imagen «quedan bastante mal»: cree que el zoom solo vale con imágenes de altísima calidad, porque en estas se ve granulado y otras cosas que de lejos no; hay que darle unas vueltas (1-01, tras ver los dados de la 6 y la 8)",
+      "kind": null
     }
   ]
 }

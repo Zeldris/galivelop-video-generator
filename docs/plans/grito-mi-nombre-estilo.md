@@ -95,3 +95,29 @@ para juzgar el viaje de cámara, y después los encargos.
 dibujo. Además, las capas de pared y Gorhorn, apiladas, dejan un cerco oscuro que el original no tiene (`hoja-borde-capas.jpg`). Desde ahora: Gorhorn y la roca, una sola
 imagen, el original entero; y la misma escena pintada por gvig con cuatro luces (ocre, nube, ámbar y brasa), con un fundido lento de una a otra. Primero, una prueba de la luz de
 brasa para ver si el dibujo se queda en su sitio (`P-d9wve2`, 4-01, sin confirmar). De los párrafos anteriores queda el orden de las luces, no la forma de hacerlas.
+
+## Ritmo y zoom (propuesta del 2027-01-01, sin aprobar: Q-105)
+
+La persona, al ver los dados montados en las escenas 6 y 8 (C-18): va demasiado rápido, y los zooms dentro de una imagen quedan mal porque enseñan el granulado.
+
+**Medido en el vídeo entero** (cada cuarto de segundo) y en los dibujos:
+
+- Los dibujos de Gorhorn miden 2688 px de ancho, pero reducidos a 1344 y vueltos a ampliar quedan casi iguales (PSNR de 50 a 55 dB): su detalle real ronda la mitad. A pantalla
+  completa (1920) ya van justos; con la cámara dentro se ven al doble de lo que dan, y en el final viejo de la 9, al triple. El Aullador sí tiene detalle hasta sus 1898 px, y se amplía 1,3 veces.
+- Las tomas de la partida (2560 px) se amplían hasta 1,3 veces.
+- La escena 8 tiene 11 planos en 20 segundos (1,8 s de media); la 6, 4 en 13, con dos cambios de encuadre dentro de la misma toma. La 7, 5 en 19, alternando las mismas dos imágenes.
+
+**Propuesta:**
+
+1. El dibujo se ve entero y la cámara no entra en él. Lo que da vida es lo que se mueve delante y detrás: arena, polvo, luz.
+2. Un primer plano se pide dibujado como primer plano; no se recorta de uno general.
+3. Cada imagen sale una vez y con un solo encuadre; no se funde consigo misma.
+4. La partida real, con encuadre fijo y sin pasar de su tamaño.
+5. Cada plano, 3 segundos o más. La voz y los 176 s no cambian: se quitan planos.
+
+| Escena | Queda así |
+|---|---|
+| 6 (4 planos → 3) | Se escribe «mato al monstruo» (73,8-79,0) · cae el dado (79,0-82,6) · la partida cuenta lo que pasa (82,6-86,9). Sale la cara de Gorhorn |
+| 8 (11 planos → 5) | La respuesta de la partida (106-109,8) · el Aullador, entero (109,8-113,1) · mapa, aviso y elección, seguidos (113,1-118,2) · los dos dados, con la ráfaga (118,2-122,3) · la Hondonada (122,3-125,9), sin aros |
+
+La 7 y las demás se revisan igual después, si la 6 y la 8 convencen.

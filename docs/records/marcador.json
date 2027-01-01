@@ -82,6 +82,22 @@
       "grade": null,
       "improve": "",
       "render_seconds": null
+    },
+    {
+      "pieces": [
+        "tarkor/2026-12-31/01-grito-mi-nombre-entero"
+      ],
+      "rounds": [
+        {
+          "date": "2027-01-01",
+          "asked": "Va demasiado rápido, y los zooms dentro de las imágenes enseñan granulado: replantearlos"
+        }
+      ],
+      "approved": null,
+      "classes": [],
+      "grade": null,
+      "improve": "",
+      "render_seconds": null
     }
   ]
 }
