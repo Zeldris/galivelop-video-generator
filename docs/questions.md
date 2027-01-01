@@ -783,3 +783,45 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: a: se entiende al leerlo y no se confunde con gvvg, el de voces; fijarlo ya evita el cambio de nombre que tuvo que hacer gvig
 - Answer: a, se llama GVVideo
 - Answered: 2027-01-01
+
+## Q-88
+- Refs: GVV-56
+- Status: open
+- Asked: 2027-01-01
+- Question: En GVVideo, si cambias el guion de una escena, ¿tiene que volver a aprobarlo quien pidió el vídeo?
+- Recommendation: avisarle siempre y esperar su sí solo si cambia lo que dice la voz o el rótulo
+
+## Q-89
+- Refs: GVV-56
+- Status: open
+- Asked: 2027-01-01
+- Question: En la pantalla de validar, ¿hace falta contestar sí o no a cada punto, o basta con tu nota?
+- Recommendation: opcional: lo obligatorio es la nota
+
+## Q-90
+- Refs: GVV-56
+- Status: open
+- Asked: 2027-01-01
+- Question: ¿Se puede aprobar un vídeo aunque falle algo medido, por ejemplo que dure más de lo pedido?
+- Recommendation: sí, avisando y dejándolo apuntado
+
+## Q-91
+- Refs: GVV-56
+- Status: open
+- Asked: 2027-01-01
+- Question: ¿Rechazar una escena es distinto de pedir un cambio?
+- Recommendation: sí: el cambio retoca la escena; el rechazo pide otra idea
+
+## Q-92
+- Refs: GVV-56
+- Status: open
+- Asked: 2027-01-01
+- Question: ¿El color de GVVideo es el naranja c2410c del prototipo?
+- Recommendation: sí: no lo usa ninguna otra app de la familia
+
+## Q-93
+- Refs: GVV-43
+- Status: open
+- Asked: 2027-01-01
+- Question: Oye content/proyectos/galivelop-voice-generator/2026-12-27/01-la-misma-voz/pruebas/pareja-para-oir.wav (6 s: primero la de antes, luego la de ahora; solo la segunda frase). ¿Vale para las escenas 2 y 5? a) sí; b) no, prefiero la frase entera aunque el vídeo dure 8 s más.
+- Recommendation: a, si en la de antes se nota que «conexión» se queda a medias y en la de ahora no

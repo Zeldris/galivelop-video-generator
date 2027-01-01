@@ -1,1 +1,11 @@
-{"files": ["voz/antes-2.wav", "voz/ahora.wav"]}
+{
+ "files": [
+  "voz/linea-01.wav",
+  "voz/linea-02.wav",
+  "voz/linea-03.wav",
+  "voz/linea-04.wav",
+  "voz/linea-05.wav"
+ ],
+ "maxGap": 6,
+ "why": "En los huecos de más de 2 s van las grabaciones de antes y de ahora (escenas 2 y 5), por montar."
+}

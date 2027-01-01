@@ -1,6 +1,6 @@
 # GVVideo, la app (GVV-56)
 
-> **Estado:** borrador 2 (2027-01-01). La base viene de la persona (D-18) y lo de «Decidido» tiene su sí; lo marcado «propuesta» se concreta en el
+> **Estado:** borrador 3 (2027-01-01). La base viene de la persona (D-18) y lo de «Decidido» tiene su sí; lo marcado «propuesta» se concreta en el
 > diseño del mando. Nada de esto está programado.
 
 ## La idea base, común a los generadores
@@ -18,7 +18,8 @@ Lo que ha pedido la persona el 2026-12-31. También se pide a música (`P-0j9ae4
 
 - **Se llama GVVideo**; su orden es `gvvideo`.
 - **Primero, el mando:** peticiones, en qué punto está cada pieza, guiones y escenas, con aprobar, rechazar y pedir cambios. Justo después, el montaje a mano.
-- **Se abre en el navegador**, desde un icono. La ventana propia puede venir luego sin rehacer lo de debajo.
+- **App e instalador, hechos con Freya**, como las demás apps de Galivelop (D-19; sustituye a «en el navegador», Q-85). Los dos AppImage van a la
+  carpeta de apps del taller.
 - **La nota:** un script comprueba lo medible, el agente propone una nota con sus motivos y la que vale es la de la persona.
 
 ## Lo propio de esta app
@@ -42,6 +43,27 @@ Lo que ha pedido la persona el 2026-12-31. También se pide a música (`P-0j9ae4
   automática no distinguía lo bueno de lo malo: por eso decide la persona.
 - **Nada atado a este equipo:** rutas, marca, modelos y generadores se configuran.
 
+## Ventana e instalador (propuesta)
+
+Contado a la persona el 2027-01-01, sin objeción suya. Sale de leer las otras apps del taller.
+
+- **La ventana** es de Freya 0.4 con `freya-webview` y enseña el panel, que es una web local, como hace galivelop-social-manage. En Freya 0.5 ese
+  componente no existe: habría que dibujar el mando y el montaje a mano con sus piezas nativas.
+- **El motor va aparte.** Las órdenes y los agentes funcionan sin la ventana, y el panel también se puede abrir en un navegador.
+- **El instalador** es de Freya 0.5: mira si están Python, Node, ffmpeg y Chromium, dice qué falta e instala el motor en la carpeta de la persona.
+  Habla por JSON con un instalador en Python, como los de social-manage.
+- **Salen** `GVVideo.AppImage` y `GVVideo-Instalador.AppImage`. La carpeta de destino se configura: no se escribe ninguna ruta de este equipo.
+- **Aprobar se hace sobre imágenes o vídeo sacados con el motor**, nunca sobre la escena dibujada en la ventana: la ventana usa WebKit y el vídeo sale
+  de Chromium, y pueden no verse igual.
+
+Fallos que ya tuvieron las otras apps, para no repetirlos:
+
+- Se compila en una caja con Ubuntu: lo compilado en Arch no arranca en SteamOS.
+- Antes de lanzar Python se limpia el entorno que pone el AppImage.
+- `AppRun` tiene que poder ejecutarlo cualquiera, no solo quien lo compiló.
+- Ubuntu desde la 22.04 no trae `libfuse2` y SteamOS no trae `libappimage`: el instalador lo comprueba y escribe él los iconos.
+- `appimagetool` se usa con su versión fijada.
+
 ## Qué hay ya hecho y sirve
 
 El motor (`video.mjs`: comprobar, fotogramas y render) y los scripts de encargo, plan por escena, voz, imágenes, miniatura, subtítulos, Marcador y Método.
@@ -52,4 +74,5 @@ instalación en la carpeta de la persona. **No lo tiene, y se diseña nuevo:** `
 
 ## Siguiente paso
 
-Diseñar el mando: qué pantallas tiene, qué se hace en cada una y de dónde sale cada dato, con un prototipo que la persona pueda tocar antes de programar.
+**Hecho el 1-01, por ver:** el prototipo del mando, `docs/plans/mando/prototipo.html` (se abre con doble clic; «Qué probar» lleva a los cinco recorridos), y
+de dónde sale cada dato, `docs/plans/mando/notas.md`. Después: que la persona lo toque y responda Q-88 a Q-92, y con eso las historias de la primera versión.

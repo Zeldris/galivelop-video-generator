@@ -66,7 +66,7 @@ Tomas en `~/Desktop/images-social/galivelop/Tarkor/2027-01/`; las del eco, en `W
 | 6 | `partida/toma-6-tirada.mp4` (90,1 s): falla, 9 contra 15 | Montarla; la herida que cuenta el narrador no se destaca |
 | 7 | `toma16/` (unos 700 fotogramas): el Aullador en pantalla y la respuesta escribiéndose entera | Montarla. El texto del turno en que aparece no se ve en los fotogramas mirados. El dibujo del Aullador es de otra herramienta: decidir si se rehace |
 | 8 | `partida/toma-7-8-jauria.mp4` (200,8 s): descanso, mapa, jauría y las dos huidas | Montarla: de 200 s a 20, con el rótulo «Partida preparada…» |
-| 9 | `partida/toma-9-titulos.mp4` (12,1 s): sale «Clemente» | **Gorhorn alejándose, herido**: pedido por social-manage para «Ecos de Tarkor» (`P-qdc5py`, dibujo 4, 12 de enero, fecha sin asegurar). «Verdugo» no sale en la toma |
+| 9 | `partida/toma-9-titulos.mp4` (12,1 s): sale «Clemente». **Montada el 1-01** con lo que hay y sin hueco a la vista | Si llega, en lugar de la mano: **Gorhorn alejándose, herido**: pedido por social-manage para «Ecos de Tarkor» (`P-qdc5py`, dibujo 4, 12 de enero, fecha sin asegurar). «Verdugo» no sale en la toma |
 | 10 | Las 4 capas de la Hondonada | La versión en calma se hace aquí; 14,6 s con un solo dibujo piden luz y polvo que cambien |
 | 11 | `toma16/antes.png`: la barra vacía con el Aullador encima, justo lo que dice la voz | El cursor parpadeando y el primer plano se hacen aquí |
 

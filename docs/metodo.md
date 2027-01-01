@@ -29,8 +29,11 @@ Los comentarios y sus reglas están en `docs/records/metodo.json`; cómo cumple 
 |---|---|
 | `general` | todos los vídeos |
 | `proyecto` | las piezas de la misma carpeta de `content/proyectos/` |
-| `pieza` | solo esa |
+| `pieza` | solo esa, con sus carpetas de dentro (`en/`, `bocetos/c/`): cada una con su plan responde en su `metodo.json` |
 | `descartado` | ninguna; queda lo que se dijo |
+
+Si una regla ya decidida se cambia por otra, `clasifica` le da un número nuevo y descarta el anterior: lo que las piezas contestaron a la vieja no
+vale para la nueva. Cambiar solo su clase conserva el número.
 
 Una regla que se pueda medir pasa a ser una comprobación del motor o de `scripts/plan.py`. El script comprueba que hay respuesta, no que sea buena:
 eso lo ve quien revisa el plan.

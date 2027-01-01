@@ -15,7 +15,7 @@ python3 scripts/marcador.py tabla
 
 - **Ronda:** cada vez que la persona, o quien pidió el vídeo, ve un vídeo ya montado (también el mudo) y pide cambios. Una por vez que lo ve, no una
   por cambio. Los cambios al guion gráfico no cuentan: para eso está. Se apunta al recibirlos, antes de tocar nada.
-- **Nota:** al aprobar el vídeo final. Una sola, general, del 1 al 10 y sin decimales. La pone la persona; el agente no la propone.
+- **Nota:** al aprobar el vídeo final. Una sola, general, del 1 al 10 y sin decimales. El agente puede proponer una con sus motivos (Q-87); la que se guarda es la de la persona.
   `--mejorar` guarda en una frase lo que dijo que falta, y se lee antes de empezar el siguiente vídeo. Con `--corrige` se cambia una nota ya puesta; sin él, se rechaza. La fecha de aprobación no cambia,
   las horas de render nunca bajan de lo ya guardado, y se pueden añadir piezas olvidadas que aún no tengan nota.
 - **Varias piezas, un vídeo:** los idiomas y los formatos del mismo montaje van juntos en una sola `nota`. Se suman sus rondas y sus renders, y desde

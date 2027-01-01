@@ -129,3 +129,5 @@ las horas de render. Una Clase es **fuerte** con un 8 o más en dos vídeos segu
 - **D-18** (persona, 2026-12-31; sustituye a D-11 y a Q-40): el repo acaba siendo una **app instalable**, como `galivelop-image-generator`, para
   cualquiera y no solo para los vídeos de la persona. Se usa de tres formas con el mismo resultado: **con agentes, sin ellos y con agentes
   locales**. El diseño es la tarea GVV-56.
+- **D-19** (persona, 2027-01-01): GVVideo lleva **app e instalador hechos con Freya**, como las demás apps del taller, y los dos AppImage van a la
+  carpeta común de apps. Sustituye a abrirse en el navegador (Q-85). Cómo se monta por dentro, en `docs/plans/app.md`.

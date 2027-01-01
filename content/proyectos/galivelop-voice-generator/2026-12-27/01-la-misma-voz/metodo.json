@@ -1,0 +1,6 @@
+{
+  "C-1": "Montaje de las escenas 1, 3, 4 y 6: se mueven el agua, las 48 lecturas (flotan, salen, se hunden, se apagan o se encienden), la onda que habla, la del ejemplo y la cámara. Solo la barra de las escenas 2 y 5, por montar, es un marcador. Falta la boya: entra animada o no entra.",
+  "C-2": "No consta ningún vídeo de referencia de la persona para esta pieza (buscado en docs/questions.md, docs/plans y la carpeta). Se parte de lo que sí aprobó: la muestra de esquemas (Q-56), el enfoque A (Q-65) y la prueba de la onda del 31-12, de la que se toman el cuerpo, el agua y la sílaba que corre por el lomo. Por confirmar con ella si hay otra referencia.",
+  "C-3": "Lleva en pantalla «montaje en curso · mar provisional · falta la boya»; las escenas 2 y 5 dicen «por montar» y esperan guion. No hay música ni efectos. Se enseña como montaje a medias, no como vídeo terminado.",
+  "C-8": "La onda es la prueba que la persona aprobó aquí el 31-12, sin efectos nuevos; las salpicaduras ya estaban en ella. El mar y la boya están pedidos a galivelop-image-generator (P-vshj44). No se dibuja ninguna boya ni efecto de relleno; si hace falta alguno, se pide a galivelop-anime-generator."
+}

@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><base href="../video/"><title>La onda en movimiento: cortada y entera</title><meta name="gw-size" content="1920x1080"><style>
+@font-face{font-family:M;src:url(fonts/JetBrainsMono.ttf);font-weight:100 800}
+*{box-sizing:border-box;margin:0;padding:0;font-variant-ligatures:none!important}
+body{position:relative;width:1920px;height:1080px;overflow:hidden;background:#0d171e;color:#f3efe2;font-family:M}
+canvas{position:absolute;left:0;top:0}
+#world{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
+#band{position:absolute;background:#0d171e;top:128px;height:104px;left:-900px}
+.w{position:absolute;top:128px;font:600 66.667px/104px M;white-space:pre;clip-path:inset(0 -9px)}
+.w i{display:inline-block;font-style:normal}
+#tag{position:absolute;left:0;top:56px;height:76px;padding:0 28px 0 96px;background:#0d171e;font:700 44px/76px M;text-transform:uppercase;letter-spacing:.04em;white-space:pre}
+#tag b{color:#e75485}
+#top{z-index:2}
+#note{z-index:3;position:absolute;right:0;top:0;background:#f3efe2;color:#13212b;font:600 24px/40px M;padding:0 16px}
+</style></head><body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<div id="world"><div id="band"></div></div>
+<canvas id="top" width="1920" height="1080"></canvas>
+<div id="tag" data-read>Grabación · <b id="when">antes</b></div>
+<div id="note">prueba · mar provisional</div>
+<script src="onda.js"></script>
+<script>
+// --- lo que se cambia ------------------------------------------------------
+const MAR = 'img/mar-provisional.webp';   // el definitivo: img/mar.webp (P-vshj44)
+const ANTES = 'antes-2';                  // o 'antes-1'; el mismo nombre va en voices.json, y luego python3 onda.py
+const FIN = 'ter';                        // hasta dónde se escribe la palabra cortada
+
+const D = window.ONDA, C = { acc: '#d9467a', dark: '#8f2148', deep: '#b8335f', ink: '#0d171e', line: '#1d2226', cream: '#f3efe2', ok: '#7fd6a8' };
+const W = 1920, H = 1080, BASE = 690, CW = 40, TALL = 350; // línea de agua, ancho de letra y altura de la voz a pleno nivel
+const $ = (id) => document.getElementById(id), g = $('c').getContext('2d'), top2 = $('top').getContext('2d');
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), mix = (a, b, k) => a + (b - a) * k;
+const ease = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
+const pop = (s) => s <= 0 ? 0 : 1 - Math.exp(-11 * s) * Math.cos(19 * s);
+const noise = (n) => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
+const sea = new Image(); sea.src = MAR;
+
+const words = []; for (const m of D.text.matchAll(/\S+/g)) words.push({ text: m[0], col: m.index });
+const LAST = words.at(-1).col, CUT = LAST + FIN.length, END = D.text.length;
+
+// Caras rectas: de la curva medida quedan los picos y los valles que importan.
+function facets(p, eps) {
+  if (p.length < 3) return p;
+  const a = p[0], b = p.at(-1); let far = 0, at = 0;
+  p.forEach((q, i) => { const d = Math.abs(q.v - (a.v + (b.v - a.v) * (q.c - a.c) / Math.max(1e-6, b.c - a.c))); if (i && i < p.length - 1 && d > far) { far = d; at = i; } });
+  return far > eps ? [...facets(p.slice(0, at + 1), eps).slice(0, -1), ...facets(p.slice(at), eps)] : [a, b];
+}
+function take(name, cut) {
+  const d = D.takes[name], stop = cut ? CUT : END;
+  const keys = [[0, -.6]];
+  words.forEach((w, i) => { keys.push([d.words[i], w.col]); if (i === 1) keys.push([d.pause, w.col + 3.4]); });
+  keys.push([d.end, stop]);
+  const col = (t) => { for (let i = 1; i < keys.length; i++) if (t <= keys[i][0]) { const [a, b] = [keys[i - 1], keys[i]]; return mix(a[1], b[1], clamp((t - a[0]) / (b[0] - a[0]))); } return stop; };
+  const level = (t) => { const x = t * D.rate, i = Math.floor(x); return t < 0 || t > d.end + (cut ? 0 : .15) ? 0 : mix(d.level[i] ?? 0, d.level[i + 1] ?? 0, x - i); };
+  const raw = []; for (let t = d.words[0] - .03; t < d.end - (cut ? .012 : 0); t += 1 / D.rate) raw.push({ t, c: col(t), v: level(t) });
+  let v = facets(raw, .05);
+  if (!cut) v = [...v, ...[[.8, .11], [1.7, .13], [2.5, .05], [3.4, .03]].map(([c, l], i) => ({ t: d.end + .02 + i * .07, c: END + c, v: l }))];
+  // sílabas: los picos, que salpican
+  const beats = v.filter((p, i) => i && i < v.length - 1 && p.v > .5 && p.v >= v[i - 1].v && p.v >= v[i + 1].v);
+  return { ...d, cut, col, level, v, beats, at: cut ? D.start.antes : D.start.ahora };
+}
+const A = take(ANTES, true), B = take('ahora', false), SWAP = D.start.ahora - .05; // aquí cambia la escena, tapada por el plano
+
+for (const [i, w] of words.entries()) {
+  const e = document.createElement('div'); e.className = 'w'; e.style.left = w.col * CW + 'px'; e.innerHTML = '<i></i>'; $('world').append(e); w.el = e; w.in = e.firstChild;
+  if (i >= words.length - 3) e.dataset.read = '';
+}
+
+// --- el agua ---------------------------------------------------------------
+const depth = (y) => .86 + .14 * y / BASE;
+function water(t, cam) {
+  const z = 1.12 * (1 + (cam.s - 1) * .5), w = sea.width * z * W / sea.width, k = sea.height / H;
+  for (let y = 0; y < H; y += 3) {
+    const far = y / H, sway = (2 + 7 * far) * Math.sin(y * .021 / (.35 + far) + t * 1.5) + 3 * far * Math.sin(y * .09 - t * 2.3);
+    const src = clamp(BASE + (y - BASE) / z + (1 + 3.5 * far) * Math.sin(y * .03 / (.4 + far) - t * 1.9), 0, H - 4);
+    let x = (-cam.x * cam.s * depth(y) + sway - 60) % (2 * w); if (x > 0) x -= 2 * w;
+    for (let n = 0; x < W; x += w, n++) {
+      if (x + w <= 0) continue;
+      g.save(); if (n % 2) { g.translate(x + w, 0); g.scale(-1, 1); } else g.translate(x, 0);
+      g.drawImage(sea, 0, src * k, sea.width, 3 * k, 0, y, w + 1, 3.5); g.restore();
+    }
+  }
+}
+
+// --- el cuerpo -------------------------------------------------------------
+// Dónde está cada punto del lomo en el segundo s de su grabación.
+function pose(k, s, t) {
+  const head = k.col(s), over = s - k.end, still = k.cut && over > 0;
+  const hurt = still ? .87 + .13 * Math.exp(-9 * over) * Math.cos(17 * over) : 1; // se encoge y se queda quieta
+  const rest = !k.cut && over > 0 ? ease(over / 1.15) : 0;            // se posa: suelta el aire
+  const pts = [];
+  const put = (c, v, born) => {
+    const d = Math.max(0, head - c), age = s - born;
+    const wave = still ? 0 : k.level(s - .02 - d / 26) * Math.exp(-d / 13);      // la sílaba que suena recorre el lomo
+    const calm = still ? 0 : .035 * Math.sin(t * 2.6 - c * .22);
+    const grow = 1 - .5 * Math.exp(-9 * age) * Math.cos(17 * age);
+    const up = v * TALL * grow * (.8 + .26 * wave + calm) * hurt * (1 - rest * (.34 + .5 * Math.exp(-d / 5)));
+    const jolt = still ? -30 * Math.exp(-6 * over) * Math.sin(21 * over) * Math.exp(-d / 7) - 7 * (1 - Math.exp(-8 * over)) * Math.exp(-d / 7) : 0;
+    pts.push([c * CW + up * .13 * wave + jolt, BASE - up, d]);
+  };
+  for (const p of k.v) if (p.t <= s) put(p.c, p.v, p.t);
+  if (!pts.length) return null;
+  const speaking = s < k.end;
+  if (speaking || k.cut) put(head, k.level(Math.min(s, k.end - .035)), Math.min(s, k.end) - .12);
+  const first = pts[0], last = pts.at(-1);
+  const face = still ? { x: last[0], y: last[1] } : null;
+  const sink = 5 + 4 * Math.sin(t * 1.9) * (still ? .25 : 1) + (rest ? 16 * ease(over / 1.1) : 0) + (still ? 9 * (1 - Math.exp(-7 * over) * Math.cos(14 * over)) : 0);
+  const line = [[first[0] - 26, BASE], ...pts, ...(face ? [] : [[last[0] + (speaking ? 26 + 34 * k.level(s) : 26), BASE]])].map(([x, y]) => [x, y + sink]);
+  return { line, face, sink, tip: line.at(-1)[0], over };
+}
+const path = (q, p) => { q.beginPath(); p.forEach(([x, y], i) => i ? q.lineTo(x, y) : q.moveTo(x, y)); q.closePath(); };
+function paint(q, p, fill, stroke, width) { path(q, p); q.fillStyle = fill; q.fill(); if (width) { q.strokeStyle = stroke; q.lineWidth = width; q.stroke(); } }
+
+const spare = document.createElement('canvas'); spare.width = W; spare.height = 420; const r = spare.getContext('2d');
+function reflection(b, t, cam) {
+  r.setTransform(1, 0, 0, 1, 0, 0); r.clearRect(0, 0, W, 420);
+  const X = (x) => (x - cam.x) * cam.s, Y = (y) => (BASE - y) * .62 * cam.s;
+  const m = [...b.line, [b.tip, BASE]].map(([x, y]) => [X(x + (BASE - y) * .1), Y(y)]);
+  paint(r, m, '#4a1a38'); 
+  if (b.face) paint(r, [[X(b.face.x), 0], [X(b.face.x), Y(b.face.y)], [X(b.face.x + 34), Y(b.face.y - 20)], [X(b.face.x + 34), 0]], C.cream);
+  for (let y = 0; y < 300; y += 3) { // se rompe más cuanto más lejos del cuerpo
+    g.globalAlpha = .62 * (1 - y / 320) * (Math.sin(y * .32 - t * 5) > .72 - y / 900 ? .35 : 1);
+    g.drawImage(spare, 0, y, W, 3, (2 + y * .07) * Math.sin(y * .13 + t * 4.2), BASE + y, W, 3);
+  }
+  g.globalAlpha = 1;
+}
+function rings(k, s) { // cada sílaba empuja el agua
+  const list = k.beats.map((p) => [p.c * CW, s - p.t, p.v]);
+  if (s > k.end) list.push(...(k.cut ? [[CUT * CW, s - k.end, 1.5], [CUT * CW, s - k.end - .22, 1.1]] : [[END * CW + 60, s - k.end - .15, 1.5], [END * CW + 60, s - k.end - .5, 1.3]]));
+  g.lineCap = 'butt';
+  for (const [x, age, v] of list) {
+    if (age <= 0 || age > 1.7) continue;
+    const R = 30 + 270 * v * (1 - Math.exp(-1.6 * age));
+    g.strokeStyle = C.cream; g.globalAlpha = .75 * (1 - age / 1.7); g.lineWidth = 7 - 2.4 * age;
+    g.setLineDash([R * .5, R * .09, R * .22, R * .13]);
+    g.beginPath(); g.ellipse(x, BASE + 4, R, R * .24, 0, .06, Math.PI - .06); g.stroke();
+  }
+  g.setLineDash([]); g.globalAlpha = 1;
+}
+function drops(k, s) {
+  for (const [n, p] of k.beats.entries()) for (let i = 0; i < 5; i++) {
+    const age = s - p.t + .03; if (age < 0 || age > .62) continue;
+    const a = noise(n * 9 + i), b = noise(n * 9 + i + 40), x = p.c * CW + 34 + (a * 150 + 20) * age * 1.6, y = BASE - (200 + 240 * b) * p.v * age + 760 * age * age, z = 7 + 9 * a;
+    if (y < BASE) paint(g, [[x, y - z], [x + z * .7, y], [x, y + z], [x - z * .7, y]], C.cream, C.line, 1.5);
+  }
+}
+function body(b) {
+  const L = b.line, ex = 27, ey = -17;
+  g.save(); g.beginPath(); g.rect(-4000, -2000, 9000, 2000 + BASE + 2); g.clip(); g.lineJoin = 'bevel';
+  for (let i = 0; i < L.length - 1; i++) {
+    const [p, q] = [L[i], L[i + 1]];
+    paint(g, [p, q, [q[0] + ex, q[1] + ey], [p[0] + ex, p[1] + ey]], q[1] > p[1] ? C.dark : C.deep, C.line, 3);
+  }
+  if (b.face) { const { x } = b.face, y = b.face.y + b.sink; paint(g, [[x, BASE + 9], [x, y], [x + 62, y - 39], [x + 62, BASE + 9]], C.cream, C.line, 5); }
+  g.lineJoin = 'miter'; g.miterLimit = 3;
+  const skin = [...L, [b.tip, BASE + 40], [L[0][0], BASE + 40]];
+  paint(g, skin, C.acc); path(g, skin); g.save(); g.clip();
+  // planos en sombra a la derecha de cada pico y rayado de grabado, para que tenga volumen
+  for (let i = 1; i < L.length - 1; i++) {
+    const [o, p, q] = [L[i - 1], L[i], L[i + 1]], h = BASE - p[1];
+    if (h < 26) continue;
+    if (p[1] <= o[1] && p[1] < q[1]) paint(g, [p, q, [mix(p[0], q[0], .62), BASE + 9], [mix(p[0], q[0], .12) - h * .05, mix(p[1], BASE, .62)]], C.deep);
+    g.strokeStyle = C.dark; g.lineWidth = 3; g.beginPath();
+    for (let n = 0; n < 3; n++) { const x = p[0] - 9 + n * 11, y = p[1] + h * (.2 + .1 * n); g.moveTo(x, y); g.lineTo(x - h * .05, y + h * (.36 - .08 * n)); }
+    g.stroke();
+  }
+  g.restore(); path(g, skin); g.strokeStyle = C.line; g.lineWidth = 6; g.stroke(); g.restore();
+}
+function foam(b, t) {
+  g.strokeStyle = C.cream; g.lineWidth = 5; g.lineJoin = 'round'; g.beginPath();
+  for (let x = b.line[0][0] - 14; x <= b.tip + (b.face ? 60 : 14); x += 13) { const y = BASE + 3 + 3.2 * Math.sin(x * .05 + t * 4) + 2 * Math.sin(x * .13 - t * 6); g.lineTo(x, y); }
+  g.stroke();
+}
+
+// --- marcas ----------------------------------------------------------------
+function mark(q, x, y, s, k, good) {
+  if (k <= 0) return; q.save(); q.translate(x, y); q.scale(k, k); q.fillStyle = C.ink; q.fillRect(-s, -s, 2 * s, 2 * s);
+  q.strokeStyle = good ? C.ok : C.cream; q.lineWidth = s * .3; q.beginPath();
+  if (good) { q.moveTo(-s * .55, 0); q.lineTo(-s * .12, s * .45); q.lineTo(s * .58, -s * .45); } else { q.moveTo(-s * .5, -s * .5); q.lineTo(s * .5, s * .5); q.moveTo(s * .5, -s * .5); q.lineTo(-s * .5, s * .5); }
+  q.stroke(); q.restore();
+}
+const REACH = (END + 3.4) * CW; // hasta donde tenía que llegar
+function camera(k, s) { // el mismo final en las dos: el corte, a la misma altura del encuadre
+  const m = ease((s - .75) / (k.words.at(-1) + .1 - .75)), z = mix(1, 1.16, ease((s - .6) / (k.words.at(-1) + .1 - .6)));
+  return { x: mix(-150, 24.2 * CW, m), s: z };
+}
+function scene(k, t) {
+  const s = t - k.at, cam = camera(k, s), b = pose(k, s, t), over = s - k.end;
+  g.setTransform(1, 0, 0, 1, 0, 0); water(t, cam);
+  if (b) { g.setTransform(1, 0, 0, 1, 0, 0); g.save(); g.translate(0, BASE); g.scale(1, 1); g.translate(0, -BASE); reflection(b, t, cam); g.restore(); }
+  const place = (q) => q.setTransform(cam.s, 0, 0, cam.s, -cam.x * cam.s, BASE * (1 - cam.s));
+  place(g); rings(k, s);
+  if (b) { drops(k, s); body(b); foam(b, t); }
+  top2.setTransform(1, 0, 0, 1, 0, 0); top2.clearRect(0, 0, W, H); place(top2);
+  top2.strokeStyle = C.cream; top2.lineWidth = 6;
+  if (k.cut && over > 0) {
+    const x0 = b.face.x + 88, x1 = mix(x0, REACH, ease((over - .25) / .45));
+    if (over > .25) { top2.setLineDash([20, 17]); top2.beginPath(); top2.moveTo(x0, BASE); top2.lineTo(x1, BASE); top2.stroke(); top2.setLineDash([]); }
+    if (over > .66) { top2.beginPath(); top2.moveTo(REACH, BASE - 40); top2.lineTo(REACH, BASE + 40); top2.stroke(); }
+    if (over < .2) { top2.globalAlpha = 1 - over / .2; top2.lineWidth = 16 * (1 - over / .2) + 2; top2.beginPath(); top2.moveTo(CUT * CW + 31, -100); top2.lineTo(CUT * CW + 31, BASE + 8); top2.stroke(); top2.globalAlpha = 1; }
+    mark(top2, CUT * CW + 31, BASE - TALL - 22, 36, pop(over - .1), false);
+  }
+  if (!k.cut) { // la raya de antes: se aparta cuando la voz la cruza y vuelve a su sitio
+    const x = CUT * CW + 31, hit = s - k.v.find((p) => p.c >= CUT).t, push = hit > 0 ? 34 * Math.exp(-4.5 * hit) * Math.sin(15 * hit) : 0;
+    top2.setLineDash([20, 17]); top2.beginPath(); top2.moveTo(x, BASE - TALL + 24); top2.quadraticCurveTo(x + push * 2, BASE - 120, x, BASE + 84); top2.stroke(); top2.setLineDash([]);
+    mark(top2, REACH - 6, BASE - 100, 42, pop(over - .55), true);
+  }
+  // la frase, palabra a palabra
+  $('world').style.transform = `translate(${-cam.x * cam.s}px,${BASE}px) scale(${cam.s})`;
+  let right = -900;
+  words.forEach((w, i) => {
+    const a = s - k.words[i], text = k.cut && i === words.length - 1 ? FIN : w.text;
+    w.in.textContent = text; w.el.style.visibility = a >= 0 ? 'visible' : 'hidden';
+    w.in.style.transform = `translateY(${34 * Math.exp(-22 * Math.max(0, a))}px)`;
+    if (a >= 0) right = (w.col + text.length) * CW + 24;
+  });
+  $('band').style.width = right + 900 + 'px'; $('band').style.visibility = s >= k.words[0] ? 'visible' : 'hidden';
+  $('when').textContent = k.cut ? 'antes' : 'ahora';
+}
+window.video = { duration: D.total, poster: D.start.antes + A.end + 1, seek(t) {
+  scene(t < SWAP ? A : B, t);
+  const p = (t - SWAP + .27) / .54; // el plano que tapa el cambio
+  if (p > 0 && p < 1) { top2.setTransform(1, 0, 0, 1, 0, 0); const e = p < .5 ? ease(p * 2) : 1, o = p < .5 ? 0 : ease(p * 2 - 1), l = mix(-420, W, o), q = mix(-420, W, e);
+    paint(top2, [[l + 420, 0], [q + 420, 0], [q, H], [l, H]], '#ce3c71'); }
+} };
+sea.decode().then(() => window.video.seek(window.video.poster));
+</script></body></html>

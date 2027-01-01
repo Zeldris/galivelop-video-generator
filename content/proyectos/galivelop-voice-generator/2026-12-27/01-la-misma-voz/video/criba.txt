@@ -1,0 +1,48 @@
+NO   parejas-A-mas-dato-s13                                    — vaivén de tono 3.44 st > 3.4 (inicio); sin DNSMOS
+NO   parejas-A-mas-dato-s21                                    — cortes: trunc_end@8.24s; sin DNSMOS
+NO   parejas-A-mas-dato-s23                                    — cortes: abrupt@8.702s; tono 200 Hz fuera de 172-196 (inicio); vaivén de tono 4.05 st > 3.4 (inicio); sin DNSMOS
+NO   parejas-A-mas-dato-s29                                    — sin DNSMOS
+NO   parejas-A-mas-dato-s3                                     — NISQA mos:media 4.24<4.35, dis:media 3.46<4.13; sin DNSMOS
+NO   parejas-A-mas-dato-s5                                     — tono 200 Hz fuera de 172-196 (inicio); vaivén de tono 4.32 st > 3.4 (inicio); sin DNSMOS
+NO   parejas-A-mas-guia-s13                                    — cortes: click@4.564s, abrupt@9.312s; sin DNSMOS
+NO   parejas-A-mas-guia-s21                                    — cortes: trunc_end@9.6s; vaivén de tono 3.40 st > 3.4 (inicio); sin DNSMOS
+NO   parejas-A-mas-guia-s23                                    — cortes: abrupt@10.172s; sin DNSMOS
+NO   parejas-A-mas-guia-s29                                    — cortes: abrupt@8.901s; sin DNSMOS
+NO   parejas-A-mas-guia-s3                                     — cortes: abrupt@9.589s; tono 200 Hz fuera de 172-196 (inicio); vaivén de tono 3.61 st > 3.4 (inicio); sin DNSMOS
+NO   parejas-A-mas-guia-s5                                     — cortes: click@0.394s, abrupt@8.662s; sin DNSMOS
+NO   parejas-A-mas-narra-s13                                   — sin DNSMOS
+NO   parejas-A-mas-narra-s21                                   — cortes: abrupt@10.51s; NISQA dis:media 4.10<4.13; sin DNSMOS
+NO   parejas-A-mas-narra-s23                                   — cortes: click@9.288s; NISQA mos:media 4.09<4.35, dis:media 4.11<4.13, col:media 4.13<4.25; sin DNSMOS
+NO   parejas-A-mas-narra-s29                                   — cortes: trunc_end@10.64s; NISQA mos:media 4.01<4.35, col:media 4.25<4.25; sin DNSMOS
+NO   parejas-A-mas-narra-s3                                    — cortes: click@9.334s; NISQA dis:media 4.00<4.13; sin DNSMOS
+NO   parejas-A-mas-narra-s5                                    — sin DNSMOS
+NO   parejas-F-mas-dato-s13                                    — sin DNSMOS
+NO   parejas-F-mas-dato-s21                                    — sin DNSMOS
+NO   parejas-F-mas-dato-s23                                    — sin DNSMOS
+NO   parejas-F-mas-dato-s29                                    — sin DNSMOS
+NO   parejas-F-mas-dato-s3                                     — sin DNSMOS
+NO   parejas-F-mas-dato-s5                                     — sin DNSMOS
+NO   parejas-F-mas-guia-s13                                    — sin DNSMOS
+NO   parejas-F-mas-guia-s21                                    — sin DNSMOS
+NO   parejas-F-mas-guia-s23                                    — sin DNSMOS
+NO   parejas-F-mas-guia-s29                                    — sin DNSMOS
+NO   parejas-F-mas-guia-s3                                     — sin DNSMOS
+NO   parejas-F-mas-guia-s5                                     — sin DNSMOS
+NO   parejas-F-mas-narra-s13                                   — sin DNSMOS
+NO   parejas-F-mas-narra-s21                                   — cortes: click@1.567s; sin DNSMOS
+NO   parejas-F-mas-narra-s23                                   — sin DNSMOS
+NO   parejas-F-mas-narra-s29                                   — cortes: click@7.087s; sin DNSMOS
+NO   parejas-F-mas-narra-s3                                    — sin DNSMOS
+NO   parejas-F-mas-narra-s5                                    — sin DNSMOS
+NO   parejas-A-hoy-dato-s11                                    — cortes: trunc_end@8.96s; sin NISQA (nisqa_eval.py); sin DNSMOS
+NO   parejas-A-hoy-dato-s7                                     — sin NISQA (nisqa_eval.py); sin DNSMOS
+NO   parejas-A-hoy-guia-s11                                    — sin NISQA (nisqa_eval.py); sin DNSMOS
+NO   parejas-A-hoy-guia-s7                                     — cortes: abrupt@9.99s; sin NISQA (nisqa_eval.py); sin DNSMOS
+NO   parejas-A-hoy-narra-s11                                   — sin NISQA (nisqa_eval.py); sin DNSMOS
+NO   parejas-A-hoy-narra-s7                                    — cortes: click@7.17s; vaivén de tono 4.90 st > 3.4 (inicio); sin NISQA (nisqa_eval.py); sin DNSMOS
+NO   parejas-F-17-icl-t06-dato-s11                             — sin NISQA (nisqa_eval.py); sin DNSMOS
+NO   parejas-F-17-icl-t06-dato-s7                              — cortes: click@4.066s; sin NISQA (nisqa_eval.py); sin DNSMOS
+NO   parejas-F-17-icl-t06-guia-s11                             — cortes: click@4.272s; sin NISQA (nisqa_eval.py); sin DNSMOS
+NO   parejas-F-17-icl-t06-guia-s7                              — cortes: click@6.677s; sin NISQA (nisqa_eval.py); sin DNSMOS
+NO   parejas-F-17-icl-t06-narra-s11                            — cortes: click@6.856s; sin NISQA (nisqa_eval.py); sin DNSMOS
+NO   parejas-F-17-icl-t06-narra-s7                             — cortes: click@7.421s; sin NISQA (nisqa_eval.py); sin DNSMOS

@@ -98,6 +98,27 @@ class Method(unittest.TestCase):
         self.passes("clasifica", "C-1", "descartado")
         self.assertNotIn("Sin ondas", self.passes("reglas", self.one))
 
+    def test_what_is_said_of_a_piece_reaches_the_folders_inside(self):
+        inner, twin = self.piece("tarkor/01-grito/en"), self.piece("tarkor/01-grito-2")
+        self.passes("apunta", self.one, "demasiadas ondas")
+        self.assertIn("C-1", self.passes("pendientes", inner))
+        self.fails(1, "C-1 está sin clasificar", "comprueba", inner)
+        self.passes("comprueba", twin)
+        self.passes("clasifica", "C-1", "pieza", "Sin ondas", "tapan el dibujo")
+        self.fails(1, "no dice cómo cumple C-1: Sin ondas", "comprueba", inner)
+        self.passes("comprueba", twin)
+
+    def test_an_answer_does_not_serve_for_another_rule(self):
+        self.ruled("proyecto")
+        self.passes("cumple", self.one, "C-1", "se mueve la arena")
+        self.passes("clasifica", "C-1", "general", "Sin  ondas", "tapan el dibujo")
+        self.passes("comprueba", self.one)
+        self.assertIn("C-2", self.passes("clasifica", "C-1", "proyecto", "Nunca azul", "no es la marca"))
+        self.fails(1, "no dice cómo cumple C-2: Nunca azul", "comprueba", self.one)
+        self.assertNotIn("Sin ondas", self.passes("reglas", self.one))
+        self.passes("clasifica", "C-1", "proyecto", "Nunca verde", "no es la marca")
+        self.fails(1, "no dice cómo cumple C-3: Nunca verde", "comprueba", self.one)
+
     def test_wrong_requests_write_nothing(self):
         self.passes("apunta", self.one, "demasiadas ondas")
         for code, needle, *args in (

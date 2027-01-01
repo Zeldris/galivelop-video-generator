@@ -70,3 +70,5 @@ Lo que queda abierto; la bitácora solo apunta aquí. Se añade y se quita en es
 - GVV-54, revisión de bloque, leve (decide la persona): las seis capturas .ansi de bocetos/c/capturas guardan en git el coste de la sesión de prueba (0,00 a 0,01 dólares) y el uso del plan (5 h y semana, en %). No sale en pantalla ni hay correos o rutas. Recortarlas a las filas usadas, o dejarlo.
 - GVV-29, revisión de bloque, leve: content/marca/faro/entrada-formato.mjs:20 no comprueba que exista la carpeta de salida (faro.mjs sí): el fallo llega tras todo el render.
 - GVV-29, revisión de bloque, leve: content/marca/faro/entrada-formato.mjs repite los 30 fps de faro3d.mjs y la elección del sonido de entrada de faro.mjs, y no verifica fotogramas ni tamaño del resultado.
+- Revisión de bloque 59e800a..5f916ae, leve: `scripts/metodo.py`: `apunta` y `cumple` aceptan como pieza la carpeta del proyecto, la de la fecha o `video/`; rechazarlas con el motivo.
+- Revisión de bloque 59e800a..5f916ae, leve: `scripts/metodo.py`, `load`: acepta ids repetidos (posibles al fusionar dos ramas a mano) y `clasifica` solo toca el primero; que los rechace diciendo cuál.

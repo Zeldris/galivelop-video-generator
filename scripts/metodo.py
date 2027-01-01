@@ -80,15 +80,20 @@ def said(value, what):
     return value
 
 
+def covers(piece, key):
+    """Lo apuntado en una pieza vale también para sus carpetas de dentro (`en/`, `bocetos/c/`), que tienen su propio plan."""
+    return f"{key}/".startswith(f"{piece}/")
+
+
 def waiting(data, key=None):
-    return [one for one in data["comments"] if one.get("kind") is None and key in (None, one["piece"])]
+    return [one for one in data["comments"] if one.get("kind") is None and (key is None or covers(one["piece"], key))]
 
 
 def rules(data, key):
     """Las reglas que tocan a una pieza: las generales, las de su proyecto y las suyas."""
     project = key.split("/")[0]
     reach = {"general": lambda one: True, "proyecto": lambda one: one["piece"].split("/")[0] == project,
-             "pieza": lambda one: one["piece"] == key}
+             "pieza": lambda one: covers(one["piece"], key)}
     return [one for one in data["comments"] if one.get("kind") in reach and reach[one["kind"]](one)]
 
 
@@ -108,13 +113,17 @@ def inside(folder):
         return None
 
 
+def next_id(data):
+    return f"C-{1 + max((int(one['id'][2:]) for one in data['comments']), default=0)}"
+
+
 def note(argument, words):
     key, words = key_of(argument), said(words, "lo que dijo la persona")
     data = load()
-    number = 1 + max((int(one["id"][2:]) for one in data["comments"]), default=0)
-    data["comments"].append({"id": f"C-{number}", "date": marcador.today(), "piece": key, "said": words, "kind": None})
+    name = next_id(data)
+    data["comments"].append({"id": name, "date": marcador.today(), "piece": key, "said": words, "kind": None})
     marcador.save(data, records())
-    print(f"C-{number} apuntado en {key}, sin clasificar.")
+    print(f"{name} apuntado en {key}, sin clasificar.")
 
 
 def classify(name, kind, rule="", why=""):
@@ -124,11 +133,19 @@ def classify(name, kind, rule="", why=""):
         raise Rejected(f"no hay ningún comentario {name}.")
     if kind not in KINDS:
         raise Rejected(f"clase desconocida: «{kind}». Las que hay: {', '.join(KINDS)}.")
+    ruled = {"rule": said(rule, "la regla"), "why": said(why, "el porqué")} if kind in SCOPES else {}
+    if ruled and comment.get("kind") and comment.get("rule") != ruled["rule"]:
+        # Otra regla, otro número: lo que las piezas contestaron a la anterior no vale para esta.
+        old, name = name, next_id(data)
+        data["comments"].append({**{key: comment[key] for key in FIELDS}, "id": name})
+        for key in ("rule", "why"):
+            comment.pop(key, None)
+        comment.update(kind="descartado", decided=marcador.today())
+        comment = data["comments"][-1]
+        print(f"{old}: descartado; la regla nueva es {name}.")
     for key in ("rule", "why", "decided"):
         comment.pop(key, None)
-    comment.update(kind=kind, decided=marcador.today())
-    if kind in SCOPES:
-        comment.update(rule=said(rule, "la regla"), why=said(why, "el porqué"))
+    comment.update(kind=kind, decided=marcador.today(), **ruled)
     marcador.save(data, records())
     print(f"{name}: {kind}.")
 
