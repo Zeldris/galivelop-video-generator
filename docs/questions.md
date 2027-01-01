@@ -875,3 +875,17 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: sí
 - Answer: sí
 - Answered: 2027-01-01
+
+## Q-98
+- Refs: GVV-33
+- Status: open
+- Asked: 2027-01-01
+- Question: ¿Vale el viaje de cámara del boceto de la escena 9 de «Grito mi nombre» (ritmo, recorrido y transiciones), para pedir con ese encuadre los dibujos a gvig y las animaciones a gvag?
+- Recommendation: sí, con el VERDUGO más tiempo en cuadro y una sola ráfaga que tape del todo
+
+## Q-99
+- Refs: GVV-43
+- Status: open
+- Asked: 2027-01-01
+- Question: ¿Valen las escenas 2 y 5 de «La voz que se comía los finales», montadas con las dos grabaciones, y el vídeo entero, para pedir ya la música y los efectos?
+- Recommendation: sí; el mar quieto y la boya llegan con P-vshj44

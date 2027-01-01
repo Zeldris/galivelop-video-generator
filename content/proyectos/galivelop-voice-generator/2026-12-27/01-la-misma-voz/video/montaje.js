@@ -98,11 +98,11 @@ function voice(n, pps, from = 0, eps = .07) {
   return { at: l.at, a, end, pps, level, v, last, beats: v.filter((p, i) => i && i < v.length - 1 && p.v > .5 && p.v >= v[i - 1].v && p.v >= v[i + 1].v) };
 }
 function spine(k, s, t) { // el lomo en el segundo s de su audio, con la sílaba que suena corriendo por él
-  const head = clamp(s - k.a, 0, k.end - k.a) * k.pps, over = s - k.end, rest = over > 0 ? ease(over / 1.15) : 0, pts = [];
+  const head = clamp(s - k.a, 0, k.end - k.a) * k.pps, over = s - k.end, still = k.cut && over >= 0, rest = over > 0 && !k.cut ? ease(over / 1.15) : 0, pts = [];
   const put = (x, v, born) => {
-    const d = Math.max(0, head - x) / 40, age = s - born, wave = k.level(s - .02 - d / 26) * Math.exp(-d / 13);
+    const d = Math.max(0, head - x) / 40, age = s - born, wave = still ? 0 : k.level(s - .02 - d / 26) * Math.exp(-d / 13);
     const grown = 1 - (1 - (k.wait ?? .5)) * Math.exp(-9 * age) * Math.cos(17 * age);
-    const up = v * (k.tall ?? TALL) * grown * (.8 + .26 * wave + .035 * Math.sin(t * 2.6 - x * .0055)) * (1 - rest * (.34 + .5 * Math.exp(-d / 5)));
+    const up = v * (k.tall ?? TALL) * grown * (.8 + .26 * wave + (still ? 0 : .035 * Math.sin(t * 2.6 - x * .0055))) * (1 - rest * (.34 + .5 * Math.exp(-d / 5)));
     pts.push([x + up * .13 * wave, -up]);
   };
   for (const p of k.v) if (p.t <= s) put(p.x, p.v, p.t);
@@ -110,8 +110,8 @@ function spine(k, s, t) { // el lomo en el segundo s de su audio, con la sílaba
   const talking = s < k.end && s >= k.a;
   if (talking) put(head, k.level(s), s - .12);
   if (k.wait) for (const p of k.v) if (p.t > s && p.x > head + 8) pts.push([p.x, -p.v * k.tall * k.wait]); // lo que aún no ha dicho, bajo y a la espera
-  const sink = 5 + 4 * Math.sin(t * 1.9) + 16 * ease(over / 1.1);
-  return [[pts[0][0] - 26, 0], ...pts, [pts.at(-1)[0] + (talking && !k.wait ? 26 + 34 * k.level(s) : 26), 0]].map(([x, y]) => [x, y + sink]);
+  const sink = still ? 8 : 5 + 4 * Math.sin(t * 1.9) + 16 * ease(over / 1.1);
+  return [[pts[0][0] - 26, 0], ...pts, ...(still ? [] : [[pts.at(-1)[0] + (talking && !k.wait ? 26 + 34 * k.level(s) : 26), 0]])].map(([x, y]) => [x, y + sink]);
 }
 function drops(k, s) {
   for (const [n, p] of k.beats.entries()) for (let i = 0; i < 5; i++) {
@@ -248,13 +248,66 @@ function cierre(t) {
     top2.setTransform(1, 0, 0, 1, 0, 0); }
 }
 
-// --- las escenas 2 y 5: por montar -----------------------------------------------------
-function hueco(t, n) {
-  const two = n === 2, [a, b] = two ? [K.corte, K.cinco] : [K.entera, K.cierre];
-  water(t, 200 + 20 * (t - a), 1); g.fillStyle = 'rgba(13,23,30,.62)'; g.fillRect(0, 0, W, H);
-  $('h1').textContent = `Escena ${n} · por montar`;
-  $('h2').textContent = two ? (t < K.graba1 ? 'pausa' : t < K.vacio ? 'aquí suena la grabación de antes' : t < K.vacio + 1 ? 'un segundo de nada' : 'la narración, sobre el hueco') : 'aquí suena la grabación de ahora, entera';
-  g.fillStyle = C.cream; g.fillRect(96, 640, 1728, 4); g.fillStyle = '#e75485'; g.fillRect(96, 628, 1728 * clamp((t - a) / (b - a)), 28);
+// --- las escenas 2 y 5: las dos grabaciones ------------------------------------------
+// Mismo encuadre y misma escala en las dos: lo único que cambia es cómo acaba. La onda es la de su audio, medida en datos.py.
+const PPS = 560, X0 = 225, AGUA = 650, ALTA = 370; // px por segundo de grabación, dónde empieza, línea de agua y altura de la voz a pleno nivel
+function grabacion(name, cut) {
+  const l = D.takes[name], a = l.from - .03, end = l.end;
+  const level = (t) => { const x = t * l.rate, i = Math.floor(x); return t < a || t > end ? 0 : mix(l.level[i] ?? 0, l.level[i + 1] ?? 0, x - i); };
+  const raw = []; for (let t = a; t < end - (cut ? .1 : 0); t += 1 / l.rate) raw.push({ t, v: level(t) });
+  if (cut) raw.push({ t: end, v: Math.max(...Array.from({ length: 13 }, (_, i) => level(end - i / l.rate))) }); // a pico: lo más alto de su última décima
+  else while (raw.at(-1).v < .12) raw.pop(); // la entera baja seguida hasta el agua
+  const v = facets(raw, .07).map((p) => ({ ...p, x: (p.t - a) * PPS }));
+  const last = (end - a) * PPS;
+  if (!cut) [[34, .11], [80, .075], [135, .04]].forEach(([x, lv], i) => v.push({ t: raw.at(-1).t + .02 + i * .07, x: v.at(-1).x + (i ? x - [34, 80][i - 1] : x), v: lv }));
+  return { cut, a, end, level, v, last, pps: PPS, tall: ALTA, wait: 0, beats: v.filter((p, i) => i && i < v.length - 1 && p.v > .5 && p.v >= v[i - 1].v && p.v >= v[i + 1].v) };
+}
+const ANTES_G = grabacion('antes', true), AHORA_G = grabacion('ahora', false);
+const RAYA = X0 + ANTES_G.last; // donde se cortaba: la raya que la de ahora deja atrás
+// El segundo de cada palabra, leído en el espectrograma (unos ±0,1 s).
+const DICE = {
+  antes: [['Funciona', .12], ['en', .66], ['Linux', .76], ['y', 1.14], ['no', 1.28], ['necesita', 1.45], ['conexió—', 1.90]],
+  ahora: [['Funciona', .13], ['en', .62], ['Linux', .72], ['y', 1.07], ['no', 1.20], ['necesita', 1.36], ['conexión.', 1.82]],
+};
+for (const [name, words] of Object.entries(DICE)) {
+  const p = $(name);
+  words.forEach(([text], i) => { const e = document.createElement('i'); e.textContent = text; e.dataset.read = ''; p.append(e, i < words.length - 1 ? ' ' : ''); });
+}
+function check(q, x, y, s, k) {
+  if (k <= 0) return; q.save(); q.translate(x, y); q.scale(k, k); q.fillStyle = C.ink; q.strokeStyle = C.cream; q.lineWidth = s * .16; q.fillRect(-s, -s, 2 * s, 2 * s); q.strokeRect(-s, -s, 2 * s, 2 * s);
+  q.strokeStyle = '#7fd6a8'; q.lineWidth = s * .34; q.beginPath(); q.moveTo(-s * .55, 0); q.lineTo(-s * .12, s * .45); q.lineTo(s * .58, -s * .45); q.stroke(); q.restore();
+}
+function raya(alpha, grow, push) {
+  if (grow <= 0) return; g.save(); g.globalAlpha = alpha; g.setLineDash([22, 18]);
+  for (const [w, c] of [[14, C.line], [7, C.cream]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(RAYA, AGUA + 70); g.quadraticCurveTo(RAYA + push, AGUA - 150, RAYA, AGUA + 70 - 420 * grow); g.stroke(); }
+  g.restore();
+}
+function toma(t, cut) {
+  const k = cut ? ANTES_G : AHORA_G, at = cut ? K.graba1 : K.graba2, s = t - at, over = s - k.end;
+  // el mar no se para; la cámara, quieta: en las dos el mismo sitio
+  water(t, 250 + 9 * t, 1);
+  if (cut && over > 0) raya(.9, ease((over - .35) / .4), 0);
+  if (!cut) raya(.9, ease((t - at + .1) / .4), (() => { const hit = s - (k.end - .05); return hit > 0 ? 40 * Math.exp(-4.5 * hit) * Math.sin(15 * hit) : 0; })());
+  const L = spine(k, s, t);
+  if (L) {
+    const face = cut && over >= 0 ? L.at(-1) : null;
+    // al cortarse, un respingo hacia atrás y se queda quieta
+    const jolt = face ? -26 * Math.exp(-7 * over) * Math.sin(24 * over) : 0;
+    reflection(L, VIVA.glass, X0 + jolt, AGUA, 1, cut && over > 0 ? k.end + at : t);
+    g.setTransform(1, 0, 0, 1, X0 + jolt, AGUA); drops(k, s); body(g, L, face, VIVA);
+    foam(g, L[0][0] - 14, L.at(-1)[0] + (face ? 62 : 14), t, 5); g.setTransform(1, 0, 0, 1, 0, 0);
+  }
+  if (cut && over > 0) {
+    if (over < .18) { g.globalAlpha = 1 - over / .18; g.fillStyle = C.cream; g.fillRect(RAYA - 9 * (1 - over / .18), AGUA - 520, 18 * (1 - over / .18) + 3, 590); g.globalAlpha = 1; } // el tajo
+    mark(g, RAYA + 31, AGUA - 455, 40, pop(over - .55));
+  }
+  if (!cut) check(g, RAYA + 31, AGUA - 455, 40, pop(over - .25)); // en el mismo sitio que el aspa
+  const id = cut ? 'antes' : 'ahora', words = $(id).children;
+  let shown = 0;
+  DICE[id].forEach(([, from], i) => { const on = s >= from; words[i].style.visibility = on ? '' : 'hidden'; words[i].style.transform = `translateY(${on ? 22 * Math.exp(-22 * (s - from)) : 0}px)`; if (on) shown = i + 1; });
+  show(id, shown > 0);
+  if (shown) { const last = words[shown - 1]; $(id).style.clipPath = `inset(0 ${Math.max(0, $(id).offsetWidth - last.offsetLeft - last.offsetWidth - 44)}px 0 0)`; }
+  $('when').textContent = id;
 }
 
 // --- subtítulos: cada trozo, desde que se oye hasta que empieza el siguiente ------------
@@ -277,9 +330,9 @@ const CHANGES = [K.corte, K.cinco, K.entera, K.cierre];
 window.video = { duration: K.fin, poster: 4.5, seek(t) {
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; top2.setTransform(1, 0, 0, 1, 0, 0); top2.clearRect(0, 0, W, H);
   const n = t < K.corte ? 1 : t < K.cinco ? 2 : t < K.entera ? 3 : t < K.cierre ? 5 : 6;
-  show('t1', n === 1); show('t2', n === 1); show('hueco', n === 2 || n === 5); show('logo', false); show('name', false); show('top', n === 6);
+  show('t1', n === 1); show('t2', n === 1); show('tag', n === 2 || n === 5); show('antes', false); show('ahora', false); show('logo', false); show('name', false); show('top', n === 6);
   slab('n5', t, V3 + 5.22, V4 + 1.1); slab('n17', t, V4 + 6.2, V4 + 7.9);
-  if (n === 1) uno(t); else if (n === 3) filas(t); else if (n === 6) cierre(t); else hueco(t, n);
+  if (n === 1) uno(t); else if (n === 3) filas(t); else if (n === 6) cierre(t); else toma(t, n === 2);
   for (const [, , , , e, a, b] of SUBS) e.style.display = t >= a && t < b ? '' : 'none';
   $('sub').className = t > PLANE ? 'izq' : '';
   const cut = CHANGES.find((c) => Math.abs(t - c) < .27); show('wipe', cut !== undefined); // el plano que tapa el cambio, como en la prueba

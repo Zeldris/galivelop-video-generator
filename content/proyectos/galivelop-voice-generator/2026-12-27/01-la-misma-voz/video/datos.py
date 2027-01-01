@@ -1,7 +1,7 @@
 """Mide los audios reales del montaje y escribe cuts.js (tiempos), datos.js (formas), voice.wav, voices.json y sound.json.
 
 Uso: python3 video/datos.py. Solo lee de la carpeta de voice-generator. Las cinco líneas suenan enteras: a cada una se le aplica una
-ganancia fija hasta -18 LUFS, la sonoridad de las grabaciones de ejemplo, y nada más.
+ganancia fija hasta -18 LUFS, la sonoridad de las grabaciones de ejemplo, y nada más. Las dos grabaciones (pruebas/*-solo-segunda.wav) van sin tocar.
 
 Las 48 lecturas son las de «Ampliación con 24 tomas por receta» (galivelop-voice-generator, b2f5392). criba.txt es la salida de
 su filtro (filtro.py --sin-asr --como-inicio sobre criba/ y criba0/, 2027-01-01), sin sus avisos, y se lee así: cortes y tono, de ahí; la nota de
@@ -115,34 +115,31 @@ for n in range(1, 6):
     lines.append({'x': x, 'dur': len(x) / SR, 'from': a, 'to': b, 'gain': GRABACION - lufs(src), 'level': shape(x, 60, .05)})
 
 
-def second(name):  # lo que dura «Funciona en Linux y no necesita conexión.» con 0,3 s delante: la pausa más larga es la que la separa
-    x = read(SOCIAL / 'pareja-B' / name)
-    d = levels(x, 100, .02)
-    top, best, run = max(d), (0, 0), 0
-    for i, v in enumerate(d[:-60]):
-        run = run + 1 if v < top - 28 else 0
-        if i > 300 and run > best[0]:
-            best = (run, i)
-    return len(x) / SR - best[1] / 100 + .3
+# Las grabaciones de las escenas 2 y 5: solo la segunda frase (1-01), copiadas tal cual. La de «antes» acaba cortada: su final es la
+# última muestra que suena.
+takes = {}
+for name in ('antes', 'ahora'):
+    src = HERE.parent / 'pruebas' / f'{name}-solo-segunda.wav'
+    shutil.copyfile(src, HERE / 'voz' / f'{name}-segunda.wav')
+    x = read(src)
+    takes[name] = {'x': x, 'end': round(max(i for i, v in enumerate(x) if abs(v) > 30) / SR, 3), 'from': voiced(x)[0], 'level': shape(x, 120, .045)}
 
-
-take = {'antes': second('antes-conexion.wav'), 'ahora': second('ahora-conexion.wav')}
 r2 = lambda v: round(v, 2)
 at, cuts = [0.0], {}
 cuts['corte'] = r2(lines[0]['dur'] + .1)
 cuts['graba1'] = r2(cuts['corte'] + .3)
-cuts['vacio'] = r2(cuts['graba1'] + take['antes'])
-at.append(r2(cuts['vacio'] + 1.1 - lines[1]['from']))  # un segundo de nada, y habla
+cuts['vacio'] = r2(cuts['graba1'] + takes['antes']['end'])  # el corte
+at.append(r2(cuts['vacio'] + 1 - lines[1]['from']))  # un segundo de nada, y habla
 cuts['cinco'] = r2(at[1] + lines[1]['dur'] + .1)
 at.append(cuts['cinco'])
 cuts['diecisiete'] = r2(at[2] + lines[2]['to'] + 1.25)
 at.append(r2(cuts['diecisiete'] - .2))
 cuts['entera'] = r2(at[3] + lines[3]['to'] + .9)
 cuts['graba2'] = r2(cuts['entera'] + .3)
-cuts['posada'] = r2(cuts['graba2'] + take['ahora'])
+cuts['posada'] = r2(cuts['graba2'] + takes['ahora']['end'])
 cuts['cierre'] = r2(cuts['posada'] + 1)
 at.append(r2(cuts['cierre'] - .3))
-cuts['fin'] = r2(at[4] + lines[4]['to'] + 2.2)
+cuts['fin'] = math.ceil((at[4] + lines[4]['to'] + 2.2) * 10) / 10  # en décimas: fotogramas enteros a 30
 
 track = array.array('h', bytes(2 * round(cuts['fin'] * SR)))
 for a, l in zip(at, lines):
@@ -152,6 +149,10 @@ for a, l in zip(at, lines):
     assert peak < .99 and i0 + len(l['x']) <= len(track)
     for i, v in enumerate(l['x']):
         track[i0 + i] = round(v * k)
+for name, at_take in (('antes', cuts['graba1']), ('ahora', cuts['graba2'])):
+    i0, x = round(at_take * SR), takes[name]['x']
+    assert i0 + len(x) <= len(track) and not any(track[i0:i0 + len(x)])  # no pisa la narración
+    track[i0:i0 + len(x)] = x
 with wave.open(str(HERE / 'voice.wav'), 'wb') as w:
     w.setnchannels(1), w.setsampwidth(2), w.setframerate(SR)
     w.writeframes(track.tobytes())
@@ -159,18 +160,22 @@ with wave.open(str(HERE / 'voice.wav'), 'wb') as w:
 (HERE / 'cuts.js').write_text('// Lo escribe datos.py: no se edita a mano.\nglobalThis.CUTS = ' + json.dumps(cuts) + ';\n')
 example = read(pathlib.Path('~/.local/share/galivelop-voice/proyectos/portal/escucha/tono-2026-12-23/ref/muestra.wav').expanduser())
 data = {'lines': [{'at': a, 'from': l['from'], 'to': l['to'], 'rate': 60, 'level': l['level']} for a, l in zip(at, lines)],
-        'readings': readings, 'rate': 24, 'example': {'dur': round(len(example) / SR, 2), 'level': shape(example, 24, .07)}}
+        'readings': readings, 'rate': 24,
+        'takes': {n: {'end': t['end'], 'from': t['from'], 'rate': 120, 'level': t['level']} for n, t in takes.items()}, 'example': {'dur': round(len(example) / SR, 2), 'level': shape(example, 24, .07)}}
 (HERE / 'datos.js').write_text('// Lo escribe datos.py: no se edita a mano.\nwindow.DATOS = ' + json.dumps(data, separators=(',', ':')) + ';\n')
 
-gaps, last = [], 0.0
-for a, l in [*zip(at, lines), (cuts['fin'], {'from': 0, 'to': 0})]:
-    if a + l['from'] - last > 1.2:
-        gaps.append({'from': r2(max(0, last - .3)), 'to': r2(min(cuts['fin'], a + l['from'] + .3))})
-    last = a + l['to']
+# Silencios declarados: los huecos largos y el segundo de nada tras el corte.
+heard = sorted([(a + l['from'], a + l['to']) for a, l in zip(at, lines)] + [(cuts[c], cuts[c] + takes[n]['end']) for c, n in (('graba1', 'antes'), ('graba2', 'ahora'))])
+gaps, last = [{'from': cuts['vacio'], 'to': r2(cuts['vacio'] + 1)}], 0.0
+for a, b in [*heard, (cuts['fin'], cuts['fin'])]:
+    if a - last > 1.2:
+        gaps.append({'from': r2(max(0, last - .3)), 'to': r2(min(cuts['fin'], a + .3))})
+    last = b
+gaps.sort(key=lambda g: g['from'])
 (HERE / 'sound.json').write_text(json.dumps({
-    'character': 'Sin música ni efectos todavía: solo la narración. Los huecos largos son los de las grabaciones de las escenas 2 y 5, que esperan guion.',
+    'character': 'Sin música ni efectos todavía: la narración y las dos grabaciones de ejemplo. El segundo de nada tras el corte es a propósito.',
     'silences': gaps}, ensure_ascii=False, indent=1) + '\n')
-(HERE / 'voices.json').write_text(json.dumps({
-    'files': [f'voz/linea-0{n}.wav' for n in range(1, 6)], 'maxGap': 6,
-    'why': 'En los huecos de más de 2 s van las grabaciones de antes y de ahora (escenas 2 y 5), por montar.'}, ensure_ascii=False, indent=1) + '\n')
-print(json.dumps(cuts), {k: round(v, 2) for k, v in take.items()}, gaps)
+(HERE / 'voices.json').write_text(json.dumps(
+    {'files': [f'voz/{n}.wav' for n in ('linea-01', 'antes-segunda', 'linea-02', 'linea-03', 'linea-04', 'ahora-segunda', 'linea-05')]},
+    ensure_ascii=False, indent=1) + '\n')
+print(json.dumps(cuts), {k: t['end'] for k, t in takes.items()}, gaps)

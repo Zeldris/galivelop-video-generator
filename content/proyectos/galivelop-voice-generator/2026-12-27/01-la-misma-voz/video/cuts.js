@@ -1,2 +1,2 @@
 // Lo escribe datos.py: no se edita a mano.
-globalThis.CUTS = {"corte": 5.94, "graba1": 6.24, "vacio": 8.85, "cinco": 13.89, "diecisiete": 20.94, "entera": 30.26, "graba2": 30.56, "posada": 33.27, "cierre": 34.27, "fin": 41.92};
+globalThis.CUTS = {"corte": 5.94, "graba1": 6.24, "vacio": 8.62, "cinco": 13.56, "diecisiete": 20.61, "entera": 29.93, "graba2": 30.23, "posada": 32.62, "cierre": 33.62, "fin": 41.3};

@@ -16,9 +16,10 @@ canvas{position:absolute;left:0;top:0}
 #wipe{z-index:6}
 #logo{z-index:3;position:absolute;left:96px;top:100px;width:170px;height:170px}
 #name{z-index:3;position:absolute;left:92px;top:292px;font:800 300px/1 T;text-transform:uppercase;color:#fff;white-space:nowrap}
-#hueco{z-index:3;position:absolute;left:0;top:150px;padding:34px 60px 38px 96px;background:#0d171e;border-right:14px solid #e75485}
-#hueco b{display:block;font:800 120px/1.1 T;text-transform:uppercase;color:#f3efe2;white-space:nowrap}
-#hueco i{display:block;font:600 40px/1.5 M;color:#e75485;white-space:nowrap}
+#tag{z-index:3;position:absolute;left:0;top:56px;height:84px;padding:0 36px 0 96px;background:#0d171e;font:700 48px/84px M;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+#tag b{color:#e75485}
+.rec{z-index:3;position:absolute;left:0;top:778px;padding:0 44px 0 96px;background:#0d171e;font:600 56px/108px M;font-variant-ligatures:none;white-space:nowrap}
+.rec i{display:inline-block;font-style:normal}
 #nota{z-index:5;position:absolute;right:0;top:0;background:#f3efe2;color:#13212b;font:600 22px/36px M;padding:0 14px}
 </style></head><body>
 <canvas id="c" width="1920" height="1080"></canvas>
@@ -26,7 +27,8 @@ canvas{position:absolute;left:0;top:0}
 <div class="slab cifra" id="n5" data-read>5 de 24</div><div class="slab cifra" id="n17" data-read>17 de 24</div>
 <canvas id="top" width="1920" height="1080"></canvas>
 <img id="logo" src="img/gv-logo.svg" alt=""><div id="name" data-read>Galivelop</div>
-<div id="hueco" data-over><b id="h1"></b><i id="h2"></i></div>
+<div id="tag" data-read>Grabación · <b id="when">antes</b></div>
+<p class="rec" id="antes"></p><p class="rec" id="ahora"></p>
 <div id="sub"></div>
 <canvas id="wipe" width="1920" height="1080" data-over></canvas>
 <div id="nota" data-over>montaje en curso · mar provisional · falta la boya</div>

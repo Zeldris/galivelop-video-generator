@@ -1,21 +1,21 @@
 {
- "character": "Sin música ni efectos todavía: solo la narración. Los huecos largos son los de las grabaciones de las escenas 2 y 5, que esperan guion.",
+ "character": "Sin música ni efectos todavía: la narración y las dos grabaciones de ejemplo. El segundo de nada tras el corte es a propósito.",
  "silences": [
   {
-   "from": 5.04,
-   "to": 10.25
+   "from": 8.62,
+   "to": 9.62
   },
   {
-   "from": 19.39,
-   "to": 21.92
+   "from": 19.06,
+   "to": 21.59
   },
   {
-   "from": 29.06,
-   "to": 35.13
+   "from": 32.32,
+   "to": 34.48
   },
   {
-   "from": 39.42,
-   "to": 41.92
+   "from": 38.77,
+   "to": 41.3
   }
  ]
 }
