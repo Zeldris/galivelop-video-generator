@@ -2,7 +2,7 @@
 # Guía de revisión
 
 Lo que el revisor (`/code-review`, o cualquier agente que revise un diff) comprueba en cada diff de galivelop-video-generator,
-además de los fallos de siempre. Lo mecánico ya lo hacen el check (`GW_PLAYWRIGHT_DIR="${GW_PLAYWRIGHT_DIR:-$(realpath ../galivelop)}" python3 -B -m unittest discover -s tests`, `python3 .claude/gw/scripts/config.py validate`) y los ganchos de git; aquí está lo que
+además de los fallos de siempre. Lo mecánico ya lo hacen el check (`GW_PLAYWRIGHT_DIR="${GW_PLAYWRIGHT_DIR:-$(realpath ../galivelop)}" python3 -B .claude/gw/scripts/test-run.py tests --jobs 3`, `python3 .claude/gw/scripts/config.py validate`, `python3 .claude/gw/scripts/ci-local.py --validate`) y los ganchos de git; aquí está lo que
 pide criterio. Cada regla acaba en `(check: …)`, con lo que la hace cumplir, o en `(criterio)` si no hay check; una
 regla mecánica marcada `(criterio)` pide su check. La rellena el proyecto; el flujo nunca la sobrescribe una vez
 creada.

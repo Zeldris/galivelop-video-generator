@@ -70,7 +70,7 @@
   ],
   "setup": [],
   "check": [
-    "python3 -B -m unittest discover -s tests",
+    "python3 -B .claude/gw/scripts/test-run.py tests --jobs 3",
     "python3 .claude/gw/scripts/config.py validate",
     "python3 .claude/gw/scripts/ci-local.py --validate"
   ],
@@ -596,6 +596,7 @@
     ".tox"
   ],
   "doctorTestDirsIgnore": [
+    "tests",
     ".git",
     "node_modules",
     ".claude/worktrees",

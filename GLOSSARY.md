@@ -10,7 +10,7 @@ mantiene al día (skill `domain-modeling`). El flujo nunca sobrescribe este arch
   check.
 - **Relevo**: una sesión que se acaba y otra que sigue desde la bitácora, sin preguntar por dónde iba.
 - **Punto estable**: un estado con el check en verde, con commit y subido.
-- **Check**: las órdenes del proyecto que tienen que pasar en cada commit que se sube: `GW_PLAYWRIGHT_DIR="${GW_PLAYWRIGHT_DIR:-$(realpath ../galivelop)}" python3 -B -m unittest discover -s tests`, `python3 .claude/gw/scripts/config.py validate`.
+- **Check**: las órdenes del proyecto que tienen que pasar en cada commit que se sube: `GW_PLAYWRIGHT_DIR="${GW_PLAYWRIGHT_DIR:-$(realpath ../galivelop)}" python3 -B .claude/gw/scripts/test-run.py tests --jobs 3`, `python3 .claude/gw/scripts/config.py validate`, `python3 .claude/gw/scripts/ci-local.py --validate`.
 - **Commit `WIP:`**: un commit subido con algo a medias o en rojo; la bitácora dice qué falla y por qué.
 - **Rama protegida**: `main`, lo publicado; solo recibe trabajo revisado, con confirmación
   de la persona.

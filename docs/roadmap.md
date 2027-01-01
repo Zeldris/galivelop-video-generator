@@ -68,7 +68,7 @@ Toda la línea `0.x` es **beta**: puede romper contratos. `1.0.0` es la primera 
 | Id | Tarea | Estado |
 |---|---|---|
 | GVV-7 | Comprobar contraste, tamaño de letra, zonas seguras y destellos | pendiente |
-| GVV-44 | Pruebas por módulos y en paralelo, con tope de procesos (retro de la 0.1.0, P1) | pendiente |
+| GVV-44 | Pruebas por módulos y en paralelo, con tope de procesos (retro de la 0.1.0, P1) | hecho (2026-12-31; diez pasadas en verde) |
 | GVV-8 | Hallazgos leves de las revisiones (`docs/records/pending.md`). Primero, los 4 de `scripts/imagenes.py` (retro de la 0.1.0, P4) | pendiente |
 | GVV-13 | Variantes 9:16 y 1:1 | pendiente |
 | GVV-56 | Diseño de la app instalable (D-18): uso con agentes, sin ellos y con agentes locales; qué hace cada pantalla y cada orden, de dónde salen las piezas si no están los demás generadores, y en qué versión entra cada parte | pendiente: se decide con la persona (Q-83) |

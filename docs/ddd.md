@@ -82,7 +82,7 @@ Mismas rutas que en `galivelop-social-manage`.
 | `content/proyectos/**` | Cuatro piezas de prueba sin publicar. La de estilo aprobado: `galivelop-terminal/2026-12-22/02-demo-barras` |
 | `docs/video-guide.md`, `docs/entradas-y-cierres.md` | Tipos, medidas y reglas; qué entrada y cierre lleva cada tipo |
 | `docs/research/video-*.md` | Herramientas, marca por repo, motor de movimiento y tipos |
-| `tests/` | Pruebas de la cartela y del motor: `python3 -m unittest discover -s tests` |
+| `tests/` | Pruebas de la cartela y del motor: `python3 -B .claude/gw/scripts/test-run.py tests --jobs 3` (una sola: `python3 -B -m unittest tests.<archivo>`) |
 | `encargos/` | Los Encargos. Solo en local, fuera de git: llevan notas internas |
 
 Necesita node, ffmpeg y Playwright con Chromium; este se toma de `../galivelop` (`GW_PLAYWRIGHT_DIR`).
