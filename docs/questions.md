@@ -947,3 +947,12 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 - Recommendation: sí: primero la 6 y la 8, y si convencen, el resto
 - Answer: sí
 - Answered: 2027-01-01
+
+## Q-106
+- Refs: GVV-33
+- Status: answered
+- Asked: 2027-01-01
+- Question: «Grito mi nombre»: ¿rehago el resto del vídeo como la 6 y la 8 (tabla «El resto del vídeo» de docs/plans/grito-mi-nombre-estilo.md)?
+- Recommendation: sí: montar ya la 1, la 2, la 4, la 5 y la 10; la 7, la 9, la 3 y el final de la 11, al llegar sus dibujos
+- Answer: sí
+- Answered: 2027-01-01

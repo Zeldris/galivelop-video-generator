@@ -129,6 +129,26 @@ De la 8 salen también la pantalla «Combatir / Huir» y la que confirma la huid
 **Voz por partes (persona, 1-01):** las nueve narraciones del narrador, que voz va a regrabar, se han pedido separadas por ideas (`P-38bywh`). Cuando lleguen, los silencios se reparten
 dentro de la escena, donde haya algo que leer, y los 2,5 s del final de la 6 y de la 8 se revisan. Los segundos definitivos se dicen entonces a música y a gvag, no antes.
 
-**Montadas el 1-01, a la espera del sí de la persona.** En la 6, la caja de escribir está redibujada en grande (su letra mide 30 px en la toma y ampliada se vería blanda), con la partida
+**Montadas y aprobadas por la persona el 1-01** (`escena-6-v5.mp4`, `escena-8-v4.mp4`). En la 6, la caja de escribir está redibujada en grande (su letra mide 30 px en la toma y ampliada se vería blanda), con la partida
 desenfocada detrás. Por ajustar con la voz por partes: en la 8, más tiempo para el primer texto (cuatro líneas en menos de 4 s) y para el mapa (poco más de 1 s), y menos silencio al final (4,7 s);
 en la 6, el silencio del final (2,9 s).
+
+### El resto del vídeo (aprobado por la persona el 1-01, Q-106)
+
+Las mismas cinco reglas. Ninguna escena tiene aros ni cámara que entre en un dibujo.
+
+| Escena | Queda así (segundos del vídeo de 181 s) | Se puede montar |
+|---|---|---|
+| 1 | Un plano (0-8): la caja grande de la 6, con la partida desenfocada detrás; se escribe «Grito mi nombre y espero el eco.» con la voz y se pulsa «Actuar» | Ya. La frase que se hace arena, con `P-2m6sgx` |
+| 2 | La respuesta de la partida, quieta, para leerla (8-14) · la Hondonada entera, con los tres ecos en los mismos golpes (14-24) | Ya, con los ecos sin aros y provisionales. Gorhorn gritando, con `P-ehs9ay`: entra delante y la escena se alarga con la voz por partes |
+| 3 | El niño entero y quieto; se mueven el humo, el fuego y la arena | Con el clip del niño (`P-ty62py`) |
+| 4 | Gorhorn entero, con el hacha y el tótem (48,8-56,5) · su cara, del dibujo hecho como primer plano, `tarkor-3-primer-plano-cara` (56,5-64,6) | Ya |
+| 5 | La pantalla del juego, quieta; la luz señala la barra con «Tú dices…» y el texto con «el juego te cuenta…» | Ya |
+| 7 | Tormenta roja: se encienden los ojos (89,4-96,8) · un relámpago enseña al Aullador entero, que salta y se congela (96,8-102) · la caja grande, con él desenfocado detrás: «Me siento junto a una roca y descanso» (102-107) · Gorhorn sentado, tan tranquilo, con el Aullador congelado encima: «Como si nada» (107 al final, 3 s o más con la voz por partes) | Con el Aullador (`P-ehs9ay`; muestra, 4-01). No se monta con el dibujo del juego: ya sale en la 8 |
+| 9 | La aprobada (Q-95, Q-98, Q-101) | Con `P-d9wve2` |
+| 10 | El niño ante su clan (149,4-154,6) · la Hondonada en calma (154,6-164), con la luz que la cruza en el motivo de la música y el nombre que el viento escribe y borra. Antes, cinco encuadres de la Hondonada | Ya; el nombre en la arena, con `P-2m6sgx` |
+| 11 | La partida con «Todavía no hay instalador» (164-168,4) · negro, los ojos del Aullador y el cursor que espera (168,4-181) | Lo primero, ya; los ojos, con `P-ehs9ay` |
+
+**Montadas el 1-01: 1, 2, 4, 5 y 10**, sin el sí de la persona todavía. Lo de antes, en `pruebas/antes-q106/` de la pieza. Los ecos de la 2 son tres ráfagas de polvo
+provisionales, cada una más lejos. Gorhorn (4) y el niño (10) son los dibujos originales de una pieza, sin capas.
+A música y a gvag se les dicen los tiempos provisionales de la 7 cuando la persona vea estas.
