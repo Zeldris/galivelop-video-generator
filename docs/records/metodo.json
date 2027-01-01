@@ -79,6 +79,44 @@
       "decided": "2026-12-31",
       "rule": "Los efectos visuales, el 3D y la animación se piden a galivelop-anime-generator, como la música, la voz y las imágenes a sus repos; aquí, como mucho, un boceto. Este repo propone, dirige, comprueba, encaja o devuelve cada pieza.",
       "why": "Cada repo tiene su especialidad; aquí se responde del vídeo entero y la persona aprueba."
+    },
+    {
+      "id": "C-9",
+      "date": "2027-01-01",
+      "piece": "tarkor/2026-12-31/01-grito-mi-nombre-entero",
+      "said": "Escena 9, 2/10: las transiciones parecen parpadeos",
+      "kind": null
+    },
+    {
+      "id": "C-10",
+      "date": "2027-01-01",
+      "piece": "tarkor/2026-12-31/01-grito-mi-nombre-entero",
+      "said": "Escena 9: va muy rápido",
+      "kind": null
+    },
+    {
+      "id": "C-11",
+      "date": "2027-01-01",
+      "piece": "tarkor/2026-12-31/01-grito-mi-nombre-entero",
+      "said": "Escena 9: hacer zoom tan de cerca parece cutre; en la referencia del WoW los zooms son mucho menos notables. Se resolvería mejor con animaciones en vez de zoomear la escena",
+      "kind": null
+    },
+    {
+      "id": "C-12",
+      "date": "2027-01-01",
+      "piece": "tarkor/2026-12-31/01-grito-mi-nombre-entero",
+      "said": "Las transiciones de la referencia del WoW siempre desatan un movimiento: es como si te movieses en una escena cinematográfica, aunque sea con imágenes",
+      "kind": null
+    },
+    {
+      "id": "C-13",
+      "date": "2027-01-01",
+      "piece": "galivelop-voice-generator/2026-12-27/01-la-misma-voz",
+      "said": "Está bastante bien, pero las ondas del final se salen del marco, del segundo 38 en adelante",
+      "kind": "pieza",
+      "decided": "2027-01-01",
+      "rule": "Nada del plano magenta del cierre se sale de su borde",
+      "why": "La cola de la onda pasaba del borde y se metía en el mar"
     }
   ]
 }

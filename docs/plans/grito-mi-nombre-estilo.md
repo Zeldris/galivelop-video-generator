@@ -12,7 +12,9 @@ social-manage: fijas con movimiento leve, un color por momento, detalles y negro
 ## Reglas
 
 1. Nada de aros, ondas ni gráficos sobre el dibujo. Un sonido se ve en lo que mueve: arena, pelo, piedras, polvo, luz.
-2. Cada plano es un cuadro con fondo, figura y primer término, y la cámara se mete dentro. De 2 a 4 s y corte seco.
+2. Cada plano es un cuadro con fondo, figura y primer término, y la cámara viaja por dentro. **Cambiado el 2027-01-01** (escena 9, 2/10): el movimiento no es
+   un zoom; acercarse, apenas. Se pasa de un momento a otro porque algo se mueve (una ráfaga, una sombra, la cámara que sigue unas huellas), nunca con un
+   corte que parpadee. Menos planos y más largos.
 3. Lo vivo se mueve entre dos poses clave bien pintadas; el paso de una a otra lo anima galivelop-anime-generator (la persona, 31-12: las series de 3 o 4
    casi iguales salieron mal). Si se anima una imagen, se animan todas.
 4. Planos de detalle entre los generales: ojo, mano, colmillo, filo del hacha.
@@ -60,3 +62,24 @@ primer eco.
 
 Luego una muestra: la escena 7 y el corte a la calma (86,9 a 106,0). Con el sí de la persona a la muestra, el resto. Las fechas son las que hemos pedido, sin confirmar; el vídeo sale el
 14 de enero.
+
+## Escena 9, segunda versión (propuesta del 2027-01-01, Q-95)
+
+La primera tenía seis planos en 18 s, todos con zoom, y cortes de luz que parecían parpadeos. Ahora es **un solo viaje de cámara**, de izquierda a
+derecha, sin cortes. La voz y sus tiempos no cambian. Acercamiento máximo, un 10 % en toda la escena.
+
+| Segundos | Voz | Qué se ve | Qué empuja al momento siguiente |
+|---|---|---|---|
+| 126,0-128,2 | Lo que haces se queda | La pantalla real de títulos, entera y quieta; aparece «Clemente» | Una ráfaga de arena cruza y se lleva la pantalla; detrás está la roca |
+| 128,2-131,5 | Clemente | Gorhorn sentado, al sol. El nombre se graba en la roca, a su lado, y cae polvo | La sombra de una nube avanza por la arena hacia él |
+| 131,5-133,5 | Verdugo | La sombra le cruza la cara y deja luz roja; la roca se raja y el nombre pasa a ser «Verdugo» | Gorhorn gira la cabeza hacia el horizonte y la cámara sigue su mirada |
+| 133,5-135,7 | Él ha escapado | Huellas con sangre en la arena; al final, Gorhorn alejándose, herido | La cámara sigue las huellas |
+| 135,7-141,6 | El enemigo con nombre | Otra silueta, lejos, con los ojos encendidos. Pasan tres ráfagas y tras cada una está más cerca y es más grande | La tercera ráfaga tapa el cuadro |
+| 141,6-144,4 | Puede que lo lamente | Se aclara: Gorhorn sentado, de espaldas a la silueta, que ya es enorme | El golpe del eco, a negro |
+
+**Qué hace falta.** De galivelop-image-generator: la pared de roca y la arena en un fondo ancho por capas, Gorhorn sentado con la cabeza girada, y la silueta.
+De galivelop-anime-generator: el giro de cabeza, la sombra, las ráfagas y el nombre que se graba y se raja. Gorhorn herido es el dibujo 4 de
+`P-qdc5py` (12 de enero como pronto); si no llega, quedan solo las huellas. Con el sí a la propuesta: primero un boceto en movimiento con lo que hay,
+para juzgar el viaje de cámara, y después los encargos.
+
+**En el resto del vídeo:** las escenas 7 y 8 tienen seis y cinco planos a corte; se rehacen con la misma regla.

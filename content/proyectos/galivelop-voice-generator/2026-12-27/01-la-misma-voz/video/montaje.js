@@ -228,7 +228,7 @@ function filas(t) {
 
 // --- escena 6 ------------------------------------------------------------------------
 const V6 = D.lines[4].at, SIETE = AHORA.filter((d) => d.bad), PLANE = V6 + 2.45;
-const FIRMA = voice(4, 340, 3.0);
+const FIRMA = voice(4, 290, 3.0); // a 340, la cola pasaba del borde del plano magenta y se metía en el mar
 const SUELTAS = [[390, 440, .5], [1010, 400, .48], [1560, 450, .5], [290, 800, .68], [730, 745, .64], [1170, 815, .68], [1620, 760, .64]];
 const PARQUE = [[1400, 260, .25], [1600, 200, .25], [1800, 270, .25], [1320, 800, .42], [1380, 530, .42], [1610, 650, .42], [1690, 420, .25]]; // cuatro lejos y tres cerca; abajo a la derecha, el sitio de la boya
 function cierre(t) {

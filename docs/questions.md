@@ -140,10 +140,12 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-16
 - Refs: GVV-28
-- Status: open
+- Status: answered
 - Asked: 2026-12-23
 - Question: ¿Qué fallos ves en el guion gráfico de la presentación, además de los que lista el agente? Son los primeros casos del método
 - Recommendation: La lista de fallos del agente, más los que añada la persona
+- Answer: ok
+- Answered: 2027-01-01
 
 ## Q-17
 - Refs: GVV-28
@@ -786,49 +788,84 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-88
 - Refs: GVV-56
-- Status: open
+- Status: answered
 - Asked: 2027-01-01
 - Question: En GVVideo, si cambias el guion de una escena, ¿tiene que volver a aprobarlo quien pidió el vídeo?
 - Recommendation: avisarle siempre y esperar su sí solo si cambia lo que dice la voz o el rótulo
+- Answer: ok
+- Answered: 2027-01-01
 
 ## Q-89
 - Refs: GVV-56
-- Status: open
+- Status: answered
 - Asked: 2027-01-01
 - Question: En la pantalla de validar, ¿hace falta contestar sí o no a cada punto, o basta con tu nota?
 - Recommendation: opcional: lo obligatorio es la nota
+- Answer: basta con la nota
+- Answered: 2027-01-01
 
 ## Q-90
 - Refs: GVV-56
-- Status: open
+- Status: answered
 - Asked: 2027-01-01
 - Question: ¿Se puede aprobar un vídeo aunque falle algo medido, por ejemplo que dure más de lo pedido?
 - Recommendation: sí, avisando y dejándolo apuntado
+- Answer: sí
+- Answered: 2027-01-01
 
 ## Q-91
 - Refs: GVV-56
-- Status: open
+- Status: answered
 - Asked: 2027-01-01
 - Question: ¿Rechazar una escena es distinto de pedir un cambio?
 - Recommendation: sí: el cambio retoca la escena; el rechazo pide otra idea
+- Answer: sí
+- Answered: 2027-01-01
 
 ## Q-92
 - Refs: GVV-56
-- Status: open
+- Status: answered
 - Asked: 2027-01-01
 - Question: ¿El color de GVVideo es el naranja c2410c del prototipo?
 - Recommendation: sí: no lo usa ninguna otra app de la familia
+- Answer: sí
+- Answered: 2027-01-01
 
 ## Q-93
 - Refs: GVV-43
-- Status: open
+- Status: answered
 - Asked: 2027-01-01
 - Question: Oye content/proyectos/galivelop-voice-generator/2026-12-27/01-la-misma-voz/pruebas/pareja-para-oir.wav (6 s: primero la de antes, luego la de ahora; solo la segunda frase). ¿Vale para las escenas 2 y 5? a) sí; b) no, prefiero la frase entera aunque el vídeo dure 8 s más.
 - Recommendation: a, si en la de antes se nota que «conexión» se queda a medias y en la de ahora no
+- Answer: a
+- Answered: 2027-01-01
 
 ## Q-94
 - Refs: GVV-54
-- Status: open
+- Status: answered
 - Asked: 2027-01-01
 - Question: ¿Qué enfoque hacemos para el vídeo de GVTerm? a) A, historia: la rama equivocada; b) B, metáfora: la línea de flotación; c) C, demostración: un trabajo real hasta que termina; d) C con la mano de A en la escena 2. Miniaturas en content/proyectos/galivelop-terminal/2026-12-30/01-tres-preguntas/bocetos/{a,b,c}/media/miniatura-es.jpg.
 - Recommendation: d: el vídeo C, que enseña el producto de verdad, con la mano de A frenándose sobre Intro en la escena 2
+- Answer: d
+- Answered: 2027-01-01
+
+## Q-95
+- Refs: GVV-33
+- Status: open
+- Asked: 2027-01-01
+- Question: ¿Vale el diseño nuevo de la escena 9 de «Grito mi nombre»: un solo viaje de cámara sin cortes, docs/plans/grito-mi-nombre-estilo.md?
+- Recommendation: sí, empezando por un boceto en movimiento con los dibujos que hay
+
+## Q-96
+- Refs: GVV-33
+- Status: open
+- Asked: 2027-01-01
+- Question: Lo de la escena 9 (sin zoom como movimiento, transiciones que nacen de algo que se mueve, menos planos y más largos), ¿dónde se aplica? a) en todos los vídeos con dibujos o escenas; b) solo en Tarkor
+- Recommendation: a: en todos los vídeos con dibujos o escenas
+
+## Q-97
+- Refs: GVV-43
+- Status: open
+- Asked: 2027-01-01
+- Question: ¿Vale el texto de las escenas 2 y 5: «Funciona en Linux y no necesita conexió—» y «Funciona en Linux y no necesita conexión.», con los rótulos «Grabación · antes» y «Grabación · ahora»?
+- Recommendation: sí
