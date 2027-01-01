@@ -96,7 +96,7 @@ dibujo. Además, las capas de pared y Gorhorn, apiladas, dejan un cerco oscuro q
 imagen, el original entero; y la misma escena pintada por gvig con cuatro luces (ocre, nube, ámbar y brasa), con un fundido lento de una a otra. Primero, una prueba de la luz de
 brasa para ver si el dibujo se queda en su sitio (`P-d9wve2`, 4-01, sin confirmar). De los párrafos anteriores queda el orden de las luces, no la forma de hacerlas.
 
-## Ritmo y zoom (propuesta del 2027-01-01, sin aprobar: Q-105)
+## Ritmo y zoom (aprobado por la persona el 2027-01-01, Q-105)
 
 La persona, al ver los dados montados en las escenas 6 y 8 (C-18): va demasiado rápido, y los zooms dentro de una imagen quedan mal porque enseñan el granulado.
 
@@ -113,11 +113,22 @@ La persona, al ver los dados montados en las escenas 6 y 8 (C-18): va demasiado 
 2. Un primer plano se pide dibujado como primer plano; no se recorta de uno general.
 3. Cada imagen sale una vez y con un solo encuadre; no se funde consigo misma.
 4. La partida real, con encuadre fijo y sin pasar de su tamaño.
-5. Cada plano, 3 segundos o más. La voz y los 176 s no cambian: se quitan planos.
+5. Cada plano, 3 segundos o más, y lo que haya que leer manda (C-19): si no da tiempo, el plano se alarga o se quita texto. La voz no se parte: el tiempo
+   de más va al final de la escena, en silencio.
 
-| Escena | Queda así |
+| Escena | Queda así (segundos del vídeo de 181 s) |
 |---|---|
-| 6 (4 planos → 3) | Se escribe «mato al monstruo» (73,8-79,0) · cae el dado (79,0-82,6) · la partida cuenta lo que pasa (82,6-86,9). Sale la cara de Gorhorn |
-| 8 (11 planos → 5) | La respuesta de la partida (106-109,8) · el Aullador, entero (109,8-113,1) · mapa, aviso y elección, seguidos (113,1-118,2) · los dos dados, con la ráfaga (118,2-122,3) · la Hondonada (122,3-125,9), sin aros |
+| 6 (4 planos → 3) | Se escribe «mato al monstruo» (73,8-79) · cae el dado y el 4 se queda (79-82,6) · la partida cuenta lo que pasa (82,6-89,4). Sale la cara de Gorhorn |
+| 8 (11 planos → 5) | La respuesta de la partida (108,5-112,3) · el Aullador, entero (112,3-115,6) · el mapa y el aviso de los seis (115,6-120,6) · los dos dados, con la ráfaga (120,6-126,3) · la Hondonada (126,3-130,9), sin aros |
 
-La 7 y las demás se revisan igual después, si la 6 y la 8 convencen.
+**Tiempos:** la 6 y la 8 duran 2,5 s más cada una. Hasta el 86,9 no cambia nada; la 7 y la 8 empiezan 2,5 s después, y de la 9 a la 11, 5 s después. El vídeo pasa de 176 a 181 s.
+Los tiempos de antes están en `pruebas/tiempos-176.json`. Hay que decírselo a música (`P-hfva98`) y a gvag (`P-2m6sgx`) cuando la persona apruebe el montaje.
+
+De la 8 salen también la pantalla «Combatir / Huir» y la que confirma la huida: no daba tiempo a leerlas. La 7 y las demás se revisan igual después, si la 6 y la 8 convencen.
+
+**Voz por partes (persona, 1-01):** las nueve narraciones del narrador, que voz va a regrabar, se han pedido separadas por ideas (`P-38bywh`). Cuando lleguen, los silencios se reparten
+dentro de la escena, donde haya algo que leer, y los 2,5 s del final de la 6 y de la 8 se revisan. Los segundos definitivos se dicen entonces a música y a gvag, no antes.
+
+**Montadas el 1-01, a la espera del sí de la persona.** En la 6, la caja de escribir está redibujada en grande (su letra mide 30 px en la toma y ampliada se vería blanda), con la partida
+desenfocada detrás. Por ajustar con la voz por partes: en la 8, más tiempo para el primer texto (cuatro líneas en menos de 4 s) y para el mapa (poco más de 1 s), y menos silencio al final (4,7 s);
+en la 6, el silencio del final (2,9 s).

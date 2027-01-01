@@ -176,6 +176,23 @@
       "piece": "tarkor/2026-12-31/01-grito-mi-nombre-entero",
       "said": "«¿va todo rapidísimo?»; los zooms y las transiciones dentro de una imagen «quedan bastante mal»: cree que el zoom solo vale con imágenes de altísima calidad, porque en estas se ve granulado y otras cosas que de lejos no; hay que darle unas vueltas (1-01, tras ver los dados de la 6 y la 8)",
       "kind": null
+    },
+    {
+      "id": "C-19",
+      "date": "2027-01-01",
+      "piece": "tarkor/2026-12-31/01-grito-mi-nombre-entero",
+      "said": "Que dé tiempo a leer lo que sale y que no vaya todo tan rápido (1-01, al aprobar rehacer la 6 y la 8)",
+      "kind": null
+    },
+    {
+      "id": "C-20",
+      "date": "2027-01-01",
+      "piece": "tarkor/2026-12-31/01-grito-mi-nombre-entero",
+      "said": "La voz, pedida siempre por partes, y aquí se decide cómo montarla: entera nos pone límites (1-01)",
+      "kind": "general",
+      "decided": "2027-01-01",
+      "rule": "La narración se pide por partes, una por idea, y el silencio entre ellas se decide al montar.",
+      "why": "Con la escena entera en una grabación no se puede dar tiempo a leer sin cortarla."
     }
   ]
 }

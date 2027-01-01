@@ -932,14 +932,18 @@ file (format: header of scripts/questions.py). Answer by number: `questions.py a
 
 ## Q-104
 - Refs: GVV-33
-- Status: open
+- Status: answered
 - Asked: 2027-01-01
 - Question: «Grito mi nombre», escena 9: image-generator no asegura todos los dibujos para el 9 de enero y pregunta qué es lo mínimo para salir el 14. a) la luz de brasa a lo ancho con su fondo, el enemigo fuerte y VERDUGO tallado; b) esperar a todo y mover la fecha.
 - Recommendation: a: pedir solo la luz de brasa, el enemigo fuerte y VERDUGO tallado; lo demás entra si llega y, si no, se queda la luz ocre que ya tenemos
+- Answer: a
+- Answered: 2027-01-01
 
 ## Q-105
 - Refs: GVV-33
-- Status: open
+- Status: answered
 - Asked: 2027-01-01
 - Question: «Grito mi nombre»: ¿rehago las escenas 6 y 8 con los dibujos enteros y sin zoom, y con menos planos y más largos (de 4 a 3 en la 6, de 11 a 5 en la 8), sin tocar la voz?
 - Recommendation: sí: primero la 6 y la 8, y si convencen, el resto
+- Answer: sí
+- Answered: 2027-01-01
