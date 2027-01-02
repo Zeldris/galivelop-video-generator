@@ -1,0 +1,31 @@
+{
+  "promise": "Quien trabaja con Claude Code acaba pensando «puedo trabajar en la terminal sin ir a ciegas», y sabe cómo probarlo",
+  "thumbnail": {
+    "text": { "es": "SIN IR A CIEGAS", "en": "NOT FLYING BLIND" },
+    "shows": ["mano", "sesion"]
+  },
+  "look": [
+    "capturas reales de GVTerm 1.6.0 a 60 columnas, con los colores exactos del Tema, sobre #0d171e; cifras y paneles, sin dibujar ni retocar",
+    "una cosa resaltada cada vez, en índigo #6C5CE7",
+    "un solo dibujo, la mano de la escena 2: grabado a línea, color hueso"
+  ],
+  "scenes": [
+    { "id": "cifras", "from": 0, "to": 12.5, "adds": "de dónde sale esto: las dos medidas de memoria, tecleadas en la terminal una tras otra", "shows": ["prompt"] },
+    { "id": "se-pierde", "from": 12.5, "to": 17.5, "adds": "qué se perdió al dejar el editor: la mano se frena sobre Intro porque no sabe en qué rama está; las tres preguntas", "shows": ["mano", "prompt"] },
+    { "id": "general", "from": 17.5, "to": 27.5, "adds": "qué es GVTerm: se escribe /gvterm, se abre el panel en General y se mueve solo mientras trabajan dos agentes y una orden", "shows": ["general"] },
+    { "id": "sesion", "from": 27.5, "to": 35, "adds": "por dónde voy: en plano corto, proyecto, rama, tarea, modelo y contexto, uno cada vez según los nombra la voz", "shows": ["sesion"] },
+    { "id": "procesos", "from": 35, "to": 42.5, "adds": "qué corre por detrás: cámara quieta y un agente pasa de en marcha a terminado ante el espectador", "shows": ["procesos"] },
+    { "id": "cuanto-pesa", "from": 42.5, "to": 52.5, "adds": "cuánto pesa: se aleja a ocho terminales reales y sale la medida, «8 sesiones: 1,4 GB», con equipo y fecha", "shows": ["ocho"] },
+    { "id": "dos-ordenes", "from": 52.5, "to": 57.5, "adds": "cómo probarlo: las dos órdenes, escritas y ejecutadas en una terminal limpia", "shows": ["instalar"] },
+    { "id": "pregunta", "from": 57.5, "to": 65, "adds": "el cierre: el trabajo de la escena 3 ha terminado; la dirección del repositorio y el cursor esperando tu respuesta", "shows": ["general"] }
+  ],
+  "images": {
+    "prompt": { "origin": "montage", "source": "video/index.html", "why": "son medidas nuestras y tres preguntas del guion: ningún programa las enseña así", "repeat": "es la misma terminal: en la 2 se vacía" },
+    "mano": { "origin": "gvig", "source": "P-71kwem", "file": "video/img/mano-intro.png" },
+    "general": { "origin": "capture", "source": "pending", "repeat": "en la 3 el trabajo está en marcha y en la 8 ha terminado: es lo que se ha seguido" },
+    "sesion": { "origin": "capture", "source": "bocetos/c/capturas/sesion-60.ansi", "file": "video/img/panel-sesion-es.png" },
+    "procesos": { "origin": "capture", "source": "pending" },
+    "ocho": { "origin": "capture", "source": "pending" },
+    "instalar": { "origin": "capture", "source": "pending" }
+  }
+}

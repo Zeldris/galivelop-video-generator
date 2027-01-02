@@ -67,6 +67,7 @@ Luego una muestra: la escena 7 y el corte a la calma (86,9 a 106,0). Con el sí 
 
 La primera tenía seis planos en 18 s, todos con zoom, y cortes de luz que parecían parpadeos. Ahora es **un solo viaje de cámara**, de la roca de
 Gorhorn hacia el horizonte (en `tarkor-3`, de derecha a izquierda), sin cortes. La voz y sus tiempos no cambian. Acercamiento máximo, un 10 % en toda la escena.
+Los segundos de la tabla son del vídeo de 176 s: **en el de 181 s son 4,9 o 5 más** (la escena va de 130,9 a 149,4); los de la voz nueva, abajo, en «Eco 1 y voz de la 9».
 
 | Segundos | Voz | Qué se ve | Qué empuja al momento siguiente |
 |---|---|---|---|
@@ -89,7 +90,7 @@ De galivelop-anime-generator: la cabeza que se levanta, la sombra, las ráfagas 
 `P-qdc5py` (12 de enero como pronto); si no llega, quedan solo las huellas. Con el sí a la propuesta: primero un boceto en movimiento con lo que hay,
 para juzgar el viaje de cámara, y después los encargos.
 
-**En el resto del vídeo:** las escenas 7 y 8 tienen seis y cinco planos a corte; se rehacen con la misma regla, que vale para todos los vídeos con dibujos o escenas (Q-96, a).
+**En el resto del vídeo:** las escenas 7 y 8 tienen seis y cinco planos a corte; se rehacen con la misma regla (Q-96, a), que desde Q-102 es una opción para otros vídeos, no una regla para todos.
 
 **La luz va pintada, no puesta encima (persona, 1-01).** Los tres tratamientos por código (`pruebas/escena-9-v2/media/hoja-3-tratamientos.jpg`) quedan descartados: quitan calidad al
 dibujo. Además, las capas de pared y Gorhorn, apiladas, dejan un cerco oscuro que el original no tiene (`hoja-borde-capas.jpg`). Desde ahora: Gorhorn y la roca, una sola
@@ -156,3 +157,11 @@ Las mismas cinco reglas. Ninguna escena tiene aros ni cámara que entre en un di
 **Montadas el 1-01: 1, 2, 4, 5 y 10**, sin el sí de la persona todavía. Lo de antes, en `pruebas/antes-q106/` de la pieza. Los ecos de la 2 son tres ráfagas de polvo
 provisionales, cada una más lejos. Gorhorn (4) y el niño (10) son los dibujos originales de una pieza, sin capas.
 A música y a gvag se les dicen los tiempos provisionales de la 7 cuando la persona vea estas.
+
+## Eco 1 y voz de la 9 (montados el 2027-01-02)
+
+- **Eco 1** (`P-2m6sgx`, 67 huellas correctas): compuesto sobre las capas 1 a 3 de la Hondonada, a tamaño completo, y montado en la escena 2; la roca se rompe con el primer golpe (14,3 s) y se
+  queda rota. Sale la ráfaga provisional de ese golpe; las de los ecos 2 y 3 siguen hasta que lleguen los suyos.
+- **Voz de la 9** (`P-38bywh`), por partes y aprobada de oído por la persona en voz: empieza en 131,5; 133,36; 136,7; 139,0; 141,2 y 146,9. La escena y el vídeo no cambian de duración (181 s).
+  Las otras ocho narraciones, cuando voz las entregue aprobadas.
+- Lo de antes, en `pruebas/antes-eco1-narrador48/` de la pieza.

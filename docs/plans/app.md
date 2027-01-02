@@ -14,6 +14,12 @@ Lo que ha pedido la persona el 2026-12-31. También se pide a música (`P-0j9ae4
 5. **Trabajo en la propia app:** editar el encargo, ver los resultados, rechazar uno y pedir modificaciones.
 6. **Validar con nota:** cuánto cumple el resultado lo que se pidió, la marca y las demás reglas.
 
+## Qué nos llevamos del diseño de música (`P-0j9ae4`, leído y cerrado el 2027-01-02; propuesta)
+
+- Avisar cuando un cambio del encargo obliga a volver a una fase anterior, antes de hacerlo.
+- Comparar dos versiones siempre al mismo volumen: la más alta parece mejor sin serlo.
+- Una bandeja con lo que espera una decisión de la persona.
+
 ## Decidido por la persona (2027-01-01, Q-84 a Q-87)
 
 - **Se llama GVVideo**; su orden es `gvvideo`.
