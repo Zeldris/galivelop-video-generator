@@ -11,6 +11,7 @@ canvas{position:absolute;left:0;top:0}
 <canvas id="c" width="1920" height="1080"></canvas>
 <div class="slab">Voz de ordenador</div>
 <script src="datos.js"></script>
+<script src="grabaciones.js"></script>
 <script>
 // Las dos palabras, con la onda de su audio (datos.js) y el dibujo de montaje.js (facets, body, foam), copiado porque aquel
 // archivo monta el vídeo entero. Las palabras de abajo van en el lienzo: thumbnail.text del plan solo lleva el rótulo.
@@ -55,18 +56,17 @@ function foam(x0, x1) {
   for (let x = x0; x <= x1; x += 13) g.lineTo(x, 3 + 3.2 * Math.sin(x * .05) + 2 * Math.sin(x * .13));
   g.stroke();
 }
-// --- la palabra: desde donde empieza (montaje.js, DICE) hasta el final de su grabación ---
-const WORD = { antes: 1.90, ahora: 1.82 }; // segundo de «conexión» en cada grabación
-const PPS = 2000, X0 = 86, TALL = 244;     // la misma escala de tiempo y de altura en las dos
+// --- la palabra: desde donde empieza (grabaciones.js) hasta el final de su grabación ---
+const ZOOM = 2000, X0 = 86, TALL = 244;     // la misma escala de tiempo y de altura en las dos
 function word(name, cut) {
-  const l = D.takes[name], a = WORD[name], end = l.end;
+  const l = D.takes[name], a = DICE[name].at(-1)[1], end = l.end;
   const level = (t) => { const x = t * l.rate, i = Math.floor(x); return t > end ? 0 : mix(l.level[i] ?? 0, l.level[i + 1] ?? 0, x - i); };
   const raw = []; for (let t = a; t < end - (cut ? .1 : 0); t += 1 / l.rate) raw.push({ t, v: level(t) });
   if (cut) raw.push({ t: end, v: Math.max(...Array.from({ length: 13 }, (_, i) => level(end - i / l.rate))) }); // a pico, como en el vídeo
   else while (raw.at(-1).v < .12) raw.pop();
-  const v = facets(raw, .035).map((p) => [(p.t - a) * PPS, -p.v * TALL]);
+  const v = facets(raw, .035).map((p) => [(p.t - a) * ZOOM, -p.v * TALL]);
   // la bajada al agua del vídeo: sus tres puntos, con los mismos segundos de ancho
-  if (!cut) { const x = v.at(-1)[0], k = PPS / 560; [[34, .11], [80, .075], [135, .04]].forEach(([dx, lv]) => v.push([x + dx * k, -lv * TALL])); }
+  if (!cut) { const x = v.at(-1)[0], k = ZOOM / PPS; [[34, .11], [80, .075], [135, .04]].forEach(([dx, lv]) => v.push([x + dx * k, -lv * TALL])); }
   return [[v[0][0] - 26, 0], ...v, ...(cut ? [] : [[v.at(-1)[0] + 30, 0]])];
 }
 const ANTES = word('antes', true), AHORA = word('ahora', false), CORTE = X0 + ANTES.at(-1)[0];

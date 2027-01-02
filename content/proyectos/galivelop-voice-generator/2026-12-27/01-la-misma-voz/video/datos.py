@@ -1,7 +1,11 @@
 """Mide los audios reales del montaje y escribe cuts.js (tiempos), datos.js (formas), voice.wav, voices.json y sound.json.
 
-Uso: python3 video/datos.py. Solo lee de la carpeta de voice-generator. Las cinco líneas suenan enteras: a cada una se le aplica una
+Uso: python3 video/datos.py. En la carpeta de voice-generator solo lee. Las cinco líneas suenan enteras: a cada una se le aplica una
 ganancia fija hasta -18 LUFS, la sonoridad de las grabaciones de ejemplo, y nada más. Las dos grabaciones (pruebas/*-solo-segunda.wav) van sin tocar.
+
+Esas dos no salen de allí: se leen de pruebas/, que no se versiona (.gitignore). Son la segunda frase de antes-conexion.wav y ahora-conexion.wav
+(SOCIAL/pareja-B, 31-12; docs/handoff.md, GVV-43), recortadas solo por el principio, en 5,61 y 4,79 s, con una entrada gradual de 10 ms; de
+ahí al final, muestra a muestra iguales.
 
 Las 48 lecturas son las de «Ampliación con 24 tomas por receta» (galivelop-voice-generator, b2f5392). criba.txt es la salida de
 su filtro (filtro.py --sin-asr --como-inicio sobre criba/ y criba0/, 2027-01-01), sin sus avisos, y se lee así: cortes y tono, de ahí; la nota de

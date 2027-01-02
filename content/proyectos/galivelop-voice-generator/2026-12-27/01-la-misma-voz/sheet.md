@@ -22,7 +22,7 @@ a la derecha dice qué es provisional.
 - `python3 video/datos.py` mide los audios y escribe `cuts.js`, `datos.js`, `voice.wav`, `voices.json` y `sound.json`. No se editan a mano.
 - `video/montaje.js` dibuja las escenas y lleva los subtítulos (`SUBS`). Todo se calcula por segundo: ninguna animación depende de la anterior.
 - Las grabaciones de las escenas 2 y 5 son `pruebas/antes-solo-segunda.wav` y `pruebas/ahora-solo-segunda.wav` (1-01), sin tocar. Las dos duran casi
-  lo mismo (2,38 y 2,39 s): la diferencia está en cómo acaban. El segundo de cada palabra va en `DICE` (`montaje.js`), leído del espectrograma.
+  lo mismo (2,38 y 2,39 s): la diferencia está en cómo acaban. El segundo de cada palabra va en `DICE` (`video/grabaciones.js`, que cargan el vídeo y la miniatura), leído del espectrograma.
 - Las formas de onda salen de los audios reales; no son decorativas. Corte, clic y tono se marcan donde los midió el filtro (`video/criba.txt`).
 - La prueba de la onda que aprobó la persona el 2026-12-31, en `pruebas/onda-aprobada.html`.
 - Los audios no se suben al repo, que es público (`.gitignore` de la carpeta).

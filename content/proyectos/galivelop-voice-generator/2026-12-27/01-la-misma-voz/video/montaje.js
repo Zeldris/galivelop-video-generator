@@ -101,11 +101,11 @@ function spine(k, s, t) { // el lomo en el segundo s de su audio, con la sílaba
   const head = clamp(s - k.a, 0, k.end - k.a) * k.pps, over = s - k.end, still = k.cut && over >= 0, rest = over > 0 && !k.cut ? ease(over / 1.15) : 0, pts = [];
   const put = (x, v, born) => {
     const d = Math.max(0, head - x) / 40, age = s - born, wave = still ? 0 : k.level(s - .02 - d / 26) * Math.exp(-d / 13);
-    const grown = 1 - (1 - (k.wait ?? .5)) * Math.exp(-9 * age) * Math.cos(17 * age);
+    const grown = still ? 1 : 1 - (1 - (k.wait ?? .5)) * Math.exp(-9 * age) * Math.cos(17 * age); // cortada y quieta, crecida del todo
     const up = v * (k.tall ?? TALL) * grown * (.8 + .26 * wave + (still ? 0 : .035 * Math.sin(t * 2.6 - x * .0055))) * (1 - rest * (.34 + .5 * Math.exp(-d / 5)));
     pts.push([x + up * .13 * wave, -up]);
   };
-  for (const p of k.v) if (p.t <= s) put(p.x, p.v, p.t);
+  for (const p of k.v) if (p.t <= s) put(p.x, p.v, p.t - (k.early ?? 0));
   if (!pts.length && !k.wait) return null;
   const talking = s < k.end && s >= k.a;
   if (talking) put(head, k.level(s), s - .12);
@@ -250,7 +250,7 @@ function cierre(t) {
 
 // --- las escenas 2 y 5: las dos grabaciones ------------------------------------------
 // Mismo encuadre y misma escala en las dos: lo único que cambia es cómo acaba. La onda es la de su audio, medida en datos.py.
-const PPS = 560, X0 = 225, AGUA = 650, ALTA = 370; // px por segundo de grabación, dónde empieza, línea de agua y altura de la voz a pleno nivel
+const X0 = 225, AGUA = 650, ALTA = 370; // PPS y DICE, en grabaciones.js. Dónde empieza, línea de agua y altura de la voz a pleno nivel
 function grabacion(name, cut) {
   const l = D.takes[name], a = l.from - .03, end = l.end;
   const level = (t) => { const x = t * l.rate, i = Math.floor(x); return t < a || t > end ? 0 : mix(l.level[i] ?? 0, l.level[i + 1] ?? 0, x - i); };
@@ -260,15 +260,10 @@ function grabacion(name, cut) {
   const v = facets(raw, .07).map((p) => ({ ...p, x: (p.t - a) * PPS }));
   const last = (end - a) * PPS;
   if (!cut) [[34, .11], [80, .075], [135, .04]].forEach(([x, lv], i) => v.push({ t: raw.at(-1).t + .02 + i * .07, x: v.at(-1).x + (i ? x - [34, 80][i - 1] : x), v: lv }));
-  return { cut, a, end, level, v, last, pps: PPS, tall: ALTA, wait: 0, beats: v.filter((p, i) => i && i < v.length - 1 && p.v > .5 && p.v >= v[i - 1].v && p.v >= v[i + 1].v) };
+  return { cut, a, end, level, v, last, pps: PPS, tall: ALTA, wait: 0, early: .12, beats: v.filter((p, i) => i && i < v.length - 1 && p.v > .5 && p.v >= v[i - 1].v && p.v >= v[i + 1].v) };
 }
 const ANTES_G = grabacion('antes', true), AHORA_G = grabacion('ahora', false);
 const RAYA = X0 + ANTES_G.last; // donde se cortaba: la raya que la de ahora deja atrás
-// El segundo de cada palabra, leído en el espectrograma (unos ±0,1 s).
-const DICE = {
-  antes: [['Funciona', .12], ['en', .66], ['Linux', .76], ['y', 1.14], ['no', 1.28], ['necesita', 1.45], ['conexió—', 1.90]],
-  ahora: [['Funciona', .13], ['en', .62], ['Linux', .72], ['y', 1.07], ['no', 1.20], ['necesita', 1.36], ['conexión.', 1.82]],
-};
 for (const [name, words] of Object.entries(DICE)) {
   const p = $(name);
   words.forEach(([text], i) => { const e = document.createElement('i'); e.textContent = text; e.dataset.read = ''; p.append(e, i < words.length - 1 ? ' ' : ''); });

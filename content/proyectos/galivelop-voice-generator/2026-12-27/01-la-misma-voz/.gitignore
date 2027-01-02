@@ -6,3 +6,5 @@ video/voz/*.wav
 video/voice.wav
 video/img/mar-provisional.*
 pruebas/*.wav
+pruebas/*.mp4
+pruebas/onda-fotogramas-*.jpg
